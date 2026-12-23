@@ -1,0 +1,25 @@
+{
+  "epocas": 450,
+  "error_rel_train_pct": 7.62,
+  "sigma_encoder_rad": 0.0005,
+  "rmse_train_rads": 0.052,
+  "rmse_val_150g_rads": 0.057,
+  "error_rel_val_150g_pct": 10.05,
+  "error_rel_val_150g_limpio_pct": 6.6,
+  "error_rel_val_120g_pct": 11.45,
+  "baselines_val_150g": {
+    "diferenciador_numerico_ruidoso": {
+      "rmse_rads": 0.0723,
+      "error_rel_pct": 12.75
+    },
+    "mlp_estatico_12n": {
+      "rmse_rads": 0.0827,
+      "error_rel_pct": 14.58
+    },
+    "rnn_dbp_recurrente_12n": {
+      "rmse_rads": 0.057,
+      "error_rel_pct": 10.05
+    }
+  },
+  "arquitectura": "RNN-DBP 5(x_rec, dq2, q2, tau2, bias)-12-1 (Sigmoidea 2 adaptable a, c)"
+}

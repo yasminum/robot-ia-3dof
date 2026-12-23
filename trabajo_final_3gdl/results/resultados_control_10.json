@@ -1,0 +1,1424 @@
+{
+  "lyapunov_certificacion": [
+    {
+      "carga_g": 0,
+      "Kg": 0.9814,
+      "M_min": 0.0002,
+      "M_max": 0.007875,
+      "Kp": 22.0,
+      "Ki": 1.8,
+      "Kv": 0.28,
+      "Kv_min": 0.0266,
+      "cumple_Kp_gt_Kg": true,
+      "cumple_Kv_sin_fricción": true,
+      "cumple_Kv_con_fricción": true,
+      "margen_Kv_ratio": 10.54
+    },
+    {
+      "carga_g": 50,
+      "Kg": 1.3537,
+      "M_min": 0.0002,
+      "M_max": 0.012037,
+      "Kp": 22.0,
+      "Ki": 1.8,
+      "Kv": 0.28,
+      "Kv_min": 0.0632,
+      "cumple_Kp_gt_Kg": true,
+      "cumple_Kv_sin_fricción": true,
+      "cumple_Kv_con_fricción": true,
+      "margen_Kv_ratio": 4.43
+    },
+    {
+      "carga_g": 150,
+      "Kg": 2.0983,
+      "M_min": 0.0002,
+      "M_max": 0.020384,
+      "Kp": 22.0,
+      "Ki": 1.8,
+      "Kv": 0.28,
+      "Kv_min": 0.1879,
+      "cumple_Kp_gt_Kg": true,
+      "cumple_Kv_sin_fricción": true,
+      "cumple_Kv_con_fricción": true,
+      "margen_Kv_ratio": 1.49
+    }
+  ],
+  "mujoco_verificacion": {
+    "n_muestras": 30,
+    "max_err_fk_m": 9.020562075079397e-17,
+    "max_err_M_kgm2": 2.0650090014687206e-09,
+    "max_err_g_Nm": 2.4530126263577756e-09,
+    "max_err_coriolis_g_Nm": 2.4493051475893424e-09
+  },
+  "escenarios_ids": [
+    "E1_Nominal",
+    "E2_Carga_150g",
+    "E3_Friccion_025",
+    "E4_Carga_50g",
+    "E5_Coulomb_Seco",
+    "E6_Ruido_Sensor",
+    "E7_Perturb_Pulso",
+    "E8_Combinado_Ext"
+  ],
+  "escenarios_in_sample": [
+    true,
+    true,
+    true,
+    false,
+    false,
+    false,
+    false,
+    false
+  ],
+  "tabla_10_controladores": [
+    {
+      "nombre": "1. PID lineal",
+      "rms_nom_deg": 2.309,
+      "err_nom_mm": 10.7,
+      "rms_150g_deg": 1.455,
+      "err_150g_mm": 4.72,
+      "t_150g_s": 1.82,
+      "thermal_150g": 2.11,
+      "tau_peak_150g": 1.5,
+      "pass_in_3": 1,
+      "pass_out_5": 2,
+      "pass_total_8": 3,
+      "pass_sweep_12": 6,
+      "margen_discreto": {
+        "Kv_max_s1": null,
+        "Kv_T": null,
+        "seguro_le_1_2": true
+      },
+      "escenarios": [
+        {
+          "id": "E1_Nominal",
+          "in_sample": true,
+          "rms_deg": 2.309,
+          "err_final_mm": 10.7,
+          "t_settle_s": null,
+          "thermal_ratio": 4.4,
+          "tau_peak_Nm": 1.5,
+          "pct_sat": 71.36,
+          "cumple": false
+        },
+        {
+          "id": "E2_Carga_150g",
+          "in_sample": true,
+          "rms_deg": 1.455,
+          "err_final_mm": 4.72,
+          "t_settle_s": 1.82,
+          "thermal_ratio": 2.11,
+          "tau_peak_Nm": 1.5,
+          "pct_sat": 11.0,
+          "cumple": true
+        },
+        {
+          "id": "E3_Friccion_025",
+          "in_sample": true,
+          "rms_deg": 2.661,
+          "err_final_mm": 13.91,
+          "t_settle_s": null,
+          "thermal_ratio": 4.7,
+          "tau_peak_Nm": 1.5,
+          "pct_sat": 98.98,
+          "cumple": false
+        },
+        {
+          "id": "E4_Carga_50g",
+          "in_sample": false,
+          "rms_deg": 1.5,
+          "err_final_mm": 6.57,
+          "t_settle_s": null,
+          "thermal_ratio": 3.21,
+          "tau_peak_Nm": 1.5,
+          "pct_sat": 29.16,
+          "cumple": false
+        },
+        {
+          "id": "E5_Coulomb_Seco",
+          "in_sample": false,
+          "rms_deg": 2.232,
+          "err_final_mm": 9.96,
+          "t_settle_s": null,
+          "thermal_ratio": 4.28,
+          "tau_peak_Nm": 1.5,
+          "pct_sat": 65.47,
+          "cumple": false
+        },
+        {
+          "id": "E6_Ruido_Sensor",
+          "in_sample": false,
+          "rms_deg": 1.419,
+          "err_final_mm": 4.71,
+          "t_settle_s": 1.865,
+          "thermal_ratio": 3.18,
+          "tau_peak_Nm": 1.5,
+          "pct_sat": 28.13,
+          "cumple": true
+        },
+        {
+          "id": "E7_Perturb_Pulso",
+          "in_sample": false,
+          "rms_deg": 1.863,
+          "err_final_mm": 8.44,
+          "t_settle_s": null,
+          "thermal_ratio": 4.42,
+          "tau_peak_Nm": 1.5,
+          "pct_sat": 65.73,
+          "cumple": false
+        },
+        {
+          "id": "E8_Combinado_Ext",
+          "in_sample": false,
+          "rms_deg": 1.281,
+          "err_final_mm": 4.44,
+          "t_settle_s": 1.47,
+          "thermal_ratio": 2.19,
+          "tau_peak_Nm": 1.5,
+          "pct_sat": 15.6,
+          "cumple": true
+        }
+      ],
+      "pct_sat_150g": 11.0,
+      "duty_max_150g_pct": 22.5
+    },
+    {
+      "nombre": "2. PID no lineal (Lyapunov)",
+      "rms_nom_deg": 0.468,
+      "err_nom_mm": 0.07,
+      "rms_150g_deg": 0.681,
+      "err_150g_mm": 3.36,
+      "t_150g_s": 1.485,
+      "thermal_150g": 1.9,
+      "tau_peak_150g": 0.904,
+      "pass_in_3": 3,
+      "pass_out_5": 5,
+      "pass_total_8": 8,
+      "pass_sweep_12": 12,
+      "margen_discreto": {
+        "Kv_max_s1": null,
+        "Kv_T": null,
+        "seguro_le_1_2": true
+      },
+      "escenarios": [
+        {
+          "id": "E1_Nominal",
+          "in_sample": true,
+          "rms_deg": 0.468,
+          "err_final_mm": 0.07,
+          "t_settle_s": 1.465,
+          "thermal_ratio": 1.0,
+          "tau_peak_Nm": 0.589,
+          "pct_sat": 0.0,
+          "cumple": true
+        },
+        {
+          "id": "E2_Carga_150g",
+          "in_sample": true,
+          "rms_deg": 0.681,
+          "err_final_mm": 3.36,
+          "t_settle_s": 1.485,
+          "thermal_ratio": 1.9,
+          "tau_peak_Nm": 0.904,
+          "pct_sat": 0.0,
+          "cumple": true
+        },
+        {
+          "id": "E3_Friccion_025",
+          "in_sample": true,
+          "rms_deg": 0.362,
+          "err_final_mm": 0.13,
+          "t_settle_s": 1.46,
+          "thermal_ratio": 2.24,
+          "tau_peak_Nm": 1.5,
+          "pct_sat": 13.55,
+          "cumple": true
+        },
+        {
+          "id": "E4_Carga_50g",
+          "in_sample": false,
+          "rms_deg": 0.499,
+          "err_final_mm": 1.11,
+          "t_settle_s": 1.47,
+          "thermal_ratio": 1.29,
+          "tau_peak_Nm": 0.693,
+          "pct_sat": 0.0,
+          "cumple": true
+        },
+        {
+          "id": "E5_Coulomb_Seco",
+          "in_sample": false,
+          "rms_deg": 0.567,
+          "err_final_mm": 0.07,
+          "t_settle_s": 1.47,
+          "thermal_ratio": 1.08,
+          "tau_peak_Nm": 0.65,
+          "pct_sat": 0.0,
+          "cumple": true
+        },
+        {
+          "id": "E6_Ruido_Sensor",
+          "in_sample": false,
+          "rms_deg": 0.541,
+          "err_final_mm": 1.78,
+          "t_settle_s": 1.47,
+          "thermal_ratio": 1.48,
+          "tau_peak_Nm": 0.792,
+          "pct_sat": 0.0,
+          "cumple": true
+        },
+        {
+          "id": "E7_Perturb_Pulso",
+          "in_sample": false,
+          "rms_deg": 0.464,
+          "err_final_mm": 0.39,
+          "t_settle_s": 1.465,
+          "thermal_ratio": 1.08,
+          "tau_peak_Nm": 0.627,
+          "pct_sat": 0.0,
+          "cumple": true
+        },
+        {
+          "id": "E8_Combinado_Ext",
+          "in_sample": false,
+          "rms_deg": 0.505,
+          "err_final_mm": 3.02,
+          "t_settle_s": 1.46,
+          "thermal_ratio": 1.56,
+          "tau_peak_Nm": 0.701,
+          "pct_sat": 0.0,
+          "cumple": true
+        }
+      ],
+      "pct_sat_150g": 0.0,
+      "duty_max_150g_pct": 27.7
+    },
+    {
+      "nombre": "3. PD + gravedad",
+      "rms_nom_deg": 1.741,
+      "err_nom_mm": 8.42,
+      "rms_150g_deg": 1.053,
+      "err_150g_mm": 5.21,
+      "t_150g_s": null,
+      "thermal_150g": 2.09,
+      "tau_peak_150g": 1.5,
+      "pass_in_3": 0,
+      "pass_out_5": 3,
+      "pass_total_8": 3,
+      "pass_sweep_12": 5,
+      "margen_discreto": {
+        "Kv_max_s1": null,
+        "Kv_T": null,
+        "seguro_le_1_2": true
+      },
+      "escenarios": [
+        {
+          "id": "E1_Nominal",
+          "in_sample": true,
+          "rms_deg": 1.741,
+          "err_final_mm": 8.42,
+          "t_settle_s": null,
+          "thermal_ratio": 4.31,
+          "tau_peak_Nm": 1.5,
+          "pct_sat": 67.77,
+          "cumple": false
+        },
+        {
+          "id": "E2_Carga_150g",
+          "in_sample": true,
+          "rms_deg": 1.053,
+          "err_final_mm": 5.21,
+          "t_settle_s": null,
+          "thermal_ratio": 2.09,
+          "tau_peak_Nm": 1.5,
+          "pct_sat": 9.72,
+          "cumple": false
+        },
+        {
+          "id": "E3_Friccion_025",
+          "in_sample": true,
+          "rms_deg": 2.233,
+          "err_final_mm": 15.31,
+          "t_settle_s": null,
+          "thermal_ratio": 4.68,
+          "tau_peak_Nm": 1.5,
+          "pct_sat": 97.95,
+          "cumple": false
+        },
+        {
+          "id": "E4_Carga_50g",
+          "in_sample": false,
+          "rms_deg": 1.006,
+          "err_final_mm": 4.51,
+          "t_settle_s": 1.48,
+          "thermal_ratio": 2.6,
+          "tau_peak_Nm": 1.5,
+          "pct_sat": 21.74,
+          "cumple": true
+        },
+        {
+          "id": "E5_Coulomb_Seco",
+          "in_sample": false,
+          "rms_deg": 1.64,
+          "err_final_mm": 7.47,
+          "t_settle_s": null,
+          "thermal_ratio": 4.19,
+          "tau_peak_Nm": 1.5,
+          "pct_sat": 62.66,
+          "cumple": false
+        },
+        {
+          "id": "E6_Ruido_Sensor",
+          "in_sample": false,
+          "rms_deg": 0.979,
+          "err_final_mm": 3.58,
+          "t_settle_s": 1.485,
+          "thermal_ratio": 2.94,
+          "tau_peak_Nm": 1.5,
+          "pct_sat": 23.53,
+          "cumple": true
+        },
+        {
+          "id": "E7_Perturb_Pulso",
+          "in_sample": false,
+          "rms_deg": 1.359,
+          "err_final_mm": 5.94,
+          "t_settle_s": null,
+          "thermal_ratio": 4.38,
+          "tau_peak_Nm": 1.5,
+          "pct_sat": 63.17,
+          "cumple": false
+        },
+        {
+          "id": "E8_Combinado_Ext",
+          "in_sample": false,
+          "rms_deg": 0.877,
+          "err_final_mm": 4.59,
+          "t_settle_s": 1.47,
+          "thermal_ratio": 2.11,
+          "tau_peak_Nm": 1.5,
+          "pct_sat": 14.32,
+          "cumple": true
+        }
+      ],
+      "pct_sat_150g": 9.72,
+      "duty_max_150g_pct": 22.9
+    },
+    {
+      "nombre": "4. PD+ (Slotine-Li)",
+      "rms_nom_deg": 1.546,
+      "err_nom_mm": 11.01,
+      "rms_150g_deg": 0.861,
+      "err_150g_mm": 5.21,
+      "t_150g_s": null,
+      "thermal_150g": 2.11,
+      "tau_peak_150g": 1.5,
+      "pass_in_3": 0,
+      "pass_out_5": 2,
+      "pass_total_8": 2,
+      "pass_sweep_12": 3,
+      "margen_discreto": {
+        "Kv_max_s1": null,
+        "Kv_T": null,
+        "seguro_le_1_2": true
+      },
+      "escenarios": [
+        {
+          "id": "E1_Nominal",
+          "in_sample": true,
+          "rms_deg": 1.546,
+          "err_final_mm": 11.01,
+          "t_settle_s": null,
+          "thermal_ratio": 4.35,
+          "tau_peak_Nm": 1.5,
+          "pct_sat": 78.01,
+          "cumple": false
+        },
+        {
+          "id": "E2_Carga_150g",
+          "in_sample": true,
+          "rms_deg": 0.861,
+          "err_final_mm": 5.21,
+          "t_settle_s": null,
+          "thermal_ratio": 2.11,
+          "tau_peak_Nm": 1.5,
+          "pct_sat": 10.74,
+          "cumple": false
+        },
+        {
+          "id": "E3_Friccion_025",
+          "in_sample": true,
+          "rms_deg": 2.658,
+          "err_final_mm": 18.32,
+          "t_settle_s": null,
+          "thermal_ratio": 4.68,
+          "tau_peak_Nm": 1.5,
+          "pct_sat": 98.21,
+          "cumple": false
+        },
+        {
+          "id": "E4_Carga_50g",
+          "in_sample": false,
+          "rms_deg": 0.833,
+          "err_final_mm": 6.56,
+          "t_settle_s": null,
+          "thermal_ratio": 3.49,
+          "tau_peak_Nm": 1.5,
+          "pct_sat": 46.8,
+          "cumple": false
+        },
+        {
+          "id": "E5_Coulomb_Seco",
+          "in_sample": false,
+          "rms_deg": 1.432,
+          "err_final_mm": 9.99,
+          "t_settle_s": null,
+          "thermal_ratio": 4.24,
+          "tau_peak_Nm": 1.5,
+          "pct_sat": 71.36,
+          "cumple": false
+        },
+        {
+          "id": "E6_Ruido_Sensor",
+          "in_sample": false,
+          "rms_deg": 0.762,
+          "err_final_mm": 5.0,
+          "t_settle_s": 1.945,
+          "thermal_ratio": 3.24,
+          "tau_peak_Nm": 1.5,
+          "pct_sat": 38.62,
+          "cumple": true
+        },
+        {
+          "id": "E7_Perturb_Pulso",
+          "in_sample": false,
+          "rms_deg": 1.141,
+          "err_final_mm": 8.27,
+          "t_settle_s": null,
+          "thermal_ratio": 4.39,
+          "tau_peak_Nm": 1.5,
+          "pct_sat": 68.54,
+          "cumple": false
+        },
+        {
+          "id": "E8_Combinado_Ext",
+          "in_sample": false,
+          "rms_deg": 0.953,
+          "err_final_mm": 4.58,
+          "t_settle_s": 1.455,
+          "thermal_ratio": 2.18,
+          "tau_peak_Nm": 1.5,
+          "pct_sat": 15.09,
+          "cumple": true
+        }
+      ],
+      "pct_sat_150g": 10.74,
+      "duty_max_150g_pct": 22.5
+    },
+    {
+      "nombre": "5. Par calculado (CTC)",
+      "rms_nom_deg": 0.49,
+      "err_nom_mm": 0.01,
+      "rms_150g_deg": 5.676,
+      "err_150g_mm": 35.78,
+      "t_150g_s": null,
+      "thermal_150g": 1.85,
+      "tau_peak_150g": 0.891,
+      "pass_in_3": 1,
+      "pass_out_5": 1,
+      "pass_total_8": 2,
+      "pass_sweep_12": 1,
+      "margen_discreto": {
+        "Kv_max_s1": 46.2,
+        "Kv_T": 0.231,
+        "seguro_le_1_2": true
+      },
+      "escenarios": [
+        {
+          "id": "E1_Nominal",
+          "in_sample": true,
+          "rms_deg": 0.49,
+          "err_final_mm": 0.01,
+          "t_settle_s": 1.455,
+          "thermal_ratio": 1.01,
+          "tau_peak_Nm": 0.615,
+          "pct_sat": 0.0,
+          "cumple": true
+        },
+        {
+          "id": "E2_Carga_150g",
+          "in_sample": true,
+          "rms_deg": 5.676,
+          "err_final_mm": 35.78,
+          "t_settle_s": null,
+          "thermal_ratio": 1.85,
+          "tau_peak_Nm": 0.891,
+          "pct_sat": 0.0,
+          "cumple": false
+        },
+        {
+          "id": "E3_Friccion_025",
+          "in_sample": true,
+          "rms_deg": 161.214,
+          "err_final_mm": 224.13,
+          "t_settle_s": null,
+          "thermal_ratio": 4.86,
+          "tau_peak_Nm": 1.8,
+          "pct_sat": 97.44,
+          "cumple": false
+        },
+        {
+          "id": "E4_Carga_50g",
+          "in_sample": false,
+          "rms_deg": 2.13,
+          "err_final_mm": 12.35,
+          "t_settle_s": null,
+          "thermal_ratio": 1.29,
+          "tau_peak_Nm": 0.698,
+          "pct_sat": 0.0,
+          "cumple": false
+        },
+        {
+          "id": "E5_Coulomb_Seco",
+          "in_sample": false,
+          "rms_deg": 6.153,
+          "err_final_mm": 11.36,
+          "t_settle_s": null,
+          "thermal_ratio": 1.09,
+          "tau_peak_Nm": 0.686,
+          "pct_sat": 0.0,
+          "cumple": false
+        },
+        {
+          "id": "E6_Ruido_Sensor",
+          "in_sample": false,
+          "rms_deg": 3.282,
+          "err_final_mm": 19.45,
+          "t_settle_s": null,
+          "thermal_ratio": 1.46,
+          "tau_peak_Nm": 0.755,
+          "pct_sat": 0.0,
+          "cumple": false
+        },
+        {
+          "id": "E7_Perturb_Pulso",
+          "in_sample": false,
+          "rms_deg": 2.045,
+          "err_final_mm": 3.21,
+          "t_settle_s": 1.47,
+          "thermal_ratio": 1.09,
+          "tau_peak_Nm": 0.66,
+          "pct_sat": 0.0,
+          "cumple": true
+        },
+        {
+          "id": "E8_Combinado_Ext",
+          "in_sample": false,
+          "rms_deg": 90.103,
+          "err_final_mm": 220.47,
+          "t_settle_s": null,
+          "thermal_ratio": 4.65,
+          "tau_peak_Nm": 1.8,
+          "pct_sat": 94.12,
+          "cumple": false
+        }
+      ],
+      "pct_sat_150g": 0.0,
+      "duty_max_150g_pct": 29.2
+    },
+    {
+      "nombre": "6. PID difuso Mamdani",
+      "rms_nom_deg": 2.947,
+      "err_nom_mm": 15.39,
+      "rms_150g_deg": 1.183,
+      "err_150g_mm": 2.03,
+      "t_150g_s": 1.48,
+      "thermal_150g": 2.38,
+      "tau_peak_150g": 1.5,
+      "pass_in_3": 1,
+      "pass_out_5": 1,
+      "pass_total_8": 2,
+      "pass_sweep_12": 4,
+      "margen_discreto": {
+        "Kv_max_s1": null,
+        "Kv_T": null,
+        "seguro_le_1_2": true
+      },
+      "escenarios": [
+        {
+          "id": "E1_Nominal",
+          "in_sample": true,
+          "rms_deg": 2.947,
+          "err_final_mm": 15.39,
+          "t_settle_s": null,
+          "thermal_ratio": 4.33,
+          "tau_peak_Nm": 1.5,
+          "pct_sat": 83.38,
+          "cumple": false
+        },
+        {
+          "id": "E2_Carga_150g",
+          "in_sample": true,
+          "rms_deg": 1.183,
+          "err_final_mm": 2.03,
+          "t_settle_s": 1.48,
+          "thermal_ratio": 2.38,
+          "tau_peak_Nm": 1.5,
+          "pct_sat": 15.86,
+          "cumple": true
+        },
+        {
+          "id": "E3_Friccion_025",
+          "in_sample": true,
+          "rms_deg": 3.004,
+          "err_final_mm": 18.06,
+          "t_settle_s": null,
+          "thermal_ratio": 4.68,
+          "tau_peak_Nm": 1.5,
+          "pct_sat": 97.7,
+          "cumple": false
+        },
+        {
+          "id": "E4_Carga_50g",
+          "in_sample": false,
+          "rms_deg": 2.051,
+          "err_final_mm": 10.09,
+          "t_settle_s": null,
+          "thermal_ratio": 4.29,
+          "tau_peak_Nm": 1.5,
+          "pct_sat": 87.21,
+          "cumple": false
+        },
+        {
+          "id": "E5_Coulomb_Seco",
+          "in_sample": false,
+          "rms_deg": 2.848,
+          "err_final_mm": 14.61,
+          "t_settle_s": null,
+          "thermal_ratio": 4.25,
+          "tau_peak_Nm": 1.5,
+          "pct_sat": 80.82,
+          "cumple": false
+        },
+        {
+          "id": "E6_Ruido_Sensor",
+          "in_sample": false,
+          "rms_deg": 1.689,
+          "err_final_mm": 7.99,
+          "t_settle_s": null,
+          "thermal_ratio": 4.27,
+          "tau_peak_Nm": 1.5,
+          "pct_sat": 78.77,
+          "cumple": false
+        },
+        {
+          "id": "E7_Perturb_Pulso",
+          "in_sample": false,
+          "rms_deg": 2.529,
+          "err_final_mm": 13.08,
+          "t_settle_s": null,
+          "thermal_ratio": 4.41,
+          "tau_peak_Nm": 1.5,
+          "pct_sat": 85.17,
+          "cumple": false
+        },
+        {
+          "id": "E8_Combinado_Ext",
+          "in_sample": false,
+          "rms_deg": 1.136,
+          "err_final_mm": 1.62,
+          "t_settle_s": 1.45,
+          "thermal_ratio": 2.63,
+          "tau_peak_Nm": 1.5,
+          "pct_sat": 22.51,
+          "cumple": true
+        }
+      ],
+      "pct_sat_150g": 15.86,
+      "duty_max_150g_pct": 17.7
+    },
+    {
+      "nombre": "7. Cinemático CLIK-DLS",
+      "rms_nom_deg": 0.417,
+      "err_nom_mm": 0.01,
+      "rms_150g_deg": 4.508,
+      "err_150g_mm": 24.51,
+      "t_150g_s": null,
+      "thermal_150g": 1.87,
+      "tau_peak_150g": 0.937,
+      "pass_in_3": 1,
+      "pass_out_5": 1,
+      "pass_total_8": 2,
+      "pass_sweep_12": 1,
+      "margen_discreto": {
+        "Kv_max_s1": null,
+        "Kv_T": null,
+        "seguro_le_1_2": true
+      },
+      "escenarios": [
+        {
+          "id": "E1_Nominal",
+          "in_sample": true,
+          "rms_deg": 0.417,
+          "err_final_mm": 0.01,
+          "t_settle_s": 1.455,
+          "thermal_ratio": 1.01,
+          "tau_peak_Nm": 0.62,
+          "pct_sat": 0.0,
+          "cumple": true
+        },
+        {
+          "id": "E2_Carga_150g",
+          "in_sample": true,
+          "rms_deg": 4.508,
+          "err_final_mm": 24.51,
+          "t_settle_s": null,
+          "thermal_ratio": 1.87,
+          "tau_peak_Nm": 0.937,
+          "pct_sat": 0.0,
+          "cumple": false
+        },
+        {
+          "id": "E3_Friccion_025",
+          "in_sample": true,
+          "rms_deg": 205.617,
+          "err_final_mm": 174.83,
+          "t_settle_s": null,
+          "thermal_ratio": 4.81,
+          "tau_peak_Nm": 1.8,
+          "pct_sat": 97.44,
+          "cumple": false
+        },
+        {
+          "id": "E4_Carga_50g",
+          "in_sample": false,
+          "rms_deg": 1.577,
+          "err_final_mm": 8.4,
+          "t_settle_s": null,
+          "thermal_ratio": 1.29,
+          "tau_peak_Nm": 0.694,
+          "pct_sat": 0.0,
+          "cumple": false
+        },
+        {
+          "id": "E5_Coulomb_Seco",
+          "in_sample": false,
+          "rms_deg": 4.672,
+          "err_final_mm": 7.86,
+          "t_settle_s": null,
+          "thermal_ratio": 1.09,
+          "tau_peak_Nm": 0.759,
+          "pct_sat": 0.0,
+          "cumple": false
+        },
+        {
+          "id": "E6_Ruido_Sensor",
+          "in_sample": false,
+          "rms_deg": 2.486,
+          "err_final_mm": 13.19,
+          "t_settle_s": null,
+          "thermal_ratio": 1.46,
+          "tau_peak_Nm": 0.744,
+          "pct_sat": 0.0,
+          "cumple": false
+        },
+        {
+          "id": "E7_Perturb_Pulso",
+          "in_sample": false,
+          "rms_deg": 1.502,
+          "err_final_mm": 2.16,
+          "t_settle_s": 1.46,
+          "thermal_ratio": 1.09,
+          "tau_peak_Nm": 0.666,
+          "pct_sat": 0.0,
+          "cumple": true
+        },
+        {
+          "id": "E8_Combinado_Ext",
+          "in_sample": false,
+          "rms_deg": 95.102,
+          "err_final_mm": 219.42,
+          "t_settle_s": null,
+          "thermal_ratio": 4.75,
+          "tau_peak_Nm": 1.8,
+          "pct_sat": 95.14,
+          "cumple": false
+        }
+      ],
+      "pct_sat_150g": 0.0,
+      "duty_max_150g_pct": 28.6
+    },
+    {
+      "nombre": "8. CTC + neuro-precomp",
+      "rms_nom_deg": 0.021,
+      "err_nom_mm": 0.0,
+      "rms_150g_deg": 0.412,
+      "err_150g_mm": 0.02,
+      "t_150g_s": 1.455,
+      "thermal_150g": 1.9,
+      "tau_peak_150g": 0.883,
+      "pass_in_3": 3,
+      "pass_out_5": 5,
+      "pass_total_8": 8,
+      "pass_sweep_12": 12,
+      "margen_discreto": {
+        "Kv_max_s1": 46.2,
+        "Kv_T": 0.231,
+        "seguro_le_1_2": true
+      },
+      "escenarios": [
+        {
+          "id": "E1_Nominal",
+          "in_sample": true,
+          "rms_deg": 0.021,
+          "err_final_mm": 0.0,
+          "t_settle_s": 1.46,
+          "thermal_ratio": 1.0,
+          "tau_peak_Nm": 0.59,
+          "pct_sat": 0.0,
+          "cumple": true
+        },
+        {
+          "id": "E2_Carga_150g",
+          "in_sample": true,
+          "rms_deg": 0.412,
+          "err_final_mm": 0.02,
+          "t_settle_s": 1.455,
+          "thermal_ratio": 1.9,
+          "tau_peak_Nm": 0.883,
+          "pct_sat": 0.0,
+          "cumple": true
+        },
+        {
+          "id": "E3_Friccion_025",
+          "in_sample": true,
+          "rms_deg": 1.801,
+          "err_final_mm": 0.04,
+          "t_settle_s": 1.475,
+          "thermal_ratio": 0.78,
+          "tau_peak_Nm": 0.567,
+          "pct_sat": 0.0,
+          "cumple": true
+        },
+        {
+          "id": "E4_Carga_50g",
+          "in_sample": false,
+          "rms_deg": 0.137,
+          "err_final_mm": 0.0,
+          "t_settle_s": 1.455,
+          "thermal_ratio": 1.29,
+          "tau_peak_Nm": 0.692,
+          "pct_sat": 0.0,
+          "cumple": true
+        },
+        {
+          "id": "E5_Coulomb_Seco",
+          "in_sample": false,
+          "rms_deg": 0.18,
+          "err_final_mm": 0.15,
+          "t_settle_s": 1.46,
+          "thermal_ratio": 1.08,
+          "tau_peak_Nm": 0.651,
+          "pct_sat": 0.0,
+          "cumple": true
+        },
+        {
+          "id": "E6_Ruido_Sensor",
+          "in_sample": false,
+          "rms_deg": 0.216,
+          "err_final_mm": 0.04,
+          "t_settle_s": 1.455,
+          "thermal_ratio": 1.47,
+          "tau_peak_Nm": 0.759,
+          "pct_sat": 0.0,
+          "cumple": true
+        },
+        {
+          "id": "E7_Perturb_Pulso",
+          "in_sample": false,
+          "rms_deg": 0.205,
+          "err_final_mm": 0.0,
+          "t_settle_s": 1.46,
+          "thermal_ratio": 1.08,
+          "tau_peak_Nm": 0.628,
+          "pct_sat": 0.0,
+          "cumple": true
+        },
+        {
+          "id": "E8_Combinado_Ext",
+          "in_sample": false,
+          "rms_deg": 1.027,
+          "err_final_mm": 1.36,
+          "t_settle_s": 1.46,
+          "thermal_ratio": 1.56,
+          "tau_peak_Nm": 0.747,
+          "pct_sat": 0.0,
+          "cumple": true
+        }
+      ],
+      "pct_sat_150g": 0.0,
+      "duty_max_150g_pct": 27.7
+    },
+    {
+      "nombre": "9. LQR dinámico integral",
+      "rms_nom_deg": 0.086,
+      "err_nom_mm": 0.08,
+      "rms_150g_deg": 1.525,
+      "err_150g_mm": 1.05,
+      "t_150g_s": 1.44,
+      "thermal_150g": 1.89,
+      "tau_peak_150g": 0.926,
+      "pass_in_3": 2,
+      "pass_out_5": 3,
+      "pass_total_8": 5,
+      "pass_sweep_12": 4,
+      "margen_discreto": {
+        "Kv_max_s1": 57.15,
+        "Kv_T": 0.286,
+        "seguro_le_1_2": true
+      },
+      "escenarios": [
+        {
+          "id": "E1_Nominal",
+          "in_sample": true,
+          "rms_deg": 0.086,
+          "err_final_mm": 0.08,
+          "t_settle_s": 1.455,
+          "thermal_ratio": 1.0,
+          "tau_peak_Nm": 0.591,
+          "pct_sat": 0.0,
+          "cumple": true
+        },
+        {
+          "id": "E2_Carga_150g",
+          "in_sample": true,
+          "rms_deg": 1.525,
+          "err_final_mm": 1.05,
+          "t_settle_s": 1.44,
+          "thermal_ratio": 1.89,
+          "tau_peak_Nm": 0.926,
+          "pct_sat": 0.0,
+          "cumple": true
+        },
+        {
+          "id": "E3_Friccion_025",
+          "in_sample": true,
+          "rms_deg": 11.348,
+          "err_final_mm": 14.42,
+          "t_settle_s": null,
+          "thermal_ratio": 0.82,
+          "tau_peak_Nm": 0.386,
+          "pct_sat": 0.0,
+          "cumple": false
+        },
+        {
+          "id": "E4_Carga_50g",
+          "in_sample": false,
+          "rms_deg": 0.533,
+          "err_final_mm": 0.25,
+          "t_settle_s": 1.45,
+          "thermal_ratio": 1.29,
+          "tau_peak_Nm": 0.701,
+          "pct_sat": 0.0,
+          "cumple": true
+        },
+        {
+          "id": "E5_Coulomb_Seco",
+          "in_sample": false,
+          "rms_deg": 2.701,
+          "err_final_mm": 6.34,
+          "t_settle_s": null,
+          "thermal_ratio": 1.06,
+          "tau_peak_Nm": 0.643,
+          "pct_sat": 0.0,
+          "cumple": false
+        },
+        {
+          "id": "E6_Ruido_Sensor",
+          "in_sample": false,
+          "rms_deg": 0.833,
+          "err_final_mm": 0.49,
+          "t_settle_s": 1.445,
+          "thermal_ratio": 1.47,
+          "tau_peak_Nm": 0.778,
+          "pct_sat": 0.0,
+          "cumple": true
+        },
+        {
+          "id": "E7_Perturb_Pulso",
+          "in_sample": false,
+          "rms_deg": 0.991,
+          "err_final_mm": 3.55,
+          "t_settle_s": 1.805,
+          "thermal_ratio": 1.08,
+          "tau_peak_Nm": 0.632,
+          "pct_sat": 0.0,
+          "cumple": true
+        },
+        {
+          "id": "E8_Combinado_Ext",
+          "in_sample": false,
+          "rms_deg": 7.235,
+          "err_final_mm": 10.8,
+          "t_settle_s": null,
+          "thermal_ratio": 1.59,
+          "tau_peak_Nm": 0.697,
+          "pct_sat": 0.0,
+          "cumple": false
+        }
+      ],
+      "pct_sat_150g": 0.0,
+      "duty_max_150g_pct": 28.0
+    },
+    {
+      "nombre": "10. CTC-PID NSGA-II robusto",
+      "rms_nom_deg": 0.042,
+      "err_nom_mm": 0.01,
+      "rms_150g_deg": 0.478,
+      "err_150g_mm": 0.62,
+      "t_150g_s": 1.45,
+      "thermal_150g": 1.89,
+      "tau_peak_150g": 0.899,
+      "pass_in_3": 3,
+      "pass_out_5": 5,
+      "pass_total_8": 8,
+      "pass_sweep_12": 12,
+      "margen_discreto": {
+        "Kv_max_s1": 106.07,
+        "Kv_T": 0.53,
+        "seguro_le_1_2": true
+      },
+      "escenarios": [
+        {
+          "id": "E1_Nominal",
+          "in_sample": true,
+          "rms_deg": 0.042,
+          "err_final_mm": 0.01,
+          "t_settle_s": 1.455,
+          "thermal_ratio": 1.0,
+          "tau_peak_Nm": 0.592,
+          "pct_sat": 0.0,
+          "cumple": true
+        },
+        {
+          "id": "E2_Carga_150g",
+          "in_sample": true,
+          "rms_deg": 0.478,
+          "err_final_mm": 0.62,
+          "t_settle_s": 1.45,
+          "thermal_ratio": 1.89,
+          "tau_peak_Nm": 0.899,
+          "pct_sat": 0.0,
+          "cumple": true
+        },
+        {
+          "id": "E3_Friccion_025",
+          "in_sample": true,
+          "rms_deg": 3.058,
+          "err_final_mm": 1.31,
+          "t_settle_s": 1.46,
+          "thermal_ratio": 0.78,
+          "tau_peak_Nm": 0.355,
+          "pct_sat": 0.0,
+          "cumple": true
+        },
+        {
+          "id": "E4_Carga_50g",
+          "in_sample": false,
+          "rms_deg": 0.162,
+          "err_final_mm": 0.21,
+          "t_settle_s": 1.455,
+          "thermal_ratio": 1.29,
+          "tau_peak_Nm": 0.694,
+          "pct_sat": 0.0,
+          "cumple": true
+        },
+        {
+          "id": "E5_Coulomb_Seco",
+          "in_sample": false,
+          "rms_deg": 0.86,
+          "err_final_mm": 1.1,
+          "t_settle_s": 1.475,
+          "thermal_ratio": 1.07,
+          "tau_peak_Nm": 0.657,
+          "pct_sat": 0.0,
+          "cumple": true
+        },
+        {
+          "id": "E6_Ruido_Sensor",
+          "in_sample": false,
+          "rms_deg": 0.258,
+          "err_final_mm": 0.3,
+          "t_settle_s": 1.455,
+          "thermal_ratio": 1.47,
+          "tau_peak_Nm": 0.794,
+          "pct_sat": 0.0,
+          "cumple": true
+        },
+        {
+          "id": "E7_Perturb_Pulso",
+          "in_sample": false,
+          "rms_deg": 0.317,
+          "err_final_mm": 0.86,
+          "t_settle_s": 1.475,
+          "thermal_ratio": 1.08,
+          "tau_peak_Nm": 0.631,
+          "pct_sat": 0.0,
+          "cumple": true
+        },
+        {
+          "id": "E8_Combinado_Ext",
+          "in_sample": false,
+          "rms_deg": 2.073,
+          "err_final_mm": 2.73,
+          "t_settle_s": 1.435,
+          "thermal_ratio": 1.57,
+          "tau_peak_Nm": 0.682,
+          "pct_sat": 0.0,
+          "cumple": true
+        }
+      ],
+      "pct_sat_150g": 0.0,
+      "duty_max_150g_pct": 28.0
+    }
+  ],
+  "matriz_cumple_10x8": [
+    [
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      1
+    ],
+    [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    [
+      0,
+      0,
+      0,
+      1,
+      0,
+      1,
+      0,
+      1
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      1
+    ],
+    [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    [
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    [
+      1,
+      1,
+      0,
+      1,
+      0,
+      1,
+      1,
+      0
+    ],
+    [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ]
+  ],
+  "matriz_err_mm_10x8": [
+    [
+      10.7,
+      4.72,
+      13.91,
+      6.57,
+      9.96,
+      4.71,
+      8.44,
+      4.44
+    ],
+    [
+      0.07,
+      3.36,
+      0.13,
+      1.11,
+      0.07,
+      1.78,
+      0.39,
+      3.02
+    ],
+    [
+      8.42,
+      5.21,
+      15.31,
+      4.51,
+      7.47,
+      3.58,
+      5.94,
+      4.59
+    ],
+    [
+      11.01,
+      5.21,
+      18.32,
+      6.56,
+      9.99,
+      5.0,
+      8.27,
+      4.58
+    ],
+    [
+      0.01,
+      35.78,
+      224.13,
+      12.35,
+      11.36,
+      19.45,
+      3.21,
+      220.47
+    ],
+    [
+      15.39,
+      2.03,
+      18.06,
+      10.09,
+      14.61,
+      7.99,
+      13.08,
+      1.62
+    ],
+    [
+      0.01,
+      24.51,
+      174.83,
+      8.4,
+      7.86,
+      13.19,
+      2.16,
+      219.42
+    ],
+    [
+      0.0,
+      0.02,
+      0.04,
+      0.0,
+      0.15,
+      0.04,
+      0.0,
+      1.36
+    ],
+    [
+      0.08,
+      1.05,
+      14.42,
+      0.25,
+      6.34,
+      0.49,
+      3.55,
+      10.8
+    ],
+    [
+      0.01,
+      0.62,
+      1.31,
+      0.21,
+      1.1,
+      0.3,
+      0.86,
+      2.73
+    ]
+  ],
+  "analisis_discreto_zoh_nsga2": [
+    {
+      "rho_zoh": 0.993,
+      "estable_zoh": true,
+      "Kv_T": 0.5303,
+      "Kp_T2": 0.0639,
+      "Ki_T3": 0.000424,
+      "routh_ratio_KvKp_over_Ki": 80.0,
+      "eje": 1,
+      "M_ii_home_kgm2": 0.005343,
+      "K_par_equiv_Nm_rad": 13.67
+    },
+    {
+      "rho_zoh": 0.9898,
+      "estable_zoh": true,
+      "Kv_T": 0.4708,
+      "Kp_T2": 0.0724,
+      "Ki_T3": 0.00069,
+      "routh_ratio_KvKp_over_Ki": 49.4,
+      "eje": 2,
+      "M_ii_home_kgm2": 0.005923,
+      "K_par_equiv_Nm_rad": 17.15
+    },
+    {
+      "rho_zoh": 0.9936,
+      "estable_zoh": true,
+      "Kv_T": 0.3978,
+      "Kp_T2": 0.08,
+      "Ki_T3": 0.000494,
+      "routh_ratio_KvKp_over_Ki": 64.5,
+      "eje": 3,
+      "M_ii_home_kgm2": 0.001568,
+      "K_par_equiv_Nm_rad": 5.02
+    }
+  ]
+}
