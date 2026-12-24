@@ -357,11 +357,25 @@ class Test05EntregablesMatlabSimulinkYFiguras(unittest.TestCase):
             txt = p.read_text(encoding="utf-8", errors="ignore")
             self.assertNotIn("dlmread", txt, f"{p.name} usa dlmread obsoleto")
 
-    def test_todas_las_8_figuras_hd_existen(self):
-        for i in range(1, 9):
+    def test_todas_las_10_figuras_hd_existen(self):
+        for i in range(1, 11):
             matches = list((ROOT / "results" / "figuras").glob(f"fig{i}_*.png"))
             self.assertEqual(len(matches), 1, f"Falta figura {i}")
             self.assertGreater(matches[0].stat().st_size, 15000)
+
+    def test_comparacion_4_referencias_quintica_reduce_par_vs_escalon(self):
+        ext = json.loads((ROOT / "results" / "extras_trayectorias_estaciones.json").read_text(encoding="utf-8"))
+        refs = {r["tipo"]: r for r in ext["comparacion_4_referencias_50g"]}
+        self.assertLess(refs["quintic"]["tau_peak_Nm"], refs["step"]["tau_peak_Nm"] * 0.5)
+        self.assertEqual(refs["quintic"]["pct_sat"], 0.0)
+
+    def test_consistencia_numerica_f1_f2_nsga2_y_jerarquia_3_controladores(self):
+        c = json.loads((ROOT / "results" / "resultados_control_10.json").read_text(encoding="utf-8"))
+        top3 = [r["nombre"] for r in c["tabla_10_controladores"] if r["pass_total_8"] == 8 and r["pass_sweep_12"] == 12]
+        self.assertEqual(len(top3), 3)
+        c8 = c["tabla_10_controladores"][7]
+        c10 = c["tabla_10_controladores"][9]
+        self.assertLess(c8["err_150g_mm"], c10["err_150g_mm"])
 
     def test_lanzador_demo_existe(self):
         self.assertTrue((ROOT / "EJECUTAR_DEMO.bat").is_file())

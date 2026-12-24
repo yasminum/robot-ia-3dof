@@ -1,0 +1,158 @@
+{
+  "estaciones": [
+    {
+      "punto": "Home",
+      "xyz_mm": [
+        229.3,
+        0.0,
+        133.4
+      ],
+      "q_rad": [
+        0.0,
+        0.65,
+        -0.75
+      ],
+      "alcance_pct": 93.1,
+      "manipulabilidad_pct": 80.0,
+      "margen_articular_pct": 31.0
+    },
+    {
+      "punto": "Pick (B)",
+      "xyz_mm": [
+        160.0,
+        -40.0,
+        120.0
+      ],
+      "q_rad": [
+        -0.245,
+        1.203,
+        -1.681
+      ],
+      "alcance_pct": 67.2,
+      "manipulabilidad_pct": 83.9,
+      "margen_articular_pct": 12.0
+    },
+    {
+      "punto": "Est. Amit",
+      "xyz_mm": [
+        175.0,
+        90.0,
+        150.0
+      ],
+      "q_rad": [
+        0.475,
+        1.02,
+        -1.202
+      ],
+      "alcance_pct": 82.7,
+      "manipulabilidad_pct": 94.0,
+      "margen_articular_pct": 18.3
+    },
+    {
+      "punto": "Est. Franklin",
+      "xyz_mm": [
+        175.0,
+        -90.0,
+        150.0
+      ],
+      "q_rad": [
+        -0.475,
+        1.02,
+        -1.202
+      ],
+      "alcance_pct": 82.7,
+      "manipulabilidad_pct": 94.0,
+      "margen_articular_pct": 18.3
+    },
+    {
+      "punto": "Est. Jose Luis",
+      "xyz_mm": [
+        90.0,
+        175.0,
+        165.0
+      ],
+      "q_rad": [
+        1.096,
+        1.039,
+        -1.121
+      ],
+      "alcance_pct": 84.9,
+      "manipulabilidad_pct": 90.7,
+      "margen_articular_pct": 17.6
+    },
+    {
+      "punto": "Est. Raquel",
+      "xyz_mm": [
+        -90.0,
+        175.0,
+        165.0
+      ],
+      "q_rad": [
+        2.046,
+        1.039,
+        -1.121
+      ],
+      "alcance_pct": 84.9,
+      "manipulabilidad_pct": 90.7,
+      "margen_articular_pct": 13.5
+    },
+    {
+      "punto": "Est. Yasmin",
+      "xyz_mm": [
+        90.0,
+        -175.0,
+        150.0
+      ],
+      "q_rad": [
+        -1.096,
+        1.02,
+        -1.202
+      ],
+      "alcance_pct": 82.7,
+      "manipulabilidad_pct": 94.0,
+      "margen_articular_pct": 18.3
+    }
+  ],
+  "comparacion_4_referencias_50g": [
+    {
+      "tipo": "step",
+      "nombre": "Escalón (punto a punto)",
+      "tau_peak_Nm": 1.8,
+      "energia_tau2_dt": 1.419,
+      "vel_pico_rads": 9.0,
+      "err_final_mm": 0.99,
+      "t_settle_s": 0.85,
+      "pct_sat": 10.2
+    },
+    {
+      "tipo": "linear",
+      "nombre": "Articular lineal",
+      "tau_peak_Nm": 0.719,
+      "energia_tau2_dt": 0.416,
+      "vel_pico_rads": 2.1,
+      "err_final_mm": 1.11,
+      "t_settle_s": 1.58,
+      "pct_sat": 0.0
+    },
+    {
+      "tipo": "cubic",
+      "nombre": "Articular cúbico C¹",
+      "tau_peak_Nm": 0.626,
+      "energia_tau2_dt": 0.436,
+      "vel_pico_rads": 1.94,
+      "err_final_mm": 1.11,
+      "t_settle_s": 1.52,
+      "pct_sat": 0.0
+    },
+    {
+      "tipo": "quintic",
+      "nombre": "Articular quíntico C²",
+      "tau_peak_Nm": 0.693,
+      "energia_tau2_dt": 0.466,
+      "vel_pico_rads": 2.41,
+      "err_final_mm": 1.11,
+      "t_settle_s": 1.47,
+      "pct_sat": 0.0
+    }
+  ]
+}
