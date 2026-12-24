@@ -201,6 +201,41 @@ def _diff_raw_baseline(q2_noisy: np.ndarray, dt: float = 0.01) -> np.ndarray:
     return raw
 
 
+def _analytical_observer_baseline(
+    p_nom: ArmParams,
+    q_noisy_3: np.ndarray,
+    tau_3: np.ndarray,
+    v0_3: np.ndarray,
+    dt: float = 0.01,
+    L1: float = 28.0,
+    L2: float = 220.0,
+) -> np.ndarray:
+    """Línea base 3: Observador dinámico analítico de Luenberger de alta ganancia
+    usando el modelo nominal (0 g, desconociendo la carga real) con innovación de encoder:
+      q_hat_dot = v_hat + L1*(q_meas - q_hat)
+      v_hat_dot = M_nom(q_hat)^-1 * (tau - C_nom*v_hat - g_nom - Fv*v_hat) + L2*(q_meas - q_hat)
+    """
+    from dinamica_3gdl import forward_dynamics
+
+    N = len(q_noisy_3)
+    qh = q_noisy_3[0].copy()
+    vh = v0_3.copy()
+    v2_hat = np.zeros(N, dtype=float)
+    v2_hat[0] = vh[1]
+    sub = 4
+    h = dt / sub
+    for k in range(N - 1):
+        qm = q_noisy_3[k + 1]
+        tk = tau_3[k]
+        for _ in range(sub):
+            innov = qm - qh
+            ddq_nom = forward_dynamics(p_nom, qh, vh, tk)
+            qh = qh + h * (vh + L1 * innov)
+            vh = vh + h * (ddq_nom + L2 * innov)
+        v2_hat[k + 1] = vh[1]
+    return v2_hat
+
+
 def run_softsensor_experiment(out_dir: str | Path) -> dict:
     p_nom = ArmParams()
     ctrl = CTCClasico(p_nom)
@@ -221,42 +256,81 @@ def run_softsensor_experiment(out_dir: str | Path) -> dict:
     tr_t = [s["tau"][:, 1] for s in tr_sims]
     tr_v = [s["dq"][:, 1] for s in tr_sims]
 
-    # 2 trayectorias COMPLETAMENTE NO VISTAS (otros waypoints y velocidad) con 150 g y 120 g
-    q_v1 = ik(p_nom, np.array([-0.08, 0.17, 0.16]), elbow=-1)
-    q_v2 = ik(p_nom, np.array([0.12, -0.14, 0.14]), elbow=-1)
-    traj_va1 = QuinticTrajectory([q0, q_v1, q_v2], [0.0, 0.9, 1.8])
-    sim_va150 = simulate_closed_loop(p_nom.with_uncertainty(payload=0.150), ctrl, traj_va1, T_total=1.8, dt=0.01, n_sub=5)
-    q_va150_noisy = sim_va150["q"][:, 1] + rng.normal(0.0, sigma_enc, len(sim_va150["t"]))
-
-    q_v3 = ik(p_nom, np.array([0.18, 0.02, 0.10]), elbow=-1)
-    q_v4 = ik(p_nom, np.array([0.05, 0.18, 0.21]), elbow=-1)
-    traj_va2 = QuinticTrajectory([q0, q_v3, q_v4], [0.0, 0.85, 1.7])
-    sim_va120 = simulate_closed_loop(p_nom.with_uncertainty(payload=0.120), ctrl, traj_va2, T_total=1.7, dt=0.01, n_sub=5)
-    q_va120_noisy = sim_va120["q"][:, 1] + rng.normal(0.0, sigma_enc, len(sim_va120["t"]))
-
-    ss = SoftSensorDBP(n_hidden=12, eta=0.55, etac=0.08, etaa=0.08, seed=42)
-    fit_res = ss.fit(tr_q, tr_t, tr_v, max_epochs=450, errormax_pct=1.8)
-    static_pred = _fit_static_mlp_baseline(tr_q, tr_t, tr_v, ss.scales, seed=42)
+    # 5 trayectorias COMPLETAMENTE NO VISTAS (distintos waypoints, duraciones y cargas 40–150 g)
+    unseen_specs = [
+        ("T1_150g", 0.150, [q0, ik(p_nom, np.array([-0.08, 0.17, 0.16]), -1), ik(p_nom, np.array([0.12, -0.14, 0.14]), -1)], [0.0, 0.90, 1.80], 1.80),
+        ("T2_120g", 0.120, [q0, ik(p_nom, np.array([0.18, 0.02, 0.10]), -1), ik(p_nom, np.array([0.05, 0.18, 0.21]), -1)], [0.0, 0.85, 1.70], 1.70),
+        ("T3_100g", 0.100, [q0, ik(p_nom, np.array([0.13, 0.13, 0.12]), -1), ik(p_nom, np.array([0.15, -0.11, 0.19]), -1)], [0.0, 0.80, 1.65], 1.65),
+        ("T4_80g",  0.080, [q0, ik(p_nom, np.array([0.10, -0.16, 0.18]), -1), ik(p_nom, np.array([0.18, 0.06, 0.12]), -1)], [0.0, 0.95, 1.85], 1.85),
+        ("T5_40g",  0.040, [q0, ik(p_nom, np.array([0.16, -0.05, 0.20]), -1), ik(p_nom, np.array([-0.06, 0.17, 0.13]), -1)], [0.0, 0.75, 1.60], 1.60),
+    ]
+    unseen_sims = []
+    for tid, pay, wps, tts, Ttot in unseen_specs:
+        trj = QuinticTrajectory(wps, tts)
+        sim = simulate_closed_loop(p_nom.with_uncertainty(payload=pay), ctrl, trj, T_total=Ttot, dt=0.01, n_sub=5)
+        q_noisy_3 = sim["q"] + rng.normal(0.0, sigma_enc, sim["q"].shape)
+        unseen_sims.append((tid, pay, sim, q_noisy_3))
 
     def eval_pred(yh, y_true):
         rmse = float(np.sqrt(np.mean((yh - y_true) ** 2)))
         errel = 100.0 * float(np.linalg.norm(yh - y_true) / max(np.linalg.norm(y_true), 1e-9))
         return round(rmse, 4), round(errel, 2)
 
-    yh_dbp_150 = ss.predict_sequence(q_va150_noisy, sim_va150["tau"][:, 1], sim_va150["dq"][0, 1])
-    yh_stat_150 = static_pred(q_va150_noisy, sim_va150["tau"][:, 1])
-    yh_diff_150 = _diff_raw_baseline(q_va150_noisy, dt=0.01)
+    # Entrenar 3 semillas independientes para reportar repetibilidad (semilla 42 como referencia)
+    seed_models = {}
+    seed_T1_errs = []
+    for sd in (42, 102, 202):
+        m = SoftSensorDBP(n_hidden=12, eta=0.55, etac=0.08, etaa=0.08, seed=sd)
+        fres = m.fit(tr_q, tr_t, tr_v, max_epochs=450, errormax_pct=1.8)
+        seed_models[sd] = (m, fres)
+        _, e1 = eval_pred(m.predict_sequence(unseen_sims[0][3][:, 1], unseen_sims[0][2]["tau"][:, 1], unseen_sims[0][2]["dq"][0, 1]), unseen_sims[0][2]["dq"][:, 1])
+        seed_T1_errs.append(e1)
 
-    rmse_dbp_150, err_dbp_150 = eval_pred(yh_dbp_150, sim_va150["dq"][:, 1])
-    rmse_stat_150, err_stat_150 = eval_pred(yh_stat_150, sim_va150["dq"][:, 1])
-    rmse_diff_150, err_diff_150 = eval_pred(yh_diff_150, sim_va150["dq"][:, 1])
+    ss, fit_res = seed_models[42]
+    static_pred = _fit_static_mlp_baseline(tr_q, tr_t, tr_v, ss.scales, seed=42)
 
-    yh_dbp_120 = ss.predict_sequence(q_va120_noisy, sim_va120["tau"][:, 1], sim_va120["dq"][0, 1])
-    rmse_dbp_120, err_dbp_120 = eval_pred(yh_dbp_120, sim_va120["dq"][:, 1])
+    # Evaluar los 4 estimadores en las 5 trayectorias no vistas
+    per_traj = []
+    for tid, pay, sim, q_noisy_3 in unseen_sims:
+        q2n = q_noisy_3[:, 1]
+        t2 = sim["tau"][:, 1]
+        v2_true = sim["dq"][:, 1]
 
-    yh_dbp_clean = ss.predict_sequence(sim_va150["q"][:, 1], sim_va150["tau"][:, 1], sim_va150["dq"][0, 1])
-    rmse_dbp_clean, err_dbp_clean = eval_pred(yh_dbp_clean, sim_va150["dq"][:, 1])
+        yh_dbp = ss.predict_sequence(q2n, t2, v2_true[0])
+        yh_stat = static_pred(q2n, t2)
+        yh_diff = _diff_raw_baseline(q2n, dt=0.01)
+        yh_obs = _analytical_observer_baseline(p_nom, q_noisy_3, sim["tau"], sim["dq"][0], dt=0.01)
+        yh_clean = ss.predict_sequence(sim["q"][:, 1], t2, v2_true[0])
 
+        r_dbp, e_dbp = eval_pred(yh_dbp, v2_true)
+        r_stat, e_stat = eval_pred(yh_stat, v2_true)
+        r_diff, e_diff = eval_pred(yh_diff, v2_true)
+        r_obs, e_obs = eval_pred(yh_obs, v2_true)
+        _, e_cln = eval_pred(yh_clean, v2_true)
+        per_traj.append({
+            "id": tid, "carga_g": int(round(pay * 1000)),
+            "diff_err_pct": e_diff, "diff_rmse": r_diff,
+            "mlp_err_pct": e_stat, "mlp_rmse": r_stat,
+            "obs_err_pct": e_obs, "obs_rmse": r_obs,
+            "dbp_err_pct": e_dbp, "dbp_rmse": r_dbp,
+            "dbp_clean_err_pct": e_cln,
+        })
+        if tid == "T1_150g":
+            sim_va150 = sim
+            q_va150_noisy = q2n
+            yh_dbp_150, yh_stat_150, yh_diff_150, yh_obs_150 = yh_dbp, yh_stat, yh_diff, yh_obs
+
+    def _agg(key):
+        arr = np.array([r[key] for r in per_traj], dtype=float)
+        return {
+            "media_pct": round(float(np.mean(arr)), 2),
+            "std_pct": round(float(np.std(arr, ddof=1)), 2),
+            "peor_caso_pct": round(float(np.max(arr)), 2),
+            "mejor_caso_pct": round(float(np.min(arr)), 2),
+        }
+
+    t1 = per_traj[0]
+    t2 = per_traj[1]
     yh_tr0 = ss.predict_sequence(tr_q[0], tr_t[0], tr_v[0][0])
     rmse_tr, _ = eval_pred(yh_tr0, tr_v[0])
 
@@ -266,7 +340,8 @@ def run_softsensor_experiment(out_dir: str | Path) -> dict:
         out / "softsensor_dbp.npz",
         t_tr=tr_sims[0]["t"], dq2_tr=tr_v[0], dq2_hat_tr=yh_tr0,
         t_va=sim_va150["t"], dq2_va=sim_va150["dq"][:, 1],
-        dq2_hat_va=yh_dbp_150, dq2_stat_va=yh_stat_150, dq2_diff_va=yh_diff_150,
+        dq2_hat_va=yh_dbp_150, dq2_stat_va=yh_stat_150,
+        dq2_diff_va=yh_diff_150, dq2_obs_va=yh_obs_150,
         hist_errel=np.asarray(ss.hist_errel),
         v=ss.v, w=ss.w, c=ss.c, a=ss.a,
     )
@@ -279,14 +354,30 @@ def run_softsensor_experiment(out_dir: str | Path) -> dict:
         **fit_res,
         "sigma_encoder_rad": sigma_enc,
         "rmse_train_rads": rmse_tr,
-        "rmse_val_150g_rads": rmse_dbp_150,
-        "error_rel_val_150g_pct": err_dbp_150,
-        "error_rel_val_150g_limpio_pct": err_dbp_clean,
-        "error_rel_val_120g_pct": err_dbp_120,
+        "rmse_val_150g_rads": t1["dbp_rmse"],
+        "error_rel_val_150g_pct": t1["dbp_err_pct"],
+        "error_rel_val_150g_limpio_pct": t1["dbp_clean_err_pct"],
+        "error_rel_val_120g_pct": t2["dbp_err_pct"],
+        "semillas_dbp_T1_150g": {
+            "semillas": [42, 102, 202],
+            "errores_pct": seed_T1_errs,
+            "media_pct": round(float(np.mean(seed_T1_errs)), 2),
+            "std_pct": round(float(np.std(seed_T1_errs, ddof=1)), 2),
+        },
         "baselines_val_150g": {
-            "diferenciador_numerico_ruidoso": {"rmse_rads": rmse_diff_150, "error_rel_pct": err_diff_150},
-            "mlp_estatico_12n": {"rmse_rads": rmse_stat_150, "error_rel_pct": err_stat_150},
-            "rnn_dbp_recurrente_12n": {"rmse_rads": rmse_dbp_150, "error_rel_pct": err_dbp_150},
+            "diferenciador_numerico_ruidoso": {"rmse_rads": t1["diff_rmse"], "error_rel_pct": t1["diff_err_pct"]},
+            "mlp_estatico_12n": {"rmse_rads": t1["mlp_rmse"], "error_rel_pct": t1["mlp_err_pct"]},
+            "observador_luenberger_nominal": {"rmse_rads": t1["obs_rmse"], "error_rel_pct": t1["obs_err_pct"]},
+            "rnn_dbp_recurrente_12n": {"rmse_rads": t1["dbp_rmse"], "error_rel_pct": t1["dbp_err_pct"]},
+        },
+        "resumen_5_trayectorias_no_vistas": {
+            "n_trayectorias": len(per_traj),
+            "diferenciador_numerico_ruidoso": _agg("diff_err_pct"),
+            "mlp_estatico_12n": _agg("mlp_err_pct"),
+            "observador_luenberger_nominal": _agg("obs_err_pct"),
+            "rnn_dbp_recurrente_12n": _agg("dbp_err_pct"),
+            "rnn_dbp_limpio": _agg("dbp_clean_err_pct"),
+            "detalle_por_trayectoria": per_traj,
         },
         "arquitectura": "RNN-DBP 5(x_rec, dq2, q2, tau2, bias)-12-1 (Sigmoidea 2 adaptable a, c)",
     }

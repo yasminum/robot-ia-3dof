@@ -29,7 +29,15 @@ from matplotlib.ticker import FormatStrFormatter
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from dinamica_3gdl import ArmParams, Q_HOME, mass_matrix
+from dinamica_3gdl import ArmParams, Q_HOME, TEAM_STATIONS, make_pick_place_trajectory, mass_matrix
+from controladores_10 import (
+    CTCNSGA2Robusto,
+    CTCNeuroPrecomp,
+    PIDNoLinealLyapunov,
+    get_12_uncertainty_sweep,
+    get_8_scenarios,
+    simulate_closed_loop,
+)
 
 plt.rcParams.update({
     "font.family": "DejaVu Sans", "font.size": 9,
@@ -85,16 +93,81 @@ def main():
         zp["K_par_equiv_Nm_rad"] = round(float(M_home[j, j] * g["Kp"][j]), 2)
         zoh_axes.append(zp)
 
-    # Enriquecer tabla de 10 controladores con pct_sat_150g y ciclo térmico admisible D_max [%]
+    # Enriquecer tabla de 10 controladores con pct_sat_150g, max_sat_8 y ciclo térmico admisible D_max [%]
     for row in ctrl["tabla_10_controladores"]:
         e150 = [e for e in row["escenarios"] if e["id"] == "E2_Carga_150g"][0]
         row["pct_sat_150g"] = e150["pct_sat"]
+        row["max_sat_8_escenarios"] = round(max(float(e["pct_sat"]) for e in row["escenarios"]), 2)
         tr = float(row["thermal_150g"])
         row["duty_max_150g_pct"] = round(min(100.0, (1.0 / max(tr, 1e-6)) ** 2 * 100.0), 1)
 
+    # Desglose exacto a 4 decimales de E1, E2, E3 para las 5 semillas NSGA-II
+    traj = make_pick_place_trajectory(p_nom)
+    design_scs = [sc for sc in get_8_scenarios(p_nom) if sc["in_sample"]]
+    seeds_breakdown = []
+    for run in nsga["corridas"]:
+        x = np.asarray(run["best_x"], dtype=float)
+        ct = CTCNSGA2Robusto(p_nom, Kp=x[0:3], Ki=x[3:6], Kv=x[6:9])
+        vals = []
+        for sc in design_scs:
+            r = simulate_closed_loop(sc["plant"], ct, traj, T_total=1.95, dt=0.005, n_sub=4)
+            vals.append({
+                "id": sc["id"],
+                "rms_deg": round(float(r["rms_deg"]), 4),
+                "thermal_ratio": round(float(r["thermal_ratio"]), 4),
+                "pct_sat": round(float(r["pct_sat"]), 2),
+            })
+        f1_m = round(float(np.mean([v["rms_deg"] for v in vals])), 4)
+        f2_m = round(float(np.mean([v["thermal_ratio"] + 0.02 * v["pct_sat"] for v in vals])), 4)
+        seeds_breakdown.append({
+            "seed": int(run["seed"]),
+            "E1_rms": vals[0]["rms_deg"], "E1_therm": vals[0]["thermal_ratio"],
+            "E2_rms": vals[1]["rms_deg"], "E2_therm": vals[1]["thermal_ratio"],
+            "E3_rms": vals[2]["rms_deg"], "E3_therm": vals[2]["thermal_ratio"],
+            "f1_media": round(float(run["best_f1_rms_deg"]), 4),
+            "f2_media": round(float(run["best_f2_thermal"]), 4),
+            "f1_recalc": f1_m, "f2_recalc": f2_m,
+        })
+
+    # Auditoría exacta de saturación en los 12 barridos para los 3 controladores 8/8
+    sweeps12 = get_12_uncertainty_sweep(p_nom)
+    top3_objs = [
+        ("2. PID no lineal (Lyapunov)", PIDNoLinealLyapunov(p_nom, Kp=22.0, Ki=1.8, Kv=0.28)),
+        ("8. CTC + neuro-precomp", CTCNeuroPrecomp(p_nom)),
+        ("10. CTC-PID NSGA-II robusto", CTCNSGA2Robusto(p_nom, Kp=g["Kp"], Ki=g["Ki"], Kv=g["Kv"])),
+    ]
+    sat_audit_top3 = {}
+    for cname, obj in top3_objs:
+        sats12 = []
+        for sw in sweeps12:
+            r = simulate_closed_loop(sw["plant"], obj, traj, T_total=1.95, dt=0.005, n_sub=5)
+            sats12.append({"id": sw["id"], "pct_sat": round(float(r["pct_sat"]), 2)})
+        row_c = [r for r in ctrl["tabla_10_controladores"] if r["nombre"] == cname][0]
+        sat_audit_top3[cname] = {
+            "max_sat_8_escenarios": row_c["max_sat_8_escenarios"],
+            "escenarios_con_sat": [{"id": e["id"], "pct_sat": e["pct_sat"]} for e in row_c["escenarios"] if e["pct_sat"] > 0],
+            "max_sat_12_barridos": round(max(x["pct_sat"] for x in sats12), 2),
+            "n_barridos_con_sat": sum(1 for x in sats12 if x["pct_sat"] > 0),
+        }
+
+    # Autovalores exactos mínimos/máximos de M(q) en todo el espacio articular (0, 50, 150 g)
+    eig_M_exact = []
+    for load in (0.0, 0.050, 0.150):
+        pl = p_nom.with_uncertainty(payload=load)
+        lmin, lmax = 1e9, 0.0
+        for q2 in np.linspace(pl.q_min[1], pl.q_max[1], 50):
+            for q3 in np.linspace(pl.q_min[2], pl.q_max[2], 50):
+                ev = np.linalg.eigvalsh(mass_matrix(pl, np.array([0.0, q2, q3])))
+                lmin = min(lmin, float(ev[0])); lmax = max(lmax, float(ev[-1]))
+        eig_M_exact.append({"carga_g": int(round(load * 1000)), "eig_min_M": round(lmin, 6), "eig_max_M": round(lmax, 6), "cota_I1": pl.I1})
+
     ctrl["analisis_discreto_zoh_nsga2"] = zoh_axes
+    ctrl["nsga2_5_semillas_detalle"] = seeds_breakdown
+    ctrl["auditoria_saturacion_top3"] = sat_audit_top3
+    ctrl["autovalores_M_exactos"] = eig_M_exact
     (res_dir / "resultados_control_10.json").write_text(json.dumps(ctrl, indent=2, ensure_ascii=False), encoding="utf-8")
     print("Análisis ZOH discreto NSGA-II:", zoh_axes)
+    print("Auditoría saturación Top 3:", sat_audit_top3)
     c10 = ctrl["tabla_10_controladores"][9]
     print(f"CTC-NSGA2 150g -> pct_sat={c10['pct_sat_150g']}%, thermal_ratio={c10['thermal_150g']}, D_max={c10['duty_max_150g_pct']}%")
 
@@ -122,32 +195,32 @@ def main():
     fig.savefig(fig_dir / "fig4_nsga2_pareto_multiseed.png", dpi=300)
     plt.close(fig)
 
-    # 3) Regenerar FIG 3 (Soft Sensor DBP vs Baselines)
+    # 3) Regenerar FIG 3 (Soft Sensor DBP vs 3 Baselines + Varianza 5 trayectorias)
     ss_npz = np.load(res_dir / "softsensor_dbp.npz")
     b = ss["baselines_val_150g"]
-    fig, axes = plt.subplots(1, 2, figsize=(11.8, 4.4), dpi=300)
+    m5 = ss["resumen_5_trayectorias_no_vistas"]
+    fig, axes = plt.subplots(1, 2, figsize=(12.2, 4.5), dpi=300)
     axes[0].plot(ss_npz["t_va"], ss_npz["dq2_va"], "k-", linewidth=2.0, label="Velocidad real q̇₂ (150 g no vista)")
-    axes[0].plot(ss_npz["t_va"], ss_npz["dq2_diff_va"], color="#f59e0b", alpha=0.55, linewidth=1.0, label=f"Dif. numérico ({b['diferenciador_numerico_ruidoso']['error_rel_pct']:.1f}%)")
+    axes[0].plot(ss_npz["t_va"], ss_npz["dq2_diff_va"], color="#f59e0b", alpha=0.50, linewidth=1.0, label=f"Dif. numérico ({b['diferenciador_numerico_ruidoso']['error_rel_pct']:.1f}%)")
     axes[0].plot(ss_npz["t_va"], ss_npz["dq2_stat_va"], color="#9333ea", linestyle=":", linewidth=1.3, label=f"MLP estático ({b['mlp_estatico_12n']['error_rel_pct']:.1f}%)")
+    axes[0].plot(ss_npz["t_va"], ss_npz["dq2_obs_va"], color="#2563eb", linestyle="-.", linewidth=1.35, label=f"Obs. Luenberger nom. ({b['observador_luenberger_nominal']['error_rel_pct']:.1f}%)")
     axes[0].plot(ss_npz["t_va"], ss_npz["dq2_hat_va"], color="#16a34a", linestyle="--", linewidth=1.8, label=f"RNN-DBP ({b['rnn_dbp_recurrente_12n']['error_rel_pct']:.1f}%)")
-    axes[0].set_title("(a) Estimación de q̇₂ en Trayectoria No Vista (150 g + Ruido Encoder)")
+    axes[0].set_title("(a) Estimación de q̇₂ en Trayectoria No Vista T1 (150 g + Ruido)")
     axes[0].set_xlabel("Tiempo [s]"); axes[0].set_ylabel("Velocidad articular q̇₂ [rad/s]")
-    axes[0].legend(fontsize=7.5)
+    axes[0].legend(fontsize=7.2)
 
-    names_b = ["Dif. numérico\n(ruido encoder)", "MLP estático\n(12 neuronas)", "RNN-DBP\n(con ruido)", "RNN-DBP\n(señal limpia)"]
-    vals_b = [
-        b["diferenciador_numerico_ruidoso"]["error_rel_pct"],
-        b["mlp_estatico_12n"]["error_rel_pct"],
-        b["rnn_dbp_recurrente_12n"]["error_rel_pct"],
-        ss["error_rel_val_150g_limpio_pct"],
-    ]
-    cols_b = ["#f59e0b", "#9333ea", "#16a34a", "#0d9488"]
-    bars = axes[1].bar(names_b, vals_b, color=cols_b, width=0.55)
-    for bar, v in zip(bars, vals_b):
-        axes[1].text(bar.get_x() + bar.get_width() / 2, v + 0.35, f"{v:.2f}%", ha="center", fontsize=8.5, fontweight="bold")
-    axes[1].set_ylim(0, max(vals_b) + 3.0)
-    axes[1].set_ylabel("Error relativo [%]")
-    axes[1].set_title("(b) Comparación Cuantitativa vs Líneas Base (150 g)")
+    names_b = ["Dif. num.\n(sin modelo)", "MLP estát.\n(12 neur.)", "Obs. Luenb.\n(mod. nom.)", "RNN-DBP\n(con ruido)", "RNN-DBP\n(limpia)"]
+    keys_b = ["diferenciador_numerico_ruidoso", "mlp_estatico_12n", "observador_luenberger_nominal", "rnn_dbp_recurrente_12n", "rnn_dbp_limpio"]
+    means_b = [m5[k]["media_pct"] for k in keys_b]
+    stds_b = [m5[k]["std_pct"] for k in keys_b]
+    cols_b = ["#f59e0b", "#9333ea", "#2563eb", "#16a34a", "#0d9488"]
+    bars = axes[1].bar(names_b, means_b, yerr=stds_b, capsize=4, color=cols_b, width=0.56)
+    axes[1].set_yscale("log")
+    axes[1].set_ylim(2.0, 420.0)
+    for bar, mv_b, sd_b in zip(bars, means_b, stds_b):
+        axes[1].text(bar.get_x() + bar.get_width() / 2, (mv_b + sd_b) * 1.15, f"{mv_b:.1f}±{sd_b:.1f}%", ha="center", fontsize=7.6, fontweight="bold")
+    axes[1].set_ylabel("Error relativo medio ± std [%] (escala log)")
+    axes[1].set_title("(b) Comparación en 5 Trayectorias No Vistas (40–150 g)")
     plt.tight_layout()
     fig.savefig(fig_dir / "fig3_softsensor_dbp.png", dpi=300)
     plt.close(fig)
@@ -211,7 +284,35 @@ def main():
     plt.tight_layout()
     fig.savefig(fig_dir / "fig2_vision_6casos_antisobreajuste.png", dpi=300)
     plt.close(fig)
-    print("Figuras 2, 3 y 4 actualizadas exitosamente.")
+
+    # 5) Regenerar FIG 8 con título honesto ("Modelo Digital de Simulación 3D en MuJoCo", sin sobreafirmar gemelo validado en hardware)
+    import mujoco
+    model = mujoco.MjModel.from_xml_path(str(ROOT / "models" / "brazo_3d_exacto.xml"))
+    data = mujoco.MjData(model)
+    cam = mujoco.MjvCamera()
+    cam.type = mujoco.mjtCamera.mjCAMERA_FREE
+    cam.lookat[:] = [0.05, 0.0, 0.11]
+    cam.distance = 0.56; cam.azimuth = 128; cam.elevation = -22
+    renderer = mujoco.Renderer(model, height=540, width=720)
+    poses = [
+        ("Home (Espera de rostro)", Q_HOME, TEAM_STATIONS["Amit"]),
+        ("Estación Amit (Reconocido)", make_pick_place_trajectory(p_nom, TEAM_STATIONS["Amit"]).wp[-1], TEAM_STATIONS["Amit"]),
+        ("Estación Raquel (Reconocida)", make_pick_place_trajectory(p_nom, TEAM_STATIONS["Raquel"]).wp[-1], TEAM_STATIONS["Raquel"]),
+    ]
+    fig, axes = plt.subplots(1, 3, figsize=(13.0, 4.2), dpi=300)
+    for ax, (title, q_pose, tgt) in zip(axes, poses):
+        data.qpos[:3] = q_pose
+        data.mocap_pos[0] = tgt
+        mujoco.mj_forward(model, data)
+        renderer.update_scene(data, camera=cam)
+        ax.imshow(renderer.render())
+        ax.set_title(title, fontsize=9.5, fontweight="bold")
+        ax.axis("off")
+    fig.suptitle("Modelo Digital de Simulación 3D en MuJoCo (Verificación de Software — brazo_3d_exacto.xml, Conejo Benítez 2021)", fontsize=10.3, fontweight="bold")
+    plt.tight_layout(rect=[0, 0, 1, 0.94])
+    fig.savefig(fig_dir / "fig8_gemelo_mujoco_3d.png", dpi=300)
+    plt.close(fig)
+    print("Figuras 2, 3, 4 y 8 actualizadas exitosamente.")
 
 
 if __name__ == "__main__":

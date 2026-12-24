@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
-test_suite_completa.py — Suite de 80+ pruebas automáticas verificables (unittest)
-para el Trabajo Final Superior de Robótica y Sistemas Autónomos (Grupo 2 UNI).
+test_suite_completa.py — Suite de 94 pruebas automáticas verificables (unittest)
+para el Trabajo Final de Robótica y Sistemas Autónomos (Grupo 2 UNI · MIA-401).
 """
 from __future__ import annotations
 
@@ -327,6 +327,15 @@ class Test04RedesNeuronalesYSoftSensor(unittest.TestCase):
         self.assertLess(b["rnn_dbp_recurrente_12n"]["error_rel_pct"], b["diferenciador_numerico_ruidoso"]["error_rel_pct"])
         self.assertLess(b["rnn_dbp_recurrente_12n"]["error_rel_pct"], b["mlp_estatico_12n"]["error_rel_pct"])
 
+    def test_softsensor_multitrayectoria_y_observador_analitico(self):
+        self.assertIn("observador_luenberger_nominal", self.ss["baselines_val_150g"])
+        m5 = self.ss["resumen_5_trayectorias_no_vistas"]
+        self.assertEqual(m5["n_trayectorias"], 5)
+        self.assertEqual(len(m5["detalle_por_trayectoria"]), 5)
+        self.assertEqual(len(self.ss["semillas_dbp_T1_150g"]["semillas"]), 3)
+        self.assertLess(m5["rnn_dbp_recurrente_12n"]["media_pct"], m5["diferenciador_numerico_ruidoso"]["media_pct"])
+        self.assertLess(m5["rnn_dbp_recurrente_12n"]["media_pct"], m5["mlp_estatico_12n"]["media_pct"])
+
     def test_vision_baselines_far_frr_200_y_wilson_ci(self):
         bs = self.vis["baselines_cv_5fold"]
         for key in ("1NN_PCA24", "3NN_PCA24", "LDA_reg_PCA24", "Logistica_L2_PCA24"):
@@ -377,6 +386,39 @@ class Test05EntregablesMatlabSimulinkYFiguras(unittest.TestCase):
         c10 = c["tabla_10_controladores"][9]
         self.assertLess(c8["err_150g_mm"], c10["err_150g_mm"])
 
+    def test_nsga2_5_semillas_reconciliacion_exacta_e1_e2_e3(self):
+        c = json.loads((ROOT / "results" / "resultados_control_10.json").read_text(encoding="utf-8"))
+        det = c["nsga2_5_semillas_detalle"]
+        self.assertEqual(len(det), 5)
+        for row in det:
+            f1_m = (row["E1_rms"] + row["E2_rms"] + row["E3_rms"]) / 3.0
+            f2_m = (row["E1_therm"] + row["E2_therm"] + row["E3_therm"]) / 3.0
+            self.assertAlmostEqual(f1_m, row["f1_media"], places=3)
+            self.assertAlmostEqual(f2_m, row["f2_media"], places=3)
+
+    def test_top2_cero_saturacion_en_todos_8_escenarios_y_12_barridos(self):
+        c = json.loads((ROOT / "results" / "resultados_control_10.json").read_text(encoding="utf-8"))
+        aud = c["auditoria_saturacion_top3"]
+        for cname in ("8. CTC + neuro-precomp", "10. CTC-PID NSGA-II robusto"):
+            self.assertEqual(aud[cname]["max_sat_8_escenarios"], 0.0)
+            self.assertEqual(aud[cname]["max_sat_12_barridos"], 0.0)
+        # Y verificar que #2 PID-Lyapunov reporta honestamente su saturación transitoria en E3
+        self.assertGreater(aud["2. PID no lineal (Lyapunov)"]["max_sat_8_escenarios"], 0.0)
+
+    def test_ctrl08_rbf_cero_fuga_y_carga_desconocida(self):
+        p_nom = ArmParams()
+        ctrl8 = build_all_10_controllers(p_nom)[7]
+        ctrl8.reset()
+        # Prueba estricta: pesos RBF inicializados en cero (sin entrenamiento offline) y masa nominal 0.080 kg
+        self.assertTrue(np.allclose(ctrl8.W, 0.0))
+        self.assertAlmostEqual(ctrl8.p.m3, 0.080, places=6)
+        p_150 = p_nom.with_uncertainty(payload=0.150)
+        sim = simulate_closed_loop(p_150, ctrl8, make_pick_place_trajectory(p_nom), T_total=1.95, dt=0.005, n_sub=5)
+        self.assertTrue(sim["cumple"])
+        self.assertEqual(sim["pct_sat"], 0.0)
+        self.assertLess(sim["err_final_mm"], 1.0)
+        self.assertGreater(float(np.linalg.norm(ctrl8.W)), 0.05)
+
     def test_lanzador_demo_existe(self):
         self.assertTrue((ROOT / "EJECUTAR_DEMO.bat").is_file())
         self.assertTrue((ROOT / "src" / "demo_gui.py").is_file())
@@ -410,7 +452,23 @@ _add_extra_granularity_tests()
 
 
 if __name__ == "__main__":
+    import io
+
     suite = unittest.defaultTestLoader.loadTestsFromModule(sys.modules[__name__])
-    runner = unittest.TextTestRunner(verbosity=2)
+    buf = io.StringIO()
+    runner = unittest.TextTestRunner(stream=buf, verbosity=2)
     result = runner.run(suite)
+    log_txt = buf.getvalue()
+    print(log_txt, end="")
+    res_dir = ROOT / "results"
+    res_dir.mkdir(parents=True, exist_ok=True)
+    (res_dir / "test_log_completo.txt").write_text(log_txt, encoding="utf-8")
+    summary = {
+        "total": result.testsRun,
+        "passed": result.testsRun - len(result.failures) - len(result.errors),
+        "failures": len(result.failures),
+        "errors": len(result.errors),
+        "ok": result.wasSuccessful(),
+    }
+    (res_dir / "test_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     sys.exit(0 if result.wasSuccessful() else 1)

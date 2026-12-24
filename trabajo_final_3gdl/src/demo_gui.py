@@ -4,13 +4,13 @@ demo_gui.py — Demo Interactiva 3D MuJoCo + Reconocimiento Facial Unificado + S
 
 GARANTÍA DE CONSISTENCIA 100% CON EL INFORME PDF:
   - Carga EXACTAMENTE el modelo entrenado y guardado en results/modelo_facial_unificado.npz:
-      Entrada 32x32 normalizada en [-1, 1] -> PCA-20 (SVD entrenado solo en train)
-      -> MLP 21(20+bias)-12-5 (Sigmoidea 2, Batch, L2=0.008, Early Stopping)
-      -> Umbral calibrado de rechazo = 0.55.
+      Descriptor HOG+YCbCr (920 rasgos) -> PCA-24 (SVD entrenado solo en train)
+      -> MLP 25(24+bias)-12-5 (Sigmoidea 2, Batch, L2=0.005, Early Stopping)
+      -> Umbral calibrado OOF de rechazo = 0.60.
   - Muestra:
       Panel izquierdo: Foto real seleccionada (50 fotos balanceadas 10/integrante o archivo externo),
-        imagen 32x32 normalizada, vector PCA-20, barras de confianza por integrante y estado de umbral.
-      Panel central: Gemelo digital 3D en MuJoCo (brazo_3d_exacto.xml, masas exactas Conejo Benítez 2021)
+        imagen 32x32 normalizada, vector PCA-24, barras de confianza por integrante y estado de umbral.
+      Panel central: Modelo digital de simulación 3D en MuJoCo (brazo_3d_exacto.xml, masas exactas Conejo Benítez 2021)
         ejecutando en vivo la tarea hacia la estación del integrante reconocido.
       Panel derecho: Selector de los 10 controladores (incl. PID No Lineal Lyapunov y CTC-PID NSGA-II),
         selector de carga útil (0g / 50g / 150g), telemetría articular, error cartesiano, esfuerzo térmico
@@ -100,7 +100,7 @@ class DemoRobotIA3GDL:
 
     def _build_ui(self):
         self.win = tk.Tk()
-        self.win.title("TRABAJO FINAL SUPERIOR · Brazo 3 GDL + 10 Controladores + MLP Facial (10 fotos/clase) + DBP")
+        self.win.title("TRABAJO FINAL UNI (MIA-401) · Brazo 3 GDL + 10 Controladores + MLP Facial (10 fotos/clase) + DBP")
         self.win.geometry("1460x820+20+20")
         self.win.configure(bg="#edf2f7")
 
@@ -111,7 +111,7 @@ class DemoRobotIA3GDL:
         header.pack(fill="x")
         tk.Label(
             header,
-            text="ROBOT-IA 3 GDL (UNI · GRUPO 2)  |  Modelo Unificado PCA-20 + MLP (Sigmoidea 2 + Bias + L2) + 10 Controladores",
+            text="ROBOT-IA 3 GDL (UNI · GRUPO 2)  |  Modelo Unificado HOG+YCbCr+PCA-24 + MLP (Sigmoidea 2 + Bias + L2) + 10 Controladores",
             bg="#15324d", fg="white", font=("Segoe UI", 12, "bold"), padx=14, pady=10,
         ).pack(side="left")
 
@@ -168,7 +168,7 @@ class DemoRobotIA3GDL:
         # --- Panel Central: MuJoCo 3D ---
         center = tk.Frame(body, bg="white", highlightbackground="#cbd5e1", highlightthickness=1)
         center.pack(side="left", fill="both", expand=True, padx=(0, 10))
-        tk.Label(center, text="2 · GEMELO DIGITAL 3D MUJOCO (MASAS EXACTAS CONEJO BENÍTEZ 2021)", bg="white", fg="#15324d", font=("Segoe UI", 10, "bold")).pack(anchor="w", padx=10, pady=(10, 4))
+        tk.Label(center, text="2 · MODELO DIGITAL DE SIMULACIÓN 3D MUJOCO (CONCORDANCIA DE SOFTWARE — CONEJO BENÍTEZ 2021)", bg="white", fg="#15324d", font=("Segoe UI", 10, "bold")).pack(anchor="w", padx=10, pady=(10, 4))
         self.view_lbl = tk.Label(center, bg="#dbe4ee")
         self.view_lbl.pack(fill="both", expand=True, padx=8, pady=8)
 

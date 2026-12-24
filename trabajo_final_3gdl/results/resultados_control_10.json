@@ -180,7 +180,8 @@
         }
       ],
       "pct_sat_150g": 11.0,
-      "duty_max_150g_pct": 22.5
+      "duty_max_150g_pct": 22.5,
+      "max_sat_8_escenarios": 98.98
     },
     {
       "nombre": "2. PID no lineal (Lyapunov)",
@@ -291,7 +292,8 @@
         }
       ],
       "pct_sat_150g": 0.0,
-      "duty_max_150g_pct": 27.7
+      "duty_max_150g_pct": 27.7,
+      "max_sat_8_escenarios": 13.55
     },
     {
       "nombre": "3. PD + gravedad",
@@ -402,7 +404,8 @@
         }
       ],
       "pct_sat_150g": 9.72,
-      "duty_max_150g_pct": 22.9
+      "duty_max_150g_pct": 22.9,
+      "max_sat_8_escenarios": 97.95
     },
     {
       "nombre": "4. PD+ (Slotine-Li)",
@@ -513,7 +516,8 @@
         }
       ],
       "pct_sat_150g": 10.74,
-      "duty_max_150g_pct": 22.5
+      "duty_max_150g_pct": 22.5,
+      "max_sat_8_escenarios": 98.21
     },
     {
       "nombre": "5. Par calculado (CTC)",
@@ -624,7 +628,8 @@
         }
       ],
       "pct_sat_150g": 0.0,
-      "duty_max_150g_pct": 29.2
+      "duty_max_150g_pct": 29.2,
+      "max_sat_8_escenarios": 97.44
     },
     {
       "nombre": "6. PID difuso Mamdani",
@@ -735,7 +740,8 @@
         }
       ],
       "pct_sat_150g": 15.86,
-      "duty_max_150g_pct": 17.7
+      "duty_max_150g_pct": 17.7,
+      "max_sat_8_escenarios": 97.7
     },
     {
       "nombre": "7. Cinemático CLIK-DLS",
@@ -846,7 +852,8 @@
         }
       ],
       "pct_sat_150g": 0.0,
-      "duty_max_150g_pct": 28.6
+      "duty_max_150g_pct": 28.6,
+      "max_sat_8_escenarios": 97.44
     },
     {
       "nombre": "8. CTC + neuro-precomp",
@@ -957,7 +964,8 @@
         }
       ],
       "pct_sat_150g": 0.0,
-      "duty_max_150g_pct": 27.7
+      "duty_max_150g_pct": 27.7,
+      "max_sat_8_escenarios": 0.0
     },
     {
       "nombre": "9. LQR dinámico integral",
@@ -1068,7 +1076,8 @@
         }
       ],
       "pct_sat_150g": 0.0,
-      "duty_max_150g_pct": 28.0
+      "duty_max_150g_pct": 28.0,
+      "max_sat_8_escenarios": 0.0
     },
     {
       "nombre": "10. CTC-PID NSGA-II robusto",
@@ -1179,7 +1188,8 @@
         }
       ],
       "pct_sat_150g": 0.0,
-      "duty_max_150g_pct": 28.0
+      "duty_max_150g_pct": 28.0,
+      "max_sat_8_escenarios": 0.0
     }
   ],
   "matriz_cumple_10x8": [
@@ -1419,6 +1429,118 @@
       "eje": 3,
       "M_ii_home_kgm2": 0.001568,
       "K_par_equiv_Nm_rad": 5.02
+    }
+  ],
+  "nsga2_5_semillas_detalle": [
+    {
+      "seed": 101,
+      "E1_rms": 0.0417,
+      "E1_therm": 1.0047,
+      "E2_rms": 0.4776,
+      "E2_therm": 1.8946,
+      "E3_rms": 3.0584,
+      "E3_therm": 0.7821,
+      "f1_media": 1.1926,
+      "f2_media": 1.2271,
+      "f1_recalc": 1.1926,
+      "f2_recalc": 1.2271
+    },
+    {
+      "seed": 102,
+      "E1_rms": 0.0439,
+      "E1_therm": 1.005,
+      "E2_rms": 0.4007,
+      "E2_therm": 1.8962,
+      "E3_rms": 3.1471,
+      "E3_therm": 0.7827,
+      "f1_media": 1.1972,
+      "f2_media": 1.228,
+      "f1_recalc": 1.1972,
+      "f2_recalc": 1.228
+    },
+    {
+      "seed": 103,
+      "E1_rms": 0.0492,
+      "E1_therm": 1.0047,
+      "E2_rms": 0.4717,
+      "E2_therm": 1.8956,
+      "E3_rms": 3.6282,
+      "E3_therm": 0.7825,
+      "f1_media": 1.383,
+      "f2_media": 1.2276,
+      "f1_recalc": 1.383,
+      "f2_recalc": 1.2276
+    },
+    {
+      "seed": 104,
+      "E1_rms": 0.0455,
+      "E1_therm": 1.0048,
+      "E2_rms": 0.4645,
+      "E2_therm": 1.8953,
+      "E3_rms": 3.3199,
+      "E3_therm": 0.7822,
+      "f1_media": 1.2766,
+      "f2_media": 1.2275,
+      "f1_recalc": 1.2766,
+      "f2_recalc": 1.2274
+    },
+    {
+      "seed": 105,
+      "E1_rms": 0.046,
+      "E1_therm": 1.0048,
+      "E2_rms": 0.4486,
+      "E2_therm": 1.8956,
+      "E3_rms": 3.3377,
+      "E3_therm": 0.7816,
+      "f1_media": 1.2774,
+      "f2_media": 1.2274,
+      "f1_recalc": 1.2774,
+      "f2_recalc": 1.2273
+    }
+  ],
+  "auditoria_saturacion_top3": {
+    "2. PID no lineal (Lyapunov)": {
+      "max_sat_8_escenarios": 13.55,
+      "escenarios_con_sat": [
+        {
+          "id": "E3_Friccion_025",
+          "pct_sat": 13.55
+        }
+      ],
+      "max_sat_12_barridos": 13.55,
+      "n_barridos_con_sat": 5
+    },
+    "8. CTC + neuro-precomp": {
+      "max_sat_8_escenarios": 0.0,
+      "escenarios_con_sat": [],
+      "max_sat_12_barridos": 0.0,
+      "n_barridos_con_sat": 0
+    },
+    "10. CTC-PID NSGA-II robusto": {
+      "max_sat_8_escenarios": 0.0,
+      "escenarios_con_sat": [],
+      "max_sat_12_barridos": 0.0,
+      "n_barridos_con_sat": 0
+    }
+  },
+  "autovalores_M_exactos": [
+    {
+      "carga_g": 0,
+      "eig_min_M": 0.000201,
+      "eig_max_M": 0.007871,
+      "cota_I1": 0.0002
+    },
+    {
+      "carga_g": 50,
+      "eig_min_M": 0.000201,
+      "eig_max_M": 0.012031,
+      "cota_I1": 0.0002
+    },
+    {
+      "carga_g": 150,
+      "eig_min_M": 0.000201,
+      "eig_max_M": 0.020373,
+      "cota_I1": 0.0002
     }
   ]
 }

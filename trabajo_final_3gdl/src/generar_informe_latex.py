@@ -98,18 +98,27 @@ def build_latex(test_summary: dict) -> Path:
         nm = f"\\textbf{{{_esc(r['nombre'])}}}" if top3 else _esc(r["nombre"])
         c_rows.append(
             f"{nm} & {r['err_nom_mm']:.2f} & {r['rms_150g_deg']:.3f} & {r['err_150g_mm']:.2f} & "
-            f"{ts} & {r['pct_sat_150g']:.1f}\\% & {r['thermal_150g']:.2f} & {r['duty_max_150g_pct']:.1f}\\% & "
+            f"{ts} & {r['pct_sat_150g']:.1f}/{r['max_sat_8_escenarios']:.1f}\\% & {r['thermal_150g']:.2f} & {r['duty_max_150g_pct']:.1f}\\% & "
             f"{r['pass_in_3']}/3 & {r['pass_out_5']}/5 & {r['pass_sweep_12']}/12 \\\\"
         )
     ctrl_table = "\n".join(c_rows)
 
-    # Descomposición exacta E1, E2, E3 de NSGA-II (semilla ganadora 101)
+    # Tabla exacta 5 semillas NSGA-II (4 decimales en E1, E2, E3)
+    seed_rows = []
+    for sd in ctrl["nsga2_5_semillas_detalle"]:
+        mark = r"\textbf{" + str(sd["seed"]) + r"*}" if sd["seed"] == nsga["semilla_seleccionada"] else str(sd["seed"])
+        seed_rows.append(
+            f"{mark} & {sd['E1_rms']:.4f} & {sd['E2_rms']:.4f} & {sd['E3_rms']:.4f} & \\textbf{{{sd['f1_media']:.4f}}} & "
+            f"{sd['E1_therm']:.4f} & {sd['E2_therm']:.4f} & {sd['E3_therm']:.4f} & \\textbf{{{sd['f2_media']:.4f}}} \\\\"
+        )
+    nsga_seeds_table = "\n".join(seed_rows)
+    sd_win = [sd for sd in ctrl["nsga2_5_semillas_detalle"] if sd["seed"] == nsga["semilla_seleccionada"]][0]
+    sat_top3 = ctrl["auditoria_saturacion_top3"]
+    eig_m150 = [e for e in ctrl["autovalores_M_exactos"] if e["carga_g"] == 150][0]
+
     c10 = ctrl["tabla_10_controladores"][9]
     c8 = ctrl["tabla_10_controladores"][7]
     c2 = ctrl["tabla_10_controladores"][1]
-    e1, e2, e3 = c10["escenarios"][0], c10["escenarios"][1], c10["escenarios"][2]
-    f1_e123 = (e1["rms_deg"] + e2["rms_deg"] + e3["rms_deg"]) / 3.0
-    f2_e123 = (e1["thermal_ratio"] + e2["thermal_ratio"] + e3["thermal_ratio"]) / 3.0
 
     # Dataset + Hold-out por clase
     mv = vis["modelo_unificado_val"]
@@ -155,8 +164,10 @@ def build_latex(test_summary: dict) -> Path:
 
     mj = ctrl["mujoco_verificacion"]
     ssb = ss["baselines_val_150g"]
-    red_vs_dif = 100.0 * (1.0 - ssb["rnn_dbp_recurrente_12n"]["error_rel_pct"] / ssb["diferenciador_numerico_ruidoso"]["error_rel_pct"])
-    red_vs_mlp = 100.0 * (1.0 - ssb["rnn_dbp_recurrente_12n"]["error_rel_pct"] / ssb["mlp_estatico_12n"]["error_rel_pct"])
+    ss_m5 = ss["resumen_5_trayectorias_no_vistas"]
+    ss_sd = ss["semillas_dbp_T1_150g"]
+    red_vs_dif = 100.0 * (1.0 - ss_m5["rnn_dbp_recurrente_12n"]["media_pct"] / ss_m5["diferenciador_numerico_ruidoso"]["media_pct"])
+    red_vs_mlp = 100.0 * (1.0 - ss_m5["rnn_dbp_recurrente_12n"]["media_pct"] / ss_m5["mlp_estatico_12n"]["media_pct"])
     has_logo = (ROOT / "results" / "figuras" / "logo_uni.png").is_file()
     logo_block = r"\includegraphics[width=3.2cm]{logo_uni.png}\\[0.5cm]" if has_logo else ""
 
@@ -241,9 +252,9 @@ Sección B $\cdot$ Semestre Académico 2026-2\\[0.6cm]
 Este informe técnico documenta el diseño, implementación reproducible y validación cuantitativa de un sistema integrado de percepción y control para un manipulador antropomórfico de 3 grados de libertad basado en los parámetros físicos de Conejo Benítez (2021, Tabla~3.7). El proyecto cubre las cuatro unidades del curso MIA-401 en un repositorio autocontenido y auditable (\texttt{{trabajo\_final\_3gdl/}}):
 \begin{{enumerate}}
 \item \textbf{{Modelado cinemático-dinámico exacto y consistencia de software con MuJoCo:}} tabla Denavit-Hartenberg, cinemática inversa analítica, Jacobiano y manipulabilidad de Yoshikawa, más dinámica Euler-Lagrange en forma cerrada ($m_1=0.147$, $m_2=0.116$, $m_3=0.080\,\text{{kg}}$, $I_1=2.0\times 10^{{-4}}\,\text{{kg}}\cdot\text{{m}}^2$). La verificación cruzada frente al solucionador CRBA/RNE de MuJoCo confirma consistencia algebraica con error máximo de ${mj['max_err_fk_m']:.2e}\,\text{{m}}$ en posición y ${mj['max_err_M_kgm2']:.2e}\,\text{{kg}}\cdot\text{{m}}^2$ en inercia.
-\item \textbf{{Planificación de trayectorias, Lyapunov y jerarquía honesta de 10 controladores:}} se comparan 4 perfiles de referencia (Escalón, Lineal, Cúbico y Quíntico $C^2$) y 10 leyes de control en 8 escenarios (3 de diseño + 5 fuera de muestra) y 12 barridos de incertidumbre. Tres leyes aprueban \textbf{{8/8 escenarios y 12/12 barridos con 0.0\% de saturación}} a $150\,\text{{g}}$: (a) \textbf{{CTC + neuro-precompensación RBF}} lidera en precisión (${c8['err_150g_mm']:.2f}\,\text{{mm}}$, RMS ${c8['rms_150g_deg']:.3f}^\circ$); (b) \textbf{{CTC-PID NSGA-II multi-semilla}} ($5\times 16\times(14+1)=1200$ evaluaciones) lidera con ganancias fijas offline, polos ZOH certificados ($\rho_{{\text{{ZOH}}}}\le {rho_max:.4f} < 1$) y mayor ciclo térmico admisible ($D_{{\max}}={c10['duty_max_150g_pct']:.1f}\%$, error ${c10['err_150g_mm']:.2f}\,\text{{mm}}$); y (c) \textbf{{PID no lineal (Lyapunov)}} logra cumplimiento total sin modelo dinámico ($K_p=22.0, K_i=1.8, K_v=0.28$, certificado sin $F_v$ en dominio no saturado, error ${c2['err_150g_mm']:.2f}\,\text{{mm}}$).
-\item \textbf{{Reconocimiento facial balanceado y anti-sobreajuste (Sesión 13--14):}} dataset estrictamente balanceado y deduplicado de \textbf{{10 fotos únicas por integrante}} ($5\times 10=50$, 7 duplicados eliminados, 0 fuga \texttt{{TIMEBURST}}), pipeline transparente \texttt{{HOG+YCbCr $\to$ PCA-24 $\to$ MLP 25-12-5}} con las 7 prácticas de clase, 6 casos activación$\times$bias, comparación contra 4 líneas base clásicas (\texttt{{1-NN}}, \texttt{{3-NN}}, \texttt{{LDA}}, \texttt{{Logística L2}}) e intervalos Wilson al 95\% (CV 5-Fold: \textbf{{{cv['acc_media']:.2f}\% $\pm$ {cv['acc_std']:.2f}\%}}, IC95\% $[{cv['ci95_wilson'][0]:.1f}\%, {cv['ci95_wilson'][1]:.1f}\%]$) y curva FAR/FRR Out-of-Fold sobre 200 patrones fuera de distribución. Se acota explícitamente su alcance a disparador simulado de estación (no enclavamiento de seguridad ISO~10218).
-\item \textbf{{Soft Sensor recurrente DBP (Sesión 14), MATLAB/Simulink y verificación automática:}} red recurrente entrenada por \textit{{Dynamic Backpropagation}} (\texttt{{Softsensor2.m}}) que logra \textbf{{{ss['error_rel_val_150g_pct']:.2f}\%}} bajo ruido de encoder (\textbf{{{ss['error_rel_val_150g_limpio_pct']:.2f}\%}} limpio), superando al diferenciador numérico ({ssb['diferenciador_numerico_ruidoso']['error_rel_pct']:.2f}\%) y al MLP estático ({ssb['mlp_estatico_12n']['error_rel_pct']:.2f}\%). El paquete incluye 10 controladores en MATLAB (\texttt{{readmatrix}}), \texttt{{Control\_PID\_NO\_LINEAL\_3GDL.slx}}, Demo 3D unificada y \textbf{{{test_summary['passed']}/{test_summary['total']}}} pruebas automáticas aprobadas.
+\item \textbf{{Planificación de trayectorias, Lyapunov y jerarquía honesta de 10 controladores:}} se comparan 4 perfiles de referencia (Escalón, Lineal, Cúbico y Quíntico $C^2$) y 10 leyes de control en 8 escenarios (3 de diseño + 5 fuera de muestra) y 12 barridos de incertidumbre. Tres leyes aprueban \textbf{{8/8 escenarios y 12/12 barridos}}: (a) \textbf{{CTC + neuro-precompensación RBF}} (pesos $W=0$ al inicio, adaptación estrictamente en línea sin fuga ni conocimiento de carga) lidera en precisión (${c8['err_150g_mm']:.2f}\,\text{{mm}}$, RMS ${c8['rms_150g_deg']:.3f}^\circ$, \textbf{{0.0\% saturación en 8/8 y 12/12}}); (b) \textbf{{CTC-PID NSGA-II multi-semilla}} ($5\times 16\times(14+1)=1200$ evaluaciones) lidera con ganancias fijas offline, polos ZOH certificados ($\rho_{{\text{{ZOH}}}}\le {rho_max:.4f} < 1$), \textbf{{0.0\% saturación en 8/8 y 12/12}} y mayor ciclo térmico admisible ($D_{{\max}}={c10['duty_max_150g_pct']:.1f}\%$, error ${c10['err_150g_mm']:.2f}\,\text{{mm}}$); y (c) \textbf{{PID no lineal (Lyapunov)}} logra cumplimiento total sin modelo dinámico $M(q)$ ($K_p=22.0, K_i=1.8, K_v=0.28$, certificado sin $F_v$ en dominio no saturado, error ${c2['err_150g_mm']:.2f}\,\text{{mm}}$, 0.0\% saturación en 7/8 escenarios y {sat_top3['2. PID no lineal (Lyapunov)']['max_sat_8_escenarios']:.2f}\% transitoria en $E_3$).
+\item \textbf{{Reconocimiento facial balanceado y anti-sobreajuste (Sesión 13--14):}} dataset estrictamente balanceado y deduplicado de \textbf{{10 fotos únicas por integrante}} ($5\times 10=50$, 7 duplicados eliminados, 0 fuga \texttt{{TIMEBURST}}), pipeline transparente \texttt{{HOG+YCbCr $\to$ PCA-24 $\to$ MLP 25-12-5}} con las 7 prácticas de clase y 6 casos activación$\times$bias. En CV 5-Fold ($N=50$) el MLP alcanza \textbf{{{cv['acc_media']:.2f}\% $\pm$ {cv['acc_std']:.2f}\%}} (IC95\% Wilson $[{cv['ci95_wilson'][0]:.1f}\%, {cv['ci95_wilson'][1]:.1f}\%]$), superando a $k$-NN ($58$--$62\%$) y en \textbf{{paridad estadística}} con LDA ($88.0\%$) y Regresión Logística L2 ($88.0\%$). Se calibra curva FAR/FRR Out-of-Fold sobre 200 patrones OOD sintéticos no-rostro (umbral {vis['umbral_rechazo']:.2f}, FAR {mv['far_200_pct']:.1f}\%) y se acota su alcance a disparador simulado de estación (no enclavamiento ISO~10218).
+\item \textbf{{Soft Sensor recurrente DBP (Sesión 14), MATLAB/Simulink y verificación automática:}} red recurrente entrenada por \textit{{Dynamic Backpropagation}} (\texttt{{Softsensor2.m}}) evaluada en \textbf{{5 trayectorias no vistas ($40$--$150\,\text{{g}}$)}} bajo ruido de encoder ($\sigma_q={ss['sigma_encoder_rad']}\,\text{{rad}}$): \textbf{{{ss_m5['rnn_dbp_recurrente_12n']['media_pct']:.2f}\% $\pm$ {ss_m5['rnn_dbp_recurrente_12n']['std_pct']:.2f}\%}} (peor caso {ss_m5['rnn_dbp_recurrente_12n']['peor_caso_pct']:.2f}\%; repetibilidad 3 semillas en $T_1$: {ss_sd['media_pct']:.2f}\% $\pm$ {ss_sd['std_pct']:.2f}\%), superando al diferenciador numérico ({ss_m5['diferenciador_numerico_ruidoso']['media_pct']:.2f}\% $\pm$ {ss_m5['diferenciador_numerico_ruidoso']['std_pct']:.2f}\%), al MLP estático ({ss_m5['mlp_estatico_12n']['media_pct']:.2f}\% $\pm$ {ss_m5['mlp_estatico_12n']['std_pct']:.2f}\%) y al observador dinámico nominal de Luenberger ({ss_m5['observador_luenberger_nominal']['media_pct']:.2f}\% $\pm$ {ss_m5['observador_luenberger_nominal']['std_pct']:.2f}\% por sesgo de carga desconocida). Incluye suite MATLAB (\texttt{{readmatrix}}), \texttt{{Control\_PID\_NO\_LINEAL\_3GDL.slx}}, log ejecutable \texttt{{results/test\_log\_completo.txt}} y \textbf{{{test_summary['passed']}/{test_summary['total']}}} pruebas automáticas aprobadas.
 \end{{enumerate}}
 
 \newpage
@@ -292,11 +303,11 @@ La Tabla~\ref{{tab:objetivos}} contrasta cada meta cuantitativa de diseño contr
 \midrule
 Error final cartesiano ($150\,\text{{g}}$) & $\le 5.0\,\text{{mm}}$ & \textbf{{Cumplido}} en 3 leyes 8/8: CTC+Neuro (${c8['err_150g_mm']:.2f}\,\text{{mm}}$), CTC-NSGA-II (${c10['err_150g_mm']:.2f}\,\text{{mm}}$) y PID-Lyapunov (${c2['err_150g_mm']:.2f}\,\text{{mm}}$). \\
 Asentamiento permanente & $\le 2.0\,\text{{s}}$ & \textbf{{Cumplido}}: entrada permanente a banda $\le 5\,\text{{mm}}$ en $1.45$--$1.49\,\text{{s}}$ (duración nominal de trayectoria quíntica: $1.60\,\text{{s}}$). \\
-Robustez (8 esc. / 12 barr.) & 8/8 y 12/12 & \textbf{{Cumplido}} por 3 controladores (incluyendo 5/5 escenarios estrictamente fuera de muestra) con 0.0\% de saturación. \\
+Robustez (8 esc. / 12 barr.) & 8/8 y 12/12 & \textbf{{Cumplido}} por 3 controladores (incl. 5/5 OOS): \texttt{{\#8}} y \texttt{{\#10}} con 0.0\% sat. en los 20 casos; \texttt{{\#2}} con 0.0\% en 7/8 esc. y {sat_top3['2. PID no lineal (Lyapunov)']['max_sat_8_escenarios']:.2f}\% en $E_3$. \\
 Estabilidad Lyapunov & Sin depender de $F_v$ & \textbf{{Cumplido}} en dominio no saturado hasta $150\,\text{{g}}$ ($K_v={lyap_150['Kv']:.2f} > K_{{v,\min}}={lyap_150['Kv_min']:.4f}$, margen ${lyap_150['margen_Kv_ratio']:.2f}\times$). \\
-Reconocimiento facial & $\ge 90\%$ (Val) / CV & Val-15: \textbf{{{mv['acc_val']:.2f}\%}} (14/15, IC95\% $[{mv['val_ci95_wilson'][0]:.1f}\%, {mv['val_ci95_wilson'][1]:.1f}\%]$); CV 5-Fold deduplicada: \textbf{{{cv['acc_media']:.2f}\% $\pm$ {cv['acc_std']:.2f}\%}} (IC95\% $[{cv['ci95_wilson'][0]:.1f}\%, {cv['ci95_wilson'][1]:.1f}\%]$). \\
-Rechazo de desconocidos & Curva FAR/FRR OOF & Umbral calibrado OOF $= {vis['umbral_rechazo']:.2f}$ sobre 200 patrones OOD: rechazo \textbf{{{mv['tasa_rechazo_desconocidos']:.1f}\%}} (FAR ${mv['far_200_pct']:.1f}\%$, IC95\% $[{mv['far_200_ci95_wilson'][0]:.1f}\%, {mv['far_200_ci95_wilson'][1]:.1f}\%]$). \\
-Soft Sensor DBP (Ses.~14) & Superar líneas base & \textbf{{Cumplido}}: ${ss['error_rel_val_150g_pct']:.2f}\%$ con ruido de encoder (${ss['error_rel_val_150g_limpio_pct']:.2f}\%$ limpio) vs. ${ssb['diferenciador_numerico_ruidoso']['error_rel_pct']:.2f}\%$ (dif.) y ${ssb['mlp_estatico_12n']['error_rel_pct']:.2f}\%$ (MLP estático). \\
+Reconocimiento facial & $\ge 90\%$ (Val) / CV & Val-15: \textbf{{{mv['acc_val']:.2f}\%}} (14/15, IC95\% $[{mv['val_ci95_wilson'][0]:.1f}\%, {mv['val_ci95_wilson'][1]:.1f}\%]$); CV 5-Fold: \textbf{{{cv['acc_media']:.2f}\% $\pm$ {cv['acc_std']:.2f}\%}} (paridad con LDA/Logística L2). \\
+Rechazo patrones OOD & Curva FAR/FRR OOF & Umbral OOF $= {vis['umbral_rechazo']:.2f}$ sobre 200 OOD sintéticos no-rostro: rechazo \textbf{{{mv['tasa_rechazo_desconocidos']:.1f}\%}} (FAR ${mv['far_200_pct']:.1f}\%$, IC95\% $[{mv['far_200_ci95_wilson'][0]:.1f}\%, {mv['far_200_ci95_wilson'][1]:.1f}\%]$). \\
+Soft Sensor DBP (Ses.~14) & 5 tray. + 3 baselines & \textbf{{Cumplido}}: ${ss_m5['rnn_dbp_recurrente_12n']['media_pct']:.2f}\% \pm {ss_m5['rnn_dbp_recurrente_12n']['std_pct']:.2f}\%$ (peor ${ss_m5['rnn_dbp_recurrente_12n']['peor_caso_pct']:.2f}\%$) vs. dif. (${ss_m5['diferenciador_numerico_ruidoso']['media_pct']:.2f}\%$), MLP (${ss_m5['mlp_estatico_12n']['media_pct']:.2f}\%$) y obs. nom. (${ss_m5['observador_luenberger_nominal']['media_pct']:.2f}\%$). \\
 \bottomrule
 \end{{tabular}}
 \end{{table}}
@@ -444,7 +455,7 @@ Antisimetría $\dot{{M}}(q) - 2C(q,\dot{{q}})$ (prueba unitaria) & $< 1.0\times 
 \begin{{figure}}[H]
 \centering
 \includegraphics[width=\textwidth]{{fig8_gemelo_mujoco_3d.png}}
-\caption{{Gemelo digital 3D en MuJoCo (\texttt{{brazo\_3d\_exacto.xml}}) con las 5 estaciones de los integrantes y poses de operación.}}
+\caption{{Modelo digital de simulación 3D en MuJoCo (\texttt{{brazo\_3d\_exacto.xml}}, verificación cruzada de software — no validado en hardware físico) con las 5 estaciones de los integrantes y poses de operación.}}
 \label{{fig:mujoco}}
 \end{{figure}}
 
@@ -484,7 +495,7 @@ Siguiendo las Semanas~6--7 del curso, se evaluaron 4 perfiles de referencia sobr
 \end{{table}}
 
 \subsection{{Sintonía y Certificación de Lyapunov del PID No Lineal (Sesión 10)}}
-Aplicando el teorema de estabilidad de Kelly-Santibáñez (Sesión~10) con $K_g = 3 \cdot \max_q \|\partial g/\partial q\|$ y $M_{{\min}} = I_1 = 2.0\times 10^{{-4}}\,\text{{kg}}\cdot\text{{m}}^2$, las ganancias $K_p=22.0\,\text{{N}}\cdot\text{{m/rad}}$, $K_i=1.8\,\text{{N}}\cdot\text{{m/(rad}}\cdot\text{{s)}}$ y $K_v=0.28\,\text{{N}}\cdot\text{{m}}\cdot\text{{s/rad}}$ cumplen $K_p > K_g$ y $K_v > K_{{v,\min}} = \frac{{M_{{\max}}^2 K_i}}{{(K_p - K_g)M_{{\min}}}}$ \textbf{{sin contar la fricción $F_v$}} hasta $150\,\text{{g}}$ (Tabla~\ref{{tab:lyapunov}}). Esta certificación formal cubre el \textbf{{dominio no saturado}} (con anti-\textit{{windup}} $\tanh$); bajo saturación física $\tau_{{\max}}=[1.80, 1.50, 1.50]\,\text{{N}}\cdot\text{{m}}$, las simulaciones en 8 escenarios y 12 barridos verifican convergencia con \textbf{{0.0\% de saturación}} a $150\,\text{{g}}$.
+Aplicando el teorema de estabilidad de Kelly-Santibáñez (2005; Sesión~10) con $K_g = 3 \cdot \max_q \|\partial g/\partial q\|$ y la \textbf{{cota inferior analítica conservadora}} $M_{{\min}} = I_1 = 2.0\times 10^{{-4}}\,\text{{kg}}\cdot\text{{m}}^2$ (verificada numéricamente sobre todo el espacio articular contra el menor autovalor real $\lambda_{{\min}}(M(q)) = {eig_m150['eig_min_M']:.6f}\,\text{{kg}}\cdot\text{{m}}^2$ para $0$--$150\,\text{{g}}$, diferencia $<0.5\%$), las ganancias $K_p=22.0\,\text{{N}}\cdot\text{{m/rad}}$, $K_i=1.8\,\text{{N}}\cdot\text{{m/(rad}}\cdot\text{{s)}}$ y $K_v=0.28\,\text{{N}}\cdot\text{{m}}\cdot\text{{s/rad}}$ satisfacen $K_p > K_g$ y $K_v > K_{{v,\min}} = \frac{{M_{{\max}}^2 K_i}}{{(K_p - K_g)M_{{\min}}}}$ \textbf{{sin depender de la fricción $F_v$}} hasta $150\,\text{{g}}$ (Tabla~\ref{{tab:lyapunov}}). Respecto a la acción integral acotada $\frac{{1}}{{4}}\tanh(4e)$, ésta satisface la condición de sector $0 < \frac{{\tanh(4e)}}{{4e}} \le 1$ (pendiente unitaria idéntica al PID lineal alrededor del equilibrio y acotamiento anti-\textit{{windup}} en errores grandes), manteniendo válido el certificado de Kelly-Santibáñez en el \textbf{{dominio no saturado}}. Bajo saturación física $\tau_{{\max}}=[1.80, 1.50, 1.50]\,\text{{N}}\cdot\text{{m}}$, la auditoría sobre los 8 escenarios y 12 barridos confirma \textbf{{0.0\% de saturación en 7/8 escenarios}} (incluyendo $150\,\text{{g}}$, $E_7$ pulso y $E_8$ combinado), mientras que en $E_3$ (fricción $\times 0.25$ a $0\,\text{{g}}$) y en 5/12 barridos de baja fricción se presenta saturación transitoria de hasta \textbf{{{sat_top3['2. PID no lineal (Lyapunov)']['max_sat_8_escenarios']:.2f}\%}} (convergiendo empíricamente a $0.13\,\text{{mm}}$; en dichos casos de saturación transitoria la estabilidad se respalda por simulación numérica y no por la cota analítica no saturada).
 
 \begin{{table}}[H]
 \centering
@@ -526,12 +537,29 @@ Las diez leyes comparten una interfaz unificada en Python y MATLAB (Tabla~\ref{{
 \end{{tabular}}
 \end{{table}}
 
-\subsection{{NSGA-II Multi-Semilla, Análisis Dimensional y Estabilidad Discreta ZOH}}
-La optimización evolutiva NSGA-II ejecutó \textbf{{5 semillas independientes}} (101--105), cada una con población inicial (Gen.~0) de 16 individuos más 14 generaciones de 16 descendientes: $5 \times 16 \times (14 + 1) = \mathbf{{1200}}$ evaluaciones totales sobre los 3 escenarios de diseño ($E_1$: nominal, $E_2$: $150\,\text{{g}}$, $E_3$: fricción $\times 0.25$). Los dos objetivos minimizados fueron el RMS medio $f_1$ y la razón térmica media $f_2$ sobre $(E_1, E_2, E_3)$:
-\begin{{itemize}}
-\item \textbf{{Estadística multi-semilla (5 corridas):}} $f_1 = {nsga['f1_rms_deg_media']:.4f}^\circ \pm {nsga['f1_rms_deg_std']:.4f}^\circ$, $f_2 = {nsga['f2_thermal_media']:.4f} \pm {nsga['f2_thermal_std']:.4f}$ (Figura~\ref{{fig:nsga2}}).
-\item \textbf{{Reconciliación exacta de la solución ganadora (Semilla {nsga['semilla_seleccionada']}):}} en los 3 escenarios de diseño obtuvo RMS de ${e1['rms_deg']:.3f}^\circ$ ($E_1$), ${e2['rms_deg']:.3f}^\circ$ ($E_2$) y ${e3['rms_deg']:.3f}^\circ$ ($E_3$), cuya media aritmética es exactamente $\mathbf{{{f1_e123:.3f}^\circ}}$; y razones térmicas de ${e1['thermal_ratio']:.2f}$ ($E_1$), ${e2['thermal_ratio']:.2f}$ ($E_2$) y ${e3['thermal_ratio']:.2f}$ ($E_3$), cuya media es $\mathbf{{{f2_e123:.3f}}}$ (coincidente con $f_2=1.227$ en la Figura~\ref{{fig:nsga2}}a, mientras la Tabla~\ref{{tab:control10}} reporta el peor caso aislado $E_2 = 1.89$).
-\end{{itemize}}
+\subsection{{NSGA-II Multi-Semilla, Definición Formal de $f_1, f_2$ y Estabilidad Discreta ZOH}}
+La optimización evolutiva NSGA-II ejecutó \textbf{{5 semillas independientes}} (101--105), cada una con población inicial (Gen.~0) de 16 individuos más 14 generaciones de 16 descendientes: $5 \times 16 \times (14 + 1) = \mathbf{{1200}}$ evaluaciones totales sobre los 3 escenarios de diseño ($E_1$: nominal, $E_2$: $150\,\text{{g}}$, $E_3$: fricción $\times 0.25$). Los dos objetivos minimizados se definen formalmente como las \textbf{{medias aritméticas}} sobre los 3 escenarios de diseño:
+\begin{{equation}}
+f_1(x) = \frac{{1}}{{3}} \sum_{{s \in \{{E_1,E_2,E_3\}}}} \operatorname{{RMS}}_s(x), \qquad
+f_2(x) = \frac{{1}}{{3}} \sum_{{s \in \{{E_1,E_2,E_3\}}}} \left(\max_{{i=1..3}}\frac{{\tau_{{\text{{RMS}},i,s}}(x)}}{{\tau_{{\text{{cont}},i}}}} + 0.02 \cdot \operatorname{{sat}}_s\%(x)\right),
+\end{{equation}}
+con penalización adicional si algún escenario excede $5.0\,\text{{mm}}$ o $\zeta_j < 0.70$. Nótese la distinción inequívoca entre \textbf{{$f_2$ (media térmica de diseño sobre $E_1, E_2, E_3$)}} y la columna $\tau_{{\text{{RMS}}}}/\tau_{{\text{{cont}}}}$ de la Tabla~\ref{{tab:control10}}, que reporta el \textbf{{peor caso aislado ($E_2$ con $150\,\text{{g}}$)}}. La Tabla~\ref{{tab:nsga_seeds}} presenta los valores exactos a 4 decimales por semilla (sin sesgo de redondeo): para la semilla seleccionada {nsga['semilla_seleccionada']}, $({sd_win['E1_therm']:.4f} + {sd_win['E2_therm']:.4f} + {sd_win['E3_therm']:.4f})/3 = \mathbf{{{sd_win['f2_media']:.4f}}}$ (0.0\% saturación en $E_1, E_2, E_3$), y la estadística sobre las 5 semillas es $f_1 = {nsga['f1_rms_deg_media']:.4f}^\circ \pm {nsga['f1_rms_deg_std']:.4f}^\circ$, $f_2 = {nsga['f2_thermal_media']:.4f} \pm {nsga['f2_thermal_std']:.4f}$ (Figura~\ref{{fig:nsga2}}).
+
+\begin{{table}}[H]
+\centering
+\scriptsize
+\caption{{Desglose exacto a 4 decimales de $E_1, E_2, E_3$ y medias $f_1, f_2$ por semilla en NSGA-II (0.0\% saturación en las 5 semillas; *semilla rodilla seleccionada).}}
+\label{{tab:nsga_seeds}}
+\begin{{tabular}}{{lcccccccc}}
+\toprule
+\textbf{{Semilla}} & \textbf{{$\text{{RMS}}_{{E_1}}$}} & \textbf{{$\text{{RMS}}_{{E_2}}$}} & \textbf{{$\text{{RMS}}_{{E_3}}$}} & \textbf{{$f_1$ media [$^\circ$]}} & \textbf{{Térm.$_{{E_1}}$}} & \textbf{{Térm.$_{{E_2}}$}} & \textbf{{Térm.$_{{E_3}}$}} & \textbf{{$f_2$ media}} \\
+\midrule
+{nsga_seeds_table}
+\midrule
+\textbf{{Media $\pm$ std}} & --- & --- & --- & \textbf{{{nsga['f1_rms_deg_media']:.4f} $\pm$ {nsga['f1_rms_deg_std']:.4f}}} & --- & --- & --- & \textbf{{{nsga['f2_thermal_media']:.4f} $\pm$ {nsga['f2_thermal_std']:.4f}}} \\
+\bottomrule
+\end{{tabular}}
+\end{{table}}
 
 Dado que en CTC-PID las ganancias tienen unidades de aceleración ($K_p\,[\text{{s}}^{{-2}}]$, $K_i\,[\text{{s}}^{{-3}}]$, $K_v\,[\text{{s}}^{{-1}}]$), su efecto en par se obtiene multiplicando por la inercia articular: $M_{{ii}} K_{{p,i}} \in [{kpar_min:.2f},\,{kpar_max:.2f}]\,\text{{N}}\cdot\text{{m/rad}}$ (Tabla~\ref{{tab:zoh}}). Por tanto, un error de $0.0005\,\text{{rad}}$ en el codo solicita apenas ${kpar_min:.2f} \times 0.0005 = {kpar_min*0.0005:.4f}\,\text{{N}}\cdot\text{{m}}$ (no saturando el actuador; saturación medida en $150\,\text{{g}}$: \textbf{{{c10['pct_sat_150g']:.1f}\%}}). Asimismo, en el lazo discreto ZOH ($T=0.005\,\text{{s}}$), los números adimensionales son $K_v T$, $K_p T^2$ y $K_i T^3$ (no $K_i T$), verificándose simultáneamente la condición de Routh-Hurwitz ($K_v K_p / K_i \ge {routh_min:.1f}\times$) y el radio espectral exacto $\rho_{{\text{{ZOH}}}} = \max_i |z_i| \le \mathbf{{{rho_max:.4f}}} < 1$ en los tres ejes.
 
@@ -559,22 +587,22 @@ Dado que en CTC-PID las ganancias tienen unidades de aceleración ($K_p\,[\text{
 \subsection{{Análisis Térmico ($D_{{\max}}$) y Jerarquía Honesta de los 10 Controladores}}
 Con $150\,\text{{g}}$ de carga, el par gravitatorio estático mínimo en el hombro es $g_2 \approx 0.70\,\text{{N}}\cdot\text{{m}} > 0.30\,\text{{N}}\cdot\text{{m}}$ (par continuo de AX-12A), por lo que ningún controlador puede operar al 100\% de ciclo de trabajo en carga máxima. Por disipación Joule ($P \propto \tau^2$), el \textbf{{ciclo de trabajo intermitente máximo admisible}} es $D_{{\max}} = (\tau_{{\text{{cont}}}}/\tau_{{\text{{RMS}}}})^2 \times 100\%$. Para CTC-PID NSGA-II ($\tau_{{\text{{RMS}}}}/\tau_{{\text{{cont}}}} = {c10['thermal_150g']:.2f}$), resulta $D_{{\max}} = \mathbf{{{c10['duty_max_150g_pct']:.1f}\%}}$ (una maniobra de $1.95\,\text{{s}}$ cada $\ge 7.0\,\text{{s}}$).
 
-La Tabla~\ref{{tab:control10}} y las Figuras~\ref{{fig:matriz}}--\ref{{fig:lyap12}} exponen la evaluación completa en los 8 escenarios (3 de diseño + 5 estrictamente fuera de muestra) y 12 barridos. \textbf{{Jerarquía objetiva sin sesgo:}} ningún controlador domina absolutamente todos los criterios; tres arquitecturas logran 8/8 escenarios, 12/12 barridos y 0.0\% de saturación:
+La Tabla~\ref{{tab:control10}} y las Figuras~\ref{{fig:matriz}}--\ref{{fig:lyap12}} exponen la evaluación completa en los 8 escenarios (3 de diseño + 5 estrictamente fuera de muestra) y 12 barridos, reportando tanto la saturación a $150\,\text{{g}}$ como la \textbf{{saturación máxima sobre todos los 8 escenarios}}. \textbf{{Jerarquía objetiva sin sesgo:}} ningún controlador domina absolutamente todos los criterios; tres arquitecturas logran 8/8 escenarios y 12/12 barridos:
 \begin{{enumerate}}
-\item \textbf{{Máxima precisión ante carga no modelada:}} \texttt{{8. CTC + neuro-precomp}} obtiene el menor error final (${c8['err_150g_mm']:.2f}\,\text{{mm}}$) y menor RMS (${c8['rms_150g_deg']:.3f}^\circ$) a $150\,\text{{g}}$, superando a NSGA-II (${c10['err_150g_mm']:.2f}\,\text{{mm}}$) gracias a su red RBF adaptativa en línea que estima la gravedad no modelada en tiempo real (costo: adaptación online de 27 pesos).
-\item \textbf{{Mejor controlador de ganancias fijas offline y margen térmico:}} \texttt{{10. CTC-PID NSGA-II robusto}} logra ${c10['err_150g_mm']:.2f}\,\text{{mm}}$ y ${c10['rms_150g_deg']:.3f}^\circ$ sin adaptación de pesos en ejecución, con polos ZOH explícitamente certificados ($\rho_{{\text{{ZOH}}}} \le {rho_max:.4f}$) y la menor razón térmica entre los 8/8 (${c10['thermal_150g']:.2f}$, $D_{{\max}}={c10['duty_max_150g_pct']:.1f}\%$).
-\item \textbf{{Mejor opción libre de modelo dinámico completo:}} \texttt{{2. PID no lineal (Lyapunov)}} cumple 8/8 y 12/12 (${c2['err_150g_mm']:.2f}\,\text{{mm}}$, RMS ${c2['rms_150g_deg']:.3f}^\circ$) usando únicamente $g(q)$ y certificación de Lyapunov sin $F_v$, ideal si se desconoce la matriz $M(q)$.
+\item \textbf{{Máxima precisión ante carga no modelada (cero fuga verificada):}} \texttt{{8. CTC + neuro-precomp}} obtiene el menor error final (${c8['err_150g_mm']:.2f}\,\text{{mm}}$) y menor RMS (${c8['rms_150g_deg']:.3f}^\circ$) a $150\,\text{{g}}$, con \textbf{{0.0\% de saturación en los 8/8 escenarios y en los 12/12 barridos}}. \textit{{Verificación de no fuga:}} en \texttt{{src/controladores\_10.py}} (\texttt{{CTCNeuroPrecomp.reset()}}), los 27 pesos RBF se reinician a $W=0$ al inicio de cada simulación, no existe ningún entrenamiento offline (ni en diseño ni en OOS) y el controlador solo utiliza el modelo nominal ($m_3=0.080\,\text{{kg}}$, $0\,\text{{g}}$); la compensación emerge en línea en tiempo real mediante $\dot{{W}}_j = \gamma(s_j\phi_j - \sigma|s_j|W_j)$ con $s=\dot{{e}}+10e$ (verificado por prueba unitaria dedicada).
+\item \textbf{{Mejor controlador de ganancias fijas offline y margen térmico:}} \texttt{{10. CTC-PID NSGA-II robusto}} logra ${c10['err_150g_mm']:.2f}\,\text{{mm}}$ y ${c10['rms_150g_deg']:.3f}^\circ$ sin adaptación de pesos en ejecución, \textbf{{0.0\% de saturación en los 8/8 escenarios y en los 12/12 barridos}}, polos ZOH explícitamente certificados ($\rho_{{\text{{ZOH}}}} \le {rho_max:.4f}$) y la menor razón térmica entre los 8/8 (${c10['thermal_150g']:.2f}$, $D_{{\max}}={c10['duty_max_150g_pct']:.1f}\%$).
+\item \textbf{{Mejor opción libre de modelo dinámico completo:}} \texttt{{2. PID no lineal (Lyapunov)}} cumple 8/8 y 12/12 (${c2['err_150g_mm']:.2f}\,\text{{mm}}$, RMS ${c2['rms_150g_deg']:.3f}^\circ$) usando únicamente $g(q)$ y certificación de Lyapunov sin $F_v$, ideal si se desconoce $M(q)$ (0.0\% saturación en 7/8 escenarios incl. $E_2, E_7, E_8$; saturación transitoria de {sat_top3['2. PID no lineal (Lyapunov)']['max_sat_8_escenarios']:.2f}\% en $E_3$ baja fricción).
 \end{{enumerate}}
 
 \begin{{table}}[H]
 \centering
 \scriptsize
-\caption{{Comparativa integral de los 10 controladores: precisión, saturación, razón térmica, $D_{{\max}}$, 8 escenarios (3 diseño / 5 OOS) y 12 barridos.}}
+\caption{{Comparativa integral de los 10 controladores: precisión, saturación (150 g / máx. en 8 esc.), razón térmica en $E_2$, $D_{{\max}}$, 8 escenarios (3 diseño / 5 OOS) y 12 barridos.}}
 \label{{tab:control10}}
 \begin{{tabular}}{{lcccccccccc}}
 \toprule
 \textbf{{Controlador}} & \textbf{{Nom}} & \textbf{{RMS}} & \textbf{{Err}} & \textbf{{$t_s$}} & \textbf{{Sat.}} & \textbf{{$\frac{{\tau_{{\text{{RMS}}}}}}{{\tau_{{\text{{cont}}}}}}$}} & \textbf{{$D_{{\max}}$}} & \textbf{{Dis.}} & \textbf{{OOS}} & \textbf{{Barr.}} \\
- & \textbf{{[mm]}} & \textbf{{150g[$^\circ$]}} & \textbf{{150g[mm]}} & \textbf{{[s]}} & \textbf{{150g}} & \textbf{{150g}} & \textbf{{150g}} & \textbf{{(3)}} & \textbf{{(5)}} & \textbf{{(12)}} \\
+ & \textbf{{[mm]}} & \textbf{{150g[$^\circ$]}} & \textbf{{150g[mm]}} & \textbf{{[s]}} & \textbf{{150g/Máx8}} & \textbf{{150g ($E_2$)}} & \textbf{{150g}} & \textbf{{(3)}} & \textbf{{(5)}} & \textbf{{(12)}} \\
 \midrule
 {ctrl_table}
 \bottomrule
@@ -637,8 +665,10 @@ v \leftarrow v - \eta \left(\frac{{1}}{{n_x}}\nabla_v J_{{\text{{data}}}} + \lam
 \end{{equation}}
 integrando las \textbf{{7 prácticas anti-sobreajuste}}: (1) criterio de parada $|J-J_{{\text{{old}}}}|<10^{{-6}}$ y \textit{{Early Stopping}} en validación restaurando $(v_{{\text{{best}}}}, w_{{\text{{best}}}})$; (2) entrenamiento \textit{{Batch}} promediado ($/n_x$); (3) separación estricta 35/15 + CV 5-Fold + estrés (45); (4) normalización idéntica $[-1,1]$ y salidas \textit{{One-Hot}}; (5) reducción de complejidad ($n_m=12$, PCA-24); (6) neurona \textit{{Bias}} + activación centrada en cero (Sigmoidea~2); y (7) tasa moderada ($\eta=0.08$), regularización L2 ($\lambda=0.005$) y aumento geométrico/fotométrico únicamente en entrenamiento.
 
-\subsection{{Líneas Base, 6 Casos (Activación $\times$ Bias), Complejidad y Curva FAR/FRR}}
-La Tabla~\ref{{tab:baselines_vis}} compara el MLP contra 4 clasificadores clásicos sobre exactamente los mismos 5 folds (cero fuga) con intervalos Wilson al 95\%: el MLP supera en $+26$--$+30$ puntos a $k$-NN y empata con LDA y Regresión Logística L2 en \textbf{{{cv['acc_media']:.2f}\% $\pm$ {cv['acc_std']:.2f}\%}} (IC95\% $[{cv['ci95_wilson'][0]:.1f}\%, {cv['ci95_wilson'][1]:.1f}\%]$), confirmando honestamente que con 50 muestras el límite principal es el tamaño muestral. Las Tablas~\ref{{tab:casos6}}--\ref{{tab:nm}} y la Figura~\ref{{fig:vision}} documentan los 6 casos de clase, el control de complejidad $n_m$ (reduciendo la brecha de sobreajuste de ${nv['brecha_overfit']:.1f}\%$ a ${mv['acc_train']-mv['acc_val']:.2f}\%$) y la curva \textbf{{FAR/FRR Out-of-Fold sobre 200 patrones fuera de distribución}} (sin tocar Val-15; umbral ${vis['umbral_rechazo']:.2f}$, FAR final ${mv['far_200_pct']:.1f}\%$ con IC95\% $[{mv['far_200_ci95_wilson'][0]:.1f}\%, {mv['far_200_ci95_wilson'][1]:.1f}\%]$).
+\subsection{{Líneas Base (Paridad Estadística), 6 Casos (Activación $\times$ Bias) y Curva FAR/FRR}}
+La Tabla~\ref{{tab:baselines_vis}} compara el MLP contra 4 clasificadores clásicos sobre exactamente los mismos 5 folds (cero fuga) con intervalos Wilson al 95\%: el MLP supera en $+26$--$+30$ puntos a $k$-NN ($58.0\%$--$62.0\%$) y alcanza \textbf{{paridad estadística}} (sin reclamar superioridad) frente a LDA regularizado ($88.00\%$) y Regresión Logística L2 ($88.00\%$) con \textbf{{{cv['acc_media']:.2f}\% $\pm$ {cv['acc_std']:.2f}\%}} (IC95\% $[{cv['ci95_wilson'][0]:.1f}\%, {cv['ci95_wilson'][1]:.1f}\%]$). Con $N=50$ muestras en el subespacio lineal PCA-24, los modelos lineales regularizados bastan para igualar el desempeño; el MLP se conserva y analiza explícitamente porque el sílabo MIA-401 exige implementar la retropropagación propia (6 casos activación$\times$bias y 7 controles anti-sobreajuste) y ofrece una arquitectura no lineal diferenciable extensible a conjuntos multi-sesión mayores.
+
+Las Tablas~\ref{{tab:casos6}}--\ref{{tab:nm}} y la Figura~\ref{{fig:vision}} documentan los 6 casos de clase, el control de complejidad $n_m$ (reduciendo la brecha de sobreajuste de ${nv['brecha_overfit']:.1f}\%$ a ${mv['acc_train']-mv['acc_val']:.2f}\%$) y la curva \textbf{{FAR/FRR Out-of-Fold sobre 200 patrones OOD sintéticos}} (sin tocar Val-15; umbral ${vis['umbral_rechazo']:.2f}$, FAR ${mv['far_200_pct']:.1f}\%$, IC95\% $[{mv['far_200_ci95_wilson'][0]:.1f}\%, {mv['far_200_ci95_wilson'][1]:.1f}\%]$). \textbf{{Composición exacta y alcance del conjunto OOD:}} los 200 patrones (\texttt{{\_generate\_200\_ood\_descriptors}}) se componen de 50 imágenes de ruido uniforme, 50 texturas de gradiente suave con ruido gaussiano, 50 imágenes con bloques $4\times 4$ permutados (destruyendo la geometría facial pero conservando la paleta de piel/fondo) y 50 imágenes rotadas $180^\circ$ con inversión cromática. Por tanto, el FAR de ${mv['far_200_pct']:.1f}\%$ ($91.5\%$ de rechazo) cuantifica \textbf{{rechazo de patrones no-rostro o estructuralmente corruptos}}, y \textbf{{no}} equivale a una tasa FAR frente a impostores humanos externos reales (no recopilados por restricción de consentimiento; queda como trabajo futuro).
 
 \begin{{table}}[H]
 \centering
@@ -697,21 +727,22 @@ Para cubrir íntegramente la Sesión~14 (\texttt{{Softsensor2.m}}), se implement
 \begin{{equation}}
 \frac{{\partial \hat{{y}}(k)}}{{\partial \theta}} = \frac{{\partial \hat{{y}}(k)}}{{\partial \theta}}\bigg|_{{\text{{est}}}} + \frac{{\partial \hat{{y}}(k)}}{{\partial \hat{{y}}(k-1)}} \frac{{\partial \hat{{y}}(k-1)}}{{\partial \theta}}, \qquad \theta \in \{{v, w, c, a\}}.
 \end{{equation}}
-Entrenada sobre trayectorias de $0, 75$ y $150\,\text{{g}}$, se validó en trayectorias completamente no vistas ($150\,\text{{g}}$ y $120\,\text{{g}}$) y se contrastó contra dos líneas base (Tabla~\ref{{tab:softsensor}} y Figura~\ref{{fig:dbp}}): la recurrencia DBP actúa como filtro dinámico no lineal y reduce el error relativo un {red_vs_dif:.1f}\% respecto al diferenciador numérico y un {red_vs_mlp:.1f}\% respecto al MLP estático.
+Entrenada sobre trayectorias de $0, 75$ y $150\,\text{{g}}$, se evaluó la repetibilidad entre \textbf{{3 semillas independientes}} (42, 102, 202) en la trayectoria $T_1$ ($150\,\text{{g}}$), obteniendo \textbf{{{ss_sd['media_pct']:.2f}\% $\pm$ {ss_sd['std_pct']:.2f}\%}} (rango {min(ss_sd['errores_pct']):.2f}\%--{max(ss_sd['errores_pct']):.2f}\%), y se validó la generalización sobre \textbf{{5 trayectorias completamente no vistas}} ($40, 80, 100, 120$ y $150\,\text{{g}}$, distintos puntos y duraciones) frente a \textbf{{tres líneas base}} (Tabla~\ref{{tab:softsensor}} y Figura~\ref{{fig:dbp}}): (1) diferenciador numérico causal; (2) MLP estático de 12 neuronas sin recurrencia; y (3) \textbf{{observador dinámico analítico de Luenberger}} operando con el modelo nominal ($0\,\text{{g}}$, $L_1=28, L_2=220$). El observador analítico nominal sufre sesgo severo ({ss_m5['observador_luenberger_nominal']['media_pct']:.2f}\% $\pm$ {ss_m5['observador_luenberger_nominal']['std_pct']:.2f}\%) porque la carga no modelada introduce una discrepancia gravitatoria en $M_{{\text{{nom}}}}^{{-1}}(\tau - g_{{\text{{nom}}}})$. Por el contrario, la recurrencia DBP actúa como filtro dinámico no lineal sin requerir modelo de masa, reduciendo el error relativo medio en {red_vs_dif:.1f}\% frente al diferenciador numérico y en {red_vs_mlp:.1f}\% frente al MLP estático.
 
 \begin{{table}}[H]
 \centering
 \footnotesize
-\caption{{Soft Sensor DBP frente a diferenciador numérico y MLP estático en trayectoria no vista ($150\,\text{{g}}$, $\sigma_q={ss['sigma_encoder_rad']}\,\text{{rad}}$).}}
+\caption{{Soft Sensor DBP frente a 3 líneas base en 5 trayectorias completamente no vistas ($40$--$150\,\text{{g}}$, $\sigma_q={ss['sigma_encoder_rad']}\,\text{{rad}}$).}}
 \label{{tab:softsensor}}
-\begin{{tabular}}{{lcc}}
+\begin{{tabular}}{{lccc}}
 \toprule
-\textbf{{Estimador de velocidad $\dot{{q}}_2$}} & \textbf{{RMSE [rad/s]}} & \textbf{{Error relativo [\%]}} \\
+\textbf{{Estimador de velocidad $\dot{{q}}_2$}} & \textbf{{Media $\pm$ std (5 tray.)}} & \textbf{{Peor caso}} & \textbf{{$T_1$ ($150\,\text{{g}}$) [RMSE]}} \\
 \midrule
-Línea base 1: Diferenciador numérico causal (encoder ruidoso) & {ssb['diferenciador_numerico_ruidoso']['rmse_rads']:.4f} & {ssb['diferenciador_numerico_ruidoso']['error_rel_pct']:.2f}\% \\
-Línea base 2: MLP estático (12 neuronas, sin recurrencia) & {ssb['mlp_estatico_12n']['rmse_rads']:.4f} & {ssb['mlp_estatico_12n']['error_rel_pct']:.2f}\% \\
-\textbf{{Propuesto: RNN-DBP recurrente (12 neuronas, con ruido)}} & \textbf{{{ssb['rnn_dbp_recurrente_12n']['rmse_rads']:.4f}}} & \textbf{{{ssb['rnn_dbp_recurrente_12n']['error_rel_pct']:.2f}\%}} \\
-Referencia RNN-DBP sobre trayectoria no vista sin ruido & --- & {ss['error_rel_val_150g_limpio_pct']:.2f}\% \\
+Línea base 1: Diferenciador numérico causal & {ss_m5['diferenciador_numerico_ruidoso']['media_pct']:.2f}\% $\pm$ {ss_m5['diferenciador_numerico_ruidoso']['std_pct']:.2f}\% & {ss_m5['diferenciador_numerico_ruidoso']['peor_caso_pct']:.2f}\% & {ssb['diferenciador_numerico_ruidoso']['error_rel_pct']:.2f}\% ({ssb['diferenciador_numerico_ruidoso']['rmse_rads']:.4f}) \\
+Línea base 2: MLP estático (12 neur., sin recurr.) & {ss_m5['mlp_estatico_12n']['media_pct']:.2f}\% $\pm$ {ss_m5['mlp_estatico_12n']['std_pct']:.2f}\% & {ss_m5['mlp_estatico_12n']['peor_caso_pct']:.2f}\% & {ssb['mlp_estatico_12n']['error_rel_pct']:.2f}\% ({ssb['mlp_estatico_12n']['rmse_rads']:.4f}) \\
+Línea base 3: Observador Luenberger (mod. nom. 0 g) & {ss_m5['observador_luenberger_nominal']['media_pct']:.2f}\% $\pm$ {ss_m5['observador_luenberger_nominal']['std_pct']:.2f}\% & {ss_m5['observador_luenberger_nominal']['peor_caso_pct']:.2f}\% & {ssb['observador_luenberger_nominal']['error_rel_pct']:.2f}\% ({ssb['observador_luenberger_nominal']['rmse_rads']:.4f}) \\
+\textbf{{Propuesto: RNN-DBP recurrente (con ruido)}} & \textbf{{{ss_m5['rnn_dbp_recurrente_12n']['media_pct']:.2f}\% $\pm$ {ss_m5['rnn_dbp_recurrente_12n']['std_pct']:.2f}\%}} & \textbf{{{ss_m5['rnn_dbp_recurrente_12n']['peor_caso_pct']:.2f}\%}} & \textbf{{{ssb['rnn_dbp_recurrente_12n']['error_rel_pct']:.2f}\% ({ssb['rnn_dbp_recurrente_12n']['rmse_rads']:.4f})}} \\
+Referencia RNN-DBP sobre señal sin ruido & {ss_m5['rnn_dbp_limpio']['media_pct']:.2f}\% $\pm$ {ss_m5['rnn_dbp_limpio']['std_pct']:.2f}\% & {ss_m5['rnn_dbp_limpio']['peor_caso_pct']:.2f}\% & {ss['error_rel_val_150g_limpio_pct']:.2f}\% \\
 \bottomrule
 \end{{tabular}}
 \end{{table}}
@@ -719,13 +750,15 @@ Referencia RNN-DBP sobre trayectoria no vista sin ruido & --- & {ss['error_rel_v
 \begin{{figure}}[H]
 \centering
 \includegraphics[width=0.98\textwidth]{{fig3_softsensor_dbp.png}}
-\caption{{Soft Sensor DBP (Sesión~14): (a) seguimiento en trayectoria no vista de $150\,\text{{g}}$ con ruido de encoder; (b) comparación cuantitativa frente a líneas base.}}
+\caption{{Soft Sensor DBP (Sesión~14): (a) seguimiento en $T_1$ ($150\,\text{{g}}$ no vista con ruido); (b) error medio $\pm$ std en 5 trayectorias no vistas frente a 3 líneas base (escala logarítmica).}}
 \label{{fig:dbp}}
 \end{{figure}}
 
 % ======================== SECCIÓN 6 ========================
 \section{{Integración Multimodo, Suite MATLAB/Simulink y Pruebas Automáticas}}
-La Figura~\ref{{fig:arq}} ilustra la arquitectura multimodo completa y la máquina de estados finita implementada en la Demo 3D (\texttt{{src/demo\_gui.py}}), que carga exactamente el mismo archivo \texttt{{results/modelo\_facial\_unificado.npz}} y el mismo umbral ({vis['umbral_rechazo']:.2f}) documentados en este informe. La Tabla~\ref{{tab:archivos}} lista todos los artefactos ejecutables entregados en el repositorio, verificados por \textbf{{{test_summary['passed']}/{test_summary['total']}}} pruebas automáticas (\texttt{{tests/test\_suite\_completa.py}}).
+\begin{{sloppypar}}
+La Figura~\ref{{fig:arq}} ilustra la arquitectura multimodo completa y la máquina de estados finita implementada en la Demo 3D (\texttt{{src/demo\_gui.py}}), que carga el archivo unificado \path{{results/modelo_facial_unificado.npz}} con umbral {vis['umbral_rechazo']:.2f}. La Tabla~\ref{{tab:archivos}} lista todos los artefactos ejecutables entregados en el repositorio, verificados por \textbf{{{test_summary['passed']}/{test_summary['total']}}} pruebas automáticas (\texttt{{tests/test\_suite\_completa.py}}).
+\end{{sloppypar}}
 
 \begin{{figure}}[H]
 \centering
@@ -744,7 +777,7 @@ La Figura~\ref{{fig:arq}} ilustra la arquitectura multimodo completa y la máqui
 \textbf{{Archivo / Carpeta}} & \textbf{{Función verificada}} \\
 \midrule
 \texttt{{EJECUTAR\_DEMO.bat}} / \texttt{{src/demo\_gui.py}} & Demo interactiva 3D MuJoCo + MLP facial unificado (umbral {vis['umbral_rechazo']:.2f}) + 10 controladores + carga configurable ($0/50/150\,\text{{g}}$). \\
-\texttt{{models/brazo\_3d\_exacto.xml}} & Gemelo digital MuJoCo con masas exactas Conejo Benítez (2021, Tabla~3.7) y 5 estaciones. \\
+\texttt{{models/brazo\_3d\_exacto.xml}} & Modelo digital de simulación 3D MuJoCo (verificación de software) con masas exactas Conejo Benítez (2021) y 5 estaciones. \\
 \texttt{{src/dinamica\_3gdl.py}}, \texttt{{controladores\_10.py}} & DH, CI, Jacobiano, Euler-Lagrange exacto, Lyapunov, 10 leyes, 8 escenarios y 12 barridos. \\
 \texttt{{src/optimizador\_nsga2.py}}, \texttt{{enriquecer\_metricas\_control.py}} & NSGA-II multi-semilla ($5\times 16\times 15=1200$), análisis ZOH exacto y ciclo térmico $D_{{\max}}$. \\
 \texttt{{src/dataset\_caras.py}}, \texttt{{red\_neuronal\_caras.py}} & Dataset deduplicado ($5\times 10=50$), 7 prácticas anti-sobreajuste, 6 casos, 4 baselines, FAR/FRR (200 OOD). \\
@@ -752,7 +785,7 @@ La Figura~\ref{{fig:arq}} ilustra la arquitectura multimodo completa y la máqui
 \texttt{{matlab/principal\_verificacion\_10\_controladores.m}} & Verificación independiente en MATLAB de los 10 controladores y Lyapunov (\texttt{{readmatrix}}, sin \texttt{{dlmread}}). \\
 \texttt{{matlab/Control\_PID\_NO\_LINEAL\_3GDL.slx}} & Modelo Simulink del control PID no lineal para el brazo de 3 GDL. \\
 \texttt{{matlab/Neuronreconocecaras\_Equipo10.m}}, \texttt{{Neuroncarasvalida\_Equipo10.m}}, \texttt{{Ejecutar\_6\_Casos\_Caras\_Equipo.m}}, \texttt{{Softsensor\_3GDL\_DBP.m}} & Réplicas ejecutables en MATLAB de reconocimiento facial (7 controles anti-sobreajuste), 6 casos y DBP (Sesión~14). \\
-\texttt{{tests/test\_suite\_completa.py}} & \textbf{{{test_summary['passed']}/{test_summary['total']}}} pruebas automáticas (0 fallas, 0 errores). \\
+\texttt{{tests/test\_suite\_completa.py}} & \textbf{{{test_summary['passed']}/{test_summary['total']}}} pruebas automáticas (0 fallas, 0 errores) y log ejecutable \texttt{{results/test\_log\_completo.txt}}. \\
 \bottomrule
 \end{{tabular}}
 \end{{table}}
@@ -775,11 +808,11 @@ El desarrollo integral del sistema evidenció tres lecciones prácticas de ingen
 
 \subsection{{Conclusiones y Recomendaciones}}
 \begin{{enumerate}}
-\item Corregir la asignación de masas de Conejo Benítez (2021) y rediseñar el PID no lineal ($K_p=22.0, K_i=1.8, K_v=0.28$) permitió satisfacer Lyapunov sin fricción en dominio no saturado hasta $150\,\text{{g}}$ y aprobar 8/8 escenarios y 12/12 barridos.
-\item Emplear \textit{{feedforward}} de fricción sobre $\dot{{q}}_d$ eliminó la inestabilidad ante caídas de fricción ($\times 0.25$); tanto \texttt{{CTC+Neuro-RBF}} (${c8['err_150g_mm']:.2f}\,\text{{mm}}$) como \texttt{{CTC-PID NSGA-II}} (${c10['err_150g_mm']:.2f}\,\text{{mm}}$, $\rho_{{\text{{ZOH}}}} \le {rho_max:.4f}$, $0.0\%$ sat., $D_{{\max}}={c10['duty_max_150g_pct']:.1f}\%$) aprobaron 8/8 y 12/12.
-\item La deduplicación automática (7 duplicados eliminados, 0 fuga \texttt{{TIMEBURST}}) y las 7 prácticas anti-sobreajuste redujeron la brecha de sobreajuste de ${nv['brecha_overfit']:.1f}\%$ a ${mv['acc_train']-mv['acc_val']:.2f}\%$, logrando ${mv['acc_val']:.2f}\%$ en Val-15 y ${cv['acc_media']:.2f}\%$ en CV 5-Fold (igualando a LDA/Logística y superando a $k$-NN en $+26$--$+30$ puntos).
-\item El Soft Sensor recurrente DBP superó al diferenciador numérico y al MLP estático bajo ruido realista de encoder (${ss['error_rel_val_150g_pct']:.2f}\%$ vs. ${ssb['diferenciador_numerico_ruidoso']['error_rel_pct']:.2f}\%$ y ${ssb['mlp_estatico_12n']['error_rel_pct']:.2f}\%$).
-\item \textbf{{Recomendaciones futuras:}} validar experimentalmente en hardware real con medición de temperatura del AX-12A, ampliar el dataset multi-sesión con más de 30 tomas por persona incluyendo a Raquel en hold-out externo, e incorporar cámara RGB-D con detección de vida antes de cualquier integración física.
+\item Corregir la asignación de masas de Conejo Benítez (2021) y rediseñar el PID no lineal ($K_p=22.0, K_i=1.8, K_v=0.28$) permitió satisfacer Lyapunov sin fricción en dominio no saturado hasta $150\,\text{{g}}$ (cota $M_{{\min}}=I_1=2.0\times 10^{{-4}}$ vs. $\lambda_{{\min}}(M)={eig_m150['eig_min_M']:.6f}$) y aprobar 8/8 escenarios y 12/12 barridos (0.0\% sat. en 7/8 esc., {sat_top3['2. PID no lineal (Lyapunov)']['max_sat_8_escenarios']:.2f}\% transitoria en $E_3$).
+\item Emplear \textit{{feedforward}} de fricción sobre $\dot{{q}}_d$ eliminó la inestabilidad ante caídas de fricción ($\times 0.25$); tanto \texttt{{CTC+Neuro-RBF}} (${c8['err_150g_mm']:.2f}\,\text{{mm}}$, adaptación estrictamente en línea con $W=0$ sin fuga) como \texttt{{CTC-PID NSGA-II}} (${c10['err_150g_mm']:.2f}\,\text{{mm}}$, $\rho_{{\text{{ZOH}}}} \le {rho_max:.4f}$, $D_{{\max}}={c10['duty_max_150g_pct']:.1f}\%$) aprobaron 8/8 y 12/12 con \textbf{{0.0\% de saturación en los 20 casos}}.
+\item La deduplicación automática (7 duplicados eliminados, 0 fuga \texttt{{TIMEBURST}}) y las 7 prácticas anti-sobreajuste redujeron la brecha de sobreajuste de ${nv['brecha_overfit']:.1f}\%$ a ${mv['acc_train']-mv['acc_val']:.2f}\%$, logrando ${mv['acc_val']:.2f}\%$ en Val-15 y ${cv['acc_media']:.2f}\% \pm {cv['acc_std']:.2f}\%$ en CV 5-Fold (\textbf{{paridad estadística}} con LDA y Logística L2; ventaja de $+26$--$+30$ puntos sobre $k$-NN). El hold-out exploratorio ($12/12$) cubre 4/5 integrantes (\textbf{{Raquel: 0 muestras, no cubierta}}) y el rechazo de ${mv['tasa_rechazo_desconocidos']:.1f}\%$ corresponde a 200 patrones OOD sintéticos no-rostro.
+\item El Soft Sensor recurrente DBP alcanzó ${ss_m5['rnn_dbp_recurrente_12n']['media_pct']:.2f}\% \pm {ss_m5['rnn_dbp_recurrente_12n']['std_pct']:.2f}\%$ (peor caso ${ss_m5['rnn_dbp_recurrente_12n']['peor_caso_pct']:.2f}\%$) en 5 trayectorias no vistas con ruido de encoder (3 semillas en $T_1$: ${ss_sd['media_pct']:.2f}\% \pm {ss_sd['std_pct']:.2f}\%$), superando al diferenciador numérico (${ss_m5['diferenciador_numerico_ruidoso']['media_pct']:.2f}\%$), al MLP estático (${ss_m5['mlp_estatico_12n']['media_pct']:.2f}\%$) y al observador dinámico nominal de Luenberger (${ss_m5['observador_luenberger_nominal']['media_pct']:.2f}\%$).
+\item \textbf{{Recomendaciones futuras:}} validar experimentalmente en hardware real con medición térmica del AX-12A, ampliar el dataset multi-sesión incluyendo a Raquel en hold-out externo y un conjunto consentido de rostros humanos externos para medir FAR real de impostores, e incorporar cámara RGB-D con detección de vida antes de cualquier integración física.
 \end{{enumerate}}
 
 \begin{{thebibliography}}{{9}}
@@ -800,11 +833,11 @@ El desarrollo integral del sistema evidenció tres lecciones prácticas de ingen
 \section{{Organización Modular y Correspondencia con el Sílabo MIA-401}}
 \begin{{table}}[H]
 \centering
-\footnotesize
+\scriptsize
 \caption{{Mapeo directo entre las unidades del curso MIA-401, módulos de software y secciones del informe.}}
-\begin{{tabular}}{{llll}}
+\begin{{tabular}}{{p{{3.1cm}} p{{4.4cm}} p{{5.7cm}} l}}
 \toprule
-\textbf{{Unidad MIA-401}} & \textbf{{Temas aplicados}} & \textbf{{Módulos Python / MATLAB}} & \textbf{{Sección}} \\
+\textbf{{Unidad MIA-401}} & \textbf{{Temas aplicados}} & \textbf{{Módulos Python / MATLAB}} & \textbf{{Sec.}} \\
 \midrule
 Unidad 1 (Cinemática) & DH, $T_3^0$, CI, Jacobiano, Yoshikawa & \texttt{{dinamica\_3gdl.py}}, \texttt{{DHL}} & Sec.~2 \\
 Unidad 2 (Trayectorias) & Escalón/Lineal/Cúbica/Quíntica, CLIK-DLS & \texttt{{generar\_extras\_informe.py}}, \texttt{{controladores\_10.py}} & Sec.~3.1 \\
@@ -814,6 +847,10 @@ Integración y Calidad & MuJoCo 3D, GUI, {test_summary['total']} pruebas automá
 \bottomrule
 \end{{tabular}}
 \end{{table}}
+
+\begin{{sloppypar}}
+\noindent\textbf{{Evidencia reproducible de verificación automática ({test_summary['passed']}/{test_summary['total']} OK):}} la ejecución íntegra de \texttt{{python tests/test\_suite\_completa.py}} se archiva sin edición en \path{{results/test_log_completo.txt}} (y resumen en \path{{results/test_summary.json}}), cubriendo 5 suites: \texttt{{Test01}} Dataset Balanceado (10 pruebas: balance $5\times 10$, 0 fuga \texttt{{TIMEBURST}}), \texttt{{Test02}} Cinemática y Dinámica Exacta (13 pruebas: DH, CI, Jacobiano, pasividad, Lyapunov y concordancia MuJoCo), \texttt{{Test03}} Diez Controladores y NSGA-II (43 pruebas: 10 controladores, 8 escenarios, 5 semillas NSGA-II y estabilidad ZOH), \texttt{{Test04}} Redes Neuronales y Soft Sensor (17 pruebas: 6 casos, derivadas, baselines, FAR/FRR 200 OOD y DBP multi-trayectoria + observador) y \texttt{{Test05}} Entregables MATLAB/Simulink y Figuras (11 pruebas: MATLAB sin \texttt{{dlmread}}, \texttt{{.slx}}, 4 referencias, 0\% saturación 20/20 en \texttt{{\#8}}/\texttt{{\#10}}, cero fuga RBF y 10 figuras 300 DPI).
+\end{{sloppypar}}
 
 % ======================== ANEXO B ========================
 \section{{Seudocódigo Formal de los Algoritmos Nucleares}}

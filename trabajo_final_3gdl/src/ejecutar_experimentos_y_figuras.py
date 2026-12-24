@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-ejecutar_experimentos_y_figuras.py — Pipeline maestro reproducible del Trabajo Final Superior.
+ejecutar_experimentos_y_figuras.py — Pipeline maestro reproducible del Trabajo Final (UNI · MIA-401).
 Ejecuta todos los módulos (Dinámica+MuJoCo, Lyapunov, NSGA-II multi-semilla, 10 controladores
 en 8 escenarios + 12 barridos, MLP facial 6 casos + 5-Fold + ablación, Soft Sensor DBP Sesión 14)
 y genera las 8 figuras científicas a 300 DPI + resúmenes JSON exactos para el informe LaTeX.
@@ -355,7 +355,7 @@ def generate_all_figures(ctrl_data: dict, traces_150g: dict, nsga_data: dict, vi
     fig.savefig(fig_dir / "fig7_lyapunov_y_robustez_12.png", dpi=300)
     plt.close(fig)
 
-    # --- FIG 8: Render 3D real del Gemelo Digital MuJoCo ---
+    # --- FIG 8: Render 3D del Modelo Digital de Simulación MuJoCo ---
     import mujoco
     model = mujoco.MjModel.from_xml_path(str(ROOT / "models" / "brazo_3d_exacto.xml"))
     data = mujoco.MjData(model)
@@ -380,7 +380,7 @@ def generate_all_figures(ctrl_data: dict, traces_150g: dict, nsga_data: dict, vi
         ax.imshow(renderer.render())
         ax.set_title(title, fontsize=9.5, fontweight="bold")
         ax.axis("off")
-    fig.suptitle("Gemelo Digital 3D MuJoCo (brazo_3d_exacto.xml): Masas Exactas Conejo Benítez (2021) y 5 Estaciones del Grupo 2", fontsize=10.5, fontweight="bold")
+    fig.suptitle("Modelo Digital de Simulación 3D en MuJoCo (Verificación de Software — brazo_3d_exacto.xml, Conejo Benítez 2021)", fontsize=10.3, fontweight="bold")
     plt.tight_layout(rect=[0, 0, 1, 0.94])
     fig.savefig(fig_dir / "fig8_gemelo_mujoco_3d.png", dpi=300)
     plt.close(fig)
