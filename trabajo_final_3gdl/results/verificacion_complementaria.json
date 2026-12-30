@@ -1,0 +1,152 @@
+{
+  "b1_rbf_emod": {
+    "kappa_emod": 0.05,
+    "proj_limit": 0.8,
+    "W_bound_fro": 4.1569,
+    "std_150g_1_95s": {
+      "W_norm_max": 0.3714,
+      "W_norm_end": 0.2362,
+      "err_end_mm": 0.015,
+      "sat_pct": 0.0
+    },
+    "long_150g_15s": {
+      "W_norm_max": 0.2896,
+      "W_norm_end": 0.2496,
+      "err_rms_mm": 0.952,
+      "sat_pct": 0.0
+    }
+  },
+  "b2_zoh_sensitivity": [
+    {
+      "alpha": 0.6,
+      "delta_pct": -40,
+      "rho_int": 0.99365,
+      "rho_fast_pd": 0.8749,
+      "estable": true
+    },
+    {
+      "alpha": 0.8,
+      "delta_pct": -20,
+      "rho_int": 0.99365,
+      "rho_fast_pd": 0.8654,
+      "estable": true
+    },
+    {
+      "alpha": 1.0,
+      "delta_pct": 0,
+      "rho_int": 0.99365,
+      "rho_fast_pd": 0.8513,
+      "estable": true
+    },
+    {
+      "alpha": 1.2,
+      "delta_pct": 20,
+      "rho_int": 0.99365,
+      "rho_fast_pd": 0.8404,
+      "estable": true
+    },
+    {
+      "alpha": 1.4,
+      "delta_pct": 40,
+      "rho_int": 0.99365,
+      "rho_fast_pd": 0.8655,
+      "estable": true
+    },
+    {
+      "alpha": 2.0,
+      "delta_pct": 100,
+      "rho_int": 0.99365,
+      "rho_fast_pd": 0.909,
+      "estable": true
+    },
+    {
+      "alpha": 2.5,
+      "delta_pct": 150,
+      "rho_int": 0.99365,
+      "rho_fast_pd": 0.9286,
+      "estable": true
+    }
+  ],
+  "b4_nsga2_pareto_metrics": {
+    "ref_pt": [
+      2.0,
+      2.0
+    ],
+    "hv_media": 0.6082,
+    "hv_std": 0.0763,
+    "spacing_media": 0.0027,
+    "spacing_std": 0.0014
+  },
+  "c1_mcnemar_cv50": {
+    "mlp_vs_lda": {
+      "b": 0,
+      "c": 0,
+      "p": 1.0
+    },
+    "mlp_vs_logreg": {
+      "b": 0,
+      "c": 0,
+      "p": 1.0
+    },
+    "mlp_vs_1nn": {
+      "b": 17,
+      "c": 2,
+      "p": 0.0007
+    }
+  },
+  "c2_val15_error_14": {
+    "muestra": 14,
+    "archivo": "Yasmin/Yasmin_06.jpg",
+    "real": "Yasmin",
+    "pred": "Amit",
+    "c1": 0.278,
+    "dp": 0.048,
+    "u_fuzzy": 0.16,
+    "bloqueado": true
+  },
+  "d2_dbp_5_semillas": {
+    "semillas": [
+      42,
+      102,
+      202,
+      302,
+      402
+    ],
+    "errores_pct": [
+      9.62,
+      9.49,
+      9.36,
+      9.65,
+      9.52
+    ],
+    "media_pct": 9.53,
+    "std_pct": 0.12
+  },
+  "d4_dbp_ruido_ax12a": [
+    {
+      "sigma_rad": 0.0005,
+      "desc": "12-bit (XL430 eq.)",
+      "dbp_pct": 10.05,
+      "mlp_pct": 14.58,
+      "diff_pct": 12.75
+    },
+    {
+      "sigma_rad": 0.00148,
+      "desc": "AX-12A cuant. LSB/sqrt(12)",
+      "dbp_pct": 17.57,
+      "mlp_pct": 36.89,
+      "diff_pct": 36.75
+    },
+    {
+      "sigma_rad": 0.005,
+      "desc": "AX-12A peor caso 1-LSB",
+      "dbp_pct": 36.88,
+      "mlp_pct": 77.32,
+      "diff_pct": 123.58
+    }
+  ],
+  "d5_dbp_ood_multisenoidal_100g": {
+    "dbp_pct": 9.49,
+    "diff_pct": 10.07
+  }
+}

@@ -97,18 +97,22 @@ test_bloqueo_seguro_mantiene_q_home_sin_desplazamiento (__main__.Test06Integraci
 test_cero_palabras_meta_en_scripts_matlab_nuevos (__main__.Test06IntegracionSimulinkFuzzyDBP.test_cero_palabras_meta_en_scripts_matlab_nuevos) ... ok
 test_cero_toolboxes_pagos_ni_rotx_en_matlab (__main__.Test06IntegracionSimulinkFuzzyDBP.test_cero_toolboxes_pagos_ni_rotx_en_matlab) ... ok
 test_construir_simulink_sincronizado_con_slx (__main__.Test06IntegracionSimulinkFuzzyDBP.test_construir_simulink_sincronizado_con_slx) ... ok
+test_dbp_supera_diferenciador_en_ruido_ax12a_y_trayectoria_senoidal (__main__.Test06IntegracionSimulinkFuzzyDBP.test_dbp_supera_diferenciador_en_ruido_ax12a_y_trayectoria_senoidal) ... ok
 test_envolvente_fuzzy_mamdani_certificada_por_lyapunov_hasta_150g (__main__.Test06IntegracionSimulinkFuzzyDBP.test_envolvente_fuzzy_mamdani_certificada_por_lyapunov_hasta_150g) ... ok
+test_fig11_y_verificacion_complementaria_existen (__main__.Test06IntegracionSimulinkFuzzyDBP.test_fig11_y_verificacion_complementaria_existen) ... ok
 test_fuzzy_pid_mamdani_aprueba_8_de_8_y_12_de_12_con_cero_sat_en_7_de_8 (__main__.Test06IntegracionSimulinkFuzzyDBP.test_fuzzy_pid_mamdani_aprueba_8_de_8_y_12_de_12_con_cero_sat_en_7_de_8) ... ok
 test_fuzzy_pid_mamdani_supera_pid_lyapunov_en_150g_con_cero_saturacion (__main__.Test06IntegracionSimulinkFuzzyDBP.test_fuzzy_pid_mamdani_supera_pid_lyapunov_en_150g_con_cero_saturacion) ... ok
 test_pesos_dbp_exportados_coinciden_con_npz (__main__.Test06IntegracionSimulinkFuzzyDBP.test_pesos_dbp_exportados_coinciden_con_npz) ... ok
+test_rbf_horizonte_largo_15s_acotado_sin_deriva (__main__.Test06IntegracionSimulinkFuzzyDBP.test_rbf_horizonte_largo_15s_acotado_sin_deriva) ... ok
 test_slx_integrado_homogeneidad_tasas_todos_los_mux (__main__.Test06IntegracionSimulinkFuzzyDBP.test_slx_integrado_homogeneidad_tasas_todos_los_mux) ... ok
 test_slx_integrado_topologia_cero_solapamiento_y_cero_lazo_algebraico (__main__.Test06IntegracionSimulinkFuzzyDBP.test_slx_integrado_topologia_cero_solapamiento_y_cero_lazo_algebraico) ... ok
 test_slx_integrado_xml_valido_y_cero_dependencias_externas (__main__.Test06IntegracionSimulinkFuzzyDBP.test_slx_integrado_xml_valido_y_cero_dependencias_externas) ... ok
 test_slx_pid_3gdl_actualizado_con_ganancias_lyapunov (__main__.Test06IntegracionSimulinkFuzzyDBP.test_slx_pid_3gdl_actualizado_con_ganancias_lyapunov) ... ok
 test_softsensor_dbp_en_vivo_con_unit_delay_supera_diferenciador (__main__.Test06IntegracionSimulinkFuzzyDBP.test_softsensor_dbp_en_vivo_con_unit_delay_supera_diferenciador) ... ok
 test_supervisor_difuso_facial_mejora_far_y_bloquea_muestra_14 (__main__.Test06IntegracionSimulinkFuzzyDBP.test_supervisor_difuso_facial_mejora_far_y_bloquea_muestra_14) ... ok
+test_zoh_nsga2_estable_bajo_incertidumbre_inercia_mas_menos_40pct (__main__.Test06IntegracionSimulinkFuzzyDBP.test_zoh_nsga2_estable_bajo_incertidumbre_inercia_mas_menos_40pct) ... ok
 
 ----------------------------------------------------------------------
-Ran 109 tests in 31.133s
+Ran 113 tests in 42.336s
 
 OK

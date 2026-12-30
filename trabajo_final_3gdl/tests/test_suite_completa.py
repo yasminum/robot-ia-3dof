@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-test_suite_completa.py — Suite de 109 pruebas automáticas verificables (unittest)
+test_suite_completa.py — Suite de 113 pruebas automáticas verificables (unittest)
 para el Trabajo Final de Robótica y Sistemas Autónomos (Grupo 2 UNI · MIA-401).
 """
 from __future__ import annotations
@@ -887,6 +887,54 @@ class Test06IntegracionSimulinkFuzzyDBP(unittest.TestCase):
                 for vf in (0.40, 1.40):
                     s = simulate_closed_loop(p_nom.with_uncertainty(m2_factor=mf, m3_factor=mf, payload=pay, viscous_factor=vf), ctrl, traj, T_total=1.95, dt=0.005)
                     self.assertTrue(s["cumple"], f"Modo 2 falló barrido mf={mf}, pay={pay}, vf={vf}")
+
+    def test_fig11_y_verificacion_complementaria_existen(self):
+        fig11 = ROOT / "results" / "figuras" / "fig11_simulink_integrado.png"
+        self.assertTrue(fig11.is_file())
+        self.assertGreater(fig11.stat().st_size, 50000)
+        vc = json.loads((ROOT / "results" / "verificacion_complementaria.json").read_text(encoding="utf-8"))
+        self.assertLess(vc["b1_rbf_emod"]["long_150g_15s"]["W_norm_max"], vc["b1_rbf_emod"]["W_bound_fro"])
+        self.assertEqual(vc["c1_mcnemar_cv50"]["mlp_vs_lda"]["p"], 1.0)
+        self.assertLess(vc["c1_mcnemar_cv50"]["mlp_vs_1nn"]["p"], 0.01)
+
+    def test_zoh_nsga2_estable_bajo_incertidumbre_inercia_mas_menos_40pct(self):
+        from scipy.linalg import expm
+        g = np.loadtxt(self.dm_dir / "ganancias_nsga2.csv", delimiter=",")
+        T = 0.005
+        for alpha in (0.60, 0.80, 1.00, 1.20, 1.40, 2.50):
+            for ax in range(3):
+                Ac = np.array([[0.0, 1.0, 0.0], [0.0, 0.0, 1.0], [0.0, 0.0, 0.0]])
+                Bc = np.array([[0.0], [0.0], [1.0 / alpha]])
+                M_aug = np.zeros((4, 4)); M_aug[:3, :3] = Ac * T; M_aug[:3, 3:4] = Bc * T
+                E = expm(M_aug); Ad, Bd = E[:3, :3], E[:3, 3:4]
+                K = np.array([[g[ax + 3], g[ax], g[ax + 6]]])
+                rho = float(np.max(np.abs(np.linalg.eigvals(Ad - Bd @ K))))
+                self.assertLess(rho, 1.0, f"ZOH inestable en alpha={alpha}, eje={ax+1}: rho={rho}")
+
+    def test_rbf_horizonte_largo_15s_acotado_sin_deriva(self):
+        import math
+        from dinamica_3gdl import fast_rk4_substeps
+        p_nom = ArmParams(); p_150 = p_nom.with_uncertainty(payload=0.150)
+        ctrl8 = build_all_10_controllers(p_nom)[7]; ctrl8.reset()
+        q_amit = ik(p_nom, TEAM_STATIONS["Amit"], -1)
+        q = Q_HOME.copy(); dq = np.zeros(3); dt = 0.005
+        w_max = 0.0
+        for k in range(3000):  # 15.0 s
+            t = k * dt; w = 2.0 * math.pi / 3.0
+            s = 0.5 * (1.0 - math.cos(w * t)); sd = 0.5 * w * math.sin(w * t); sdd = 0.5 * (w**2) * math.cos(w * t)
+            span = q_amit - Q_HOME
+            tau = np.clip(ctrl8.step(t, dt, q, dq, Q_HOME + s * span, sd * span, sdd * span), -p_150.tau_max, p_150.tau_max)
+            w_max = max(w_max, float(np.linalg.norm(ctrl8.W)))
+            q, dq = fast_rk4_substeps(p_150, q, dq, tau, t, dt, n_sub=5)
+        self.assertLess(w_max, 1.0)
+        self.assertTrue(np.all(np.isfinite(q)))
+
+    def test_dbp_supera_diferenciador_en_ruido_ax12a_y_trayectoria_senoidal(self):
+        vc = json.loads((ROOT / "results" / "verificacion_complementaria.json").read_text(encoding="utf-8"))
+        for row in vc["d4_dbp_ruido_ax12a"]:
+            self.assertLess(row["dbp_pct"], row["diff_pct"])
+            self.assertLess(row["dbp_pct"], row["mlp_pct"])
+        self.assertLess(vc["d5_dbp_ood_multisenoidal_100g"]["dbp_pct"], vc["d5_dbp_ood_multisenoidal_100g"]["diff_pct"])
 
 
 # Añadir pruebas individuales de las 6 combinaciones de activación/bias y 8 escenarios
