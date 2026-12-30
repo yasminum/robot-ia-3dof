@@ -2,12 +2,36 @@ GUIA RAPIDA DE EJECUCION EN MATLAB ONLINE (SIN TOOLBOXES PAGOS)
 ==================================================================
 Grupo 2 — Robotica y Sistemas Autonomos (UNI · MIA-401)
 
-1. Subir la carpeta del proyecto (manteniendo juntas las subcarpetas `matlab/`
-   y `data/datos_matlab/`) a MATLAB Drive / MATLAB Online.
+1. Subir la carpeta del proyecto (manteniendo juntas `matlab/`, `data/datos_matlab/`
+   y `data/imagenes_seleccionadas/`) a MATLAB Drive / MATLAB Online.
 
 2. Abrir la carpeta `matlab/` en el Current Folder de MATLAB Online.
 
-3. DEMOSTRACION INTEGRAL (1 CLIC):
+3. DEMOSTRACION ANIMADA EN VIVO: 5 ROSTROS -> 5 ESTACIONES (1 CLIC):
+   Ejecutar en Command Window:
+       >> Demo_Animacion_5_Rostros_Simulink
+
+   Muestra en vivo la foto real no vista de cada uno de los 5 integrantes
+   (Amit, Franklin, Jose Luis, Raquel y Yasmin) + barras MLP + Supervisor Difuso
+   Mamdani, y anima en 3D el brazo movilizandose por Simulink (150 g) en el
+   recorrido de 3 puntos: Punto A (Home) -> Punto B (Pick) -> Punto C (Estacion)
+   + bloqueo seguro en Punto A (Home) para #14.
+
+   NOTA: `Sistema_Integrado_3GDL_Simulink.slx` (59 bloques) incluye ademas el bloque
+   dedicado `Cinematica_Directa_DH_XYZ` (`f_cinematica_directa_dh.m`) que recibe
+   [theta1, theta2, theta3] y grafica en `Scope_Cartesiano_XYZ_mm` las coordenadas
+   cartesianas (x, y, z) en tiempo real.
+
+4. ESTACIONAMIENTO AUTONOMO DEL ROBOT MOVIL POR LOGICA DIFUSA (BaseReg 7x7):
+   Ejecutar en Command Window:
+       >> Estacionamiento_Robot_Movil_Difuso
+
+   Valida la tabla de inferencia difusa Mamdani 7x7 corregida (antisimetrica y
+   monotona, basada en `fuzzycarz_modificado.m`) sobre 8 peores casos criticos
+   (8/8 = 100%, 63/63 = 100% en malla completa vs. 5/63 de la matriz original)
+   y ejecuta la animacion del estacionamiento en el peor caso W1.
+
+5. DEMOSTRACION INTEGRAL DE SCOPES Y 3 MODOS (1 CLIC):
    Ejecutar en Command Window:
        >> Ejecutar_Demo_Simulink_Integrado
 

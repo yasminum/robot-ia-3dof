@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-test_suite_completa.py — Suite de 113 pruebas automáticas verificables (unittest)
+test_suite_completa.py — Suite de 118 pruebas automáticas verificables (unittest)
 para el Trabajo Final de Robótica y Sistemas Autónomos (Grupo 2 UNI · MIA-401).
 """
 from __future__ import annotations
@@ -451,8 +451,11 @@ class Test06IntegracionSimulinkFuzzyDBP(unittest.TestCase):
             "f_control_3gdl_simulink.m",
             "f_planta_3gdl_simulink.m",
             "f_error_cartesiano_dh.m",
+            "f_cinematica_directa_dh.m",
             "f_ruido_encoder_dbp.m",
             "f_softsensor_dbp_paso.m",
+            "Demo_Animacion_5_Rostros_Simulink.m",
+            "Estacionamiento_Robot_Movil_Difuso.m",
             "LEEME_MATLAB_ONLINE.txt",
         ]
         for fn in req:
@@ -477,7 +480,7 @@ class Test06IntegracionSimulinkFuzzyDBP(unittest.TestCase):
         with self.zipfile.ZipFile(self.slx_int, "r") as z:
             root = self.ET.fromstring(z.read("simulink/systems/system_root.xml"))
         blocks = root.findall("Block")
-        self.assertEqual(len(blocks), 55)
+        self.assertEqual(len(blocks), 59)
         bmap = {}
         rects = []
         for b in blocks:
@@ -935,6 +938,57 @@ class Test06IntegracionSimulinkFuzzyDBP(unittest.TestCase):
             self.assertLess(row["dbp_pct"], row["diff_pct"])
             self.assertLess(row["dbp_pct"], row["mlp_pct"])
         self.assertLess(vc["d5_dbp_ood_multisenoidal_100g"]["dbp_pct"], vc["d5_dbp_ood_multisenoidal_100g"]["diff_pct"])
+
+    def test_slx_tiene_bloque_cinematica_directa_dh_xyz(self):
+        with self.zipfile.ZipFile(self.slx_int, "r") as z:
+            root = self.ET.fromstring(z.read("simulink/systems/system_root.xml"))
+        bnames = {b.attrib["Name"]: b for b in root.findall("Block")}
+        for nm in ("Cinematica_Directa_DH_XYZ", "Scope_Cartesiano_XYZ_mm", "Display_XYZ_Final_mm", "ToWS_xyz"):
+            self.assertIn(nm, bnames, f"Falta bloque {nm} en .slx")
+        fcn_p = [p.text for p in bnames["Cinematica_Directa_DH_XYZ"].findall("P") if p.attrib.get("Name") == "MATLABFcn"]
+        self.assertEqual(fcn_p, ["f_cinematica_directa_dh(u)"])
+
+    def test_basereg_7x7_movil_antisimetrica_y_monotona(self):
+        from estacionamiento_movil_difuso import BASE_REG_CORREGIDA
+        B = BASE_REG_CORREGIDA
+        self.assertEqual(B.shape, (7, 7))
+        self.assertEqual(int(B[3, 3]), 4)
+        for r in range(7):
+            for c in range(7):
+                self.assertEqual(int(B[6 - r, 6 - c]), 8 - int(B[r, c]))
+            for c in range(6):
+                self.assertGreaterEqual(int(B[r, c]), int(B[r, c + 1]))
+        for r in range(6):
+            for c in range(7):
+                self.assertLessEqual(int(B[r, c]), int(B[r + 1, c]))
+
+    def test_movil_difuso_aprueba_8_peores_casos_y_63_malla(self):
+        from estacionamiento_movil_difuso import (
+            BASE_REG_CORREGIDA, BASE_REG_ORIGINAL, WORST_CASES_8,
+            simular_estacionamiento, evaluar_malla_exhaustiva
+        )
+        for c in WORST_CASES_8:
+            r = simular_estacionamiento(BASE_REG_CORREGIDA, c["xini"], c["yini"], c["Pini"], c["xdes"])
+            self.assertTrue(r["estacionado"], f"Falla peor caso {c['id']}: {r}")
+        m_orig = evaluar_malla_exhaustiva(BASE_REG_ORIGINAL)
+        m_corr = evaluar_malla_exhaustiva(BASE_REG_CORREGIDA)
+        self.assertEqual(m_corr["aprobados"], 63)
+        self.assertGreater(m_corr["aprobados"], m_orig["aprobados"])
+        self.assertLess(m_corr["max_err_x"], 1.5)
+        self.assertLess(m_corr["max_err_phi"], 3.5)
+
+    def test_fig12_y_json_movil_difuso_existen(self):
+        fig12 = ROOT / "results" / "figuras" / "fig12_estacionamiento_movil_difuso.png"
+        j12 = ROOT / "results" / "estacionamiento_movil_difuso.json"
+        self.assertTrue(fig12.is_file() and fig12.stat().st_size > 50000)
+        data = json.loads(j12.read_text(encoding="utf-8"))
+        self.assertEqual(data["peores_8_corregida_ok"], 8)
+        self.assertEqual(data["malla_63_corregida"]["aprobados"], 63)
+
+    def test_matlab_movil_difuso_coincide_con_basereg_corregida(self):
+        txt = (self.mat_dir / "Estacionamiento_Robot_Movil_Difuso.m").read_text(encoding="utf-8")
+        for row_str in ("3  2  1  1  1  1  1", "7  7  7  4  1  1  1", "7  7  7  7  7  6  5"):
+            self.assertIn(row_str, txt)
 
 
 # Añadir pruebas individuales de las 6 combinaciones de activación/bias y 8 escenarios

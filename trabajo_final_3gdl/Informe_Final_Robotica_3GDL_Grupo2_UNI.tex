@@ -74,7 +74,7 @@ Este informe técnico documenta el diseño, implementación reproducible y valid
 \item \textbf{Modelado cinemático-dinámico exacto y consistencia de software con MuJoCo:} tabla Denavit-Hartenberg estándar (Tabla~5), cinemática inversa analítica, Jacobiano lineal posicional $J \in \mathbb{R}^{3\times 3}$ para manipulabilidad de Yoshikawa y dinámica Euler-Lagrange exacta ($m_1=0.147$, $m_2=0.116$, $m_3=0.080\,\text{kg}$, $I_1=2.0\times 10^{-4}\,\text{kg}\cdot\text{m}^2$; $I_2=I_3=0$ por modelo de masas puntuales de Conejo Benítez~2021, Sec.~3.2, donde los términos de Steiner $m_2 l_1^2 \sim 1.5\times 10^{-3}\,\text{kg}\cdot\text{m}^2$ dominan en $>50\times$ a la inercia centroidal del soporte). La verificación a nivel de estado contra MuJoCo 3.17 (CRBA/RNE, 30 estados) confirma consistencia algebraica con error máximo de $9.02e-17\,\text{m}$ ($L_2$) en posición y $2.07e-09\,\text{kg}\cdot\text{m}^2$ ($L_\infty$) en inercia.
 \item \textbf{Planificación de trayectorias, Lyapunov y jerarquía honesta de 10 controladores:} se comparan 4 perfiles de referencia y 10 leyes en 8 escenarios (3 diseño + 5 OOS) y 12 barridos. Tres leyes aprueban \textbf{8/8 y 12/12}: (a) \textbf{CTC + neuro-precompensación RBF} ($W=0$ inicial, adaptación en línea con \textit{e-modification} $\kappa=0.05$ para acotamiento de $\|W\|_F$, sin entrenamiento offline ni conocimiento de carga, $\|W\|_F^{\max}=0.29$ en horizonte de $15\,\text{s}$) lidera en precisión ($0.02\,\text{mm}$ en $t=1.95\,\text{s}$, RMS $0.412^\circ$, 0.0\% saturación en los 20 casos); (b) \textbf{CTC-PID NSGA-II multi-semilla} ($5\times 16\times(14+1)=1200$ evals., $HV=0.6082\pm 0.0763$) lidera el compromiso precisión--saturación--térmico con ganancias fijas offline ($\rho_{\text{ZOH}}\le 0.9936<1$ estable en $\pm 40\%$ de inercia, $D_{\max}=(\tau_{\text{cont}}/\tau_{\text{RMS}})^2=28.0\%$, error $0.62\,\text{mm}$, 0.0\% sat. en los 20 casos); y (c) \textbf{PID no lineal (Lyapunov)} cumple sin modelo dinámico $M(q)$ ($K_p=22.0, K_i=1.8, K_v=0.28$, certificado local sin $F_v$ en dominio no saturado, error $3.36\,\text{mm}$, 0.0\% sat. en 7/8 esc. y 13.55\% transitoria en $E_3$).
 \item \textbf{Reconocimiento facial balanceado y anti-sobreajuste (Sesión 13--14):} dataset balanceado y deduplicado de \textbf{10 fotos únicas por integrante} ($5\times 10=50$, 7 duplicados eliminados, 0 fuga \texttt{TIMEBURST}), pipeline \texttt{HOG+YCbCr $\to$ PCA-24} (ajustado dentro de cada fold, cero fuga PCA) $\to$ \texttt{MLP 25(24+bias)-12-5} con las 7 prácticas de clase y 6 casos. En CV 5-Fold ($N=50$) alcanza \textbf{88.00\% $\pm$ 8.37\%} (IC95\% $[76.2\%, 94.4\%]$), superando significativamente a 1-NN (McNemar $p=0.0007$) y sin diferencia estadísticamente significativa frente a LDA y Logística L2 ($p=1.0000$). Umbral Softmax OOF 0.60 sobre 200 OOD sintéticos no-rostro (FAR 8.5\%); alcance acotado a disparador simulado (no enclavamiento ISO~10218).
-\item \textbf{Soft Sensor DBP (Sesión 14), Simulink con Lógica Difusa Mamdani y verificación automática:} red recurrente DBP evaluada con error relativo $L_2$: \textbf{9.02\% $\pm$ 1.72\%} en \textbf{5 trayectorias no vistas} ($40$--$150\,\text{g}$, $\sigma_q=0.0005\,\text{rad}$, peor caso 11.43\% en $T_2$ $120\,\text{g}$), \textbf{9.53\% $\pm$ 0.12\%} en \textbf{5 semillas} sobre $T_1$ ($150\,\text{g}$), \textbf{9.49\%} vs. $10.07\%$ en OOD multi-senoidal ($100\,\text{g}$), y bajo ruido real AX-12A en $T_1$: \textbf{17.57\%} vs. $36.75\%$ ($\sigma_q=0.00148\,\text{rad}$) y \textbf{36.88\%} vs. $123.58\%$ ($1$-LSB). En \textbf{MATLAB Online / Simulink} (\path{Sistema_Integrado_3GDL_Simulink.slx}, 55 bloques estándar sin Fuzzy Toolbox, $7/7$ \texttt{Mux} homogéneos) se acoplan \textbf{Supervisor Difuso Mamdani} (FAR OOD $8.50\%\to\mathbf{6.00\%}$, bloquea \texttt{\#14}), \textbf{PID Difuso Mamdani-Lyapunov} (\textbf{3.04 mm}, 8/8 y 12/12) y \textbf{DBP en vivo a 100 Hz} (\textbf{8.57\%--8.90\%} vs. $13.17\%$--$13.26\%$), respaldado por \textbf{113/113} pruebas automáticas (\path{results/test_log_completo.txt}).
+\item \textbf{Soft Sensor DBP (Sesión 14), Simulink con Cinemática Directa XYZ, Lógica Difusa Mamdani (brazo + robot móvil) y verificación automática:} red recurrente DBP evaluada con error relativo $L_2$: \textbf{9.02\% $\pm$ 1.72\%} en \textbf{5 trayectorias no vistas} ($40$--$150\,\text{g}$, $\sigma_q=0.0005\,\text{rad}$, peor caso 11.43\% en $T_2$ $120\,\text{g}$), \textbf{9.53\% $\pm$ 0.12\%} en \textbf{5 semillas} sobre $T_1$ ($150\,\text{g}$), \textbf{9.49\%} vs. $10.07\%$ en OOD multi-senoidal ($100\,\text{g}$), y bajo ruido real AX-12A en $T_1$: \textbf{17.57\%} vs. $36.75\%$ ($\sigma_q=0.00148\,\text{rad}$) y \textbf{36.88\%} vs. $123.58\%$ ($1$-LSB). En \textbf{MATLAB Online / Simulink} (\path{Sistema_Integrado_3GDL_Simulink.slx}, 59 bloques estándar sin Fuzzy Toolbox, $7/7$ \texttt{Mux} homogéneos, incluyendo bloque dedicado \texttt{MATLAB Fcn} de \textbf{Cinemática Directa DH} $[\theta_1,\theta_2,\theta_3]\to[x,y,z]$ para visualizar el recorrido de 3 puntos $A\,\text{(Home)}\to B\,\text{(Pick)}\to C\,\text{(Estación)}$) se acoplan \textbf{Supervisor Difuso Mamdani} (FAR OOD $8.50\%\to\mathbf{6.00\%}$, bloquea \texttt{\#14}), \textbf{PID Difuso Mamdani-Lyapunov} (\textbf{3.04 mm}, 8/8 y 12/12) y \textbf{DBP en vivo a 100 Hz} (\textbf{8.57\%--8.90\%} vs. $13.17\%$--$13.26\%$). Adicionalmente se corrige la tabla de inferencia difusa $7\times 7$ (\texttt{BaseReg}) de \path{fuzzycarz_modificado.m} para el \textbf{estacionamiento autónomo del robot móvil}, elevando el éxito de $5/63$ ($7.9\%$) a \textbf{63/63 (100.0\%)} y \textbf{8/8} peores casos, todo respaldado por \textbf{118/118} pruebas automáticas (\path{results/test_log_completo.txt}).
 \end{enumerate}
 
 \newpage
@@ -100,7 +100,7 @@ En estaciones robotizadas compartidas resulta útil condicionar la selección y 
 \toprule
 \textbf{Elemento} & \textbf{Especificación} \\
 \midrule
-Tarea operativa & Reconocer el rostro del integrante; si supera el umbral calibrado, trasladar una carga (0--150 g) desde \textit{Home} pasando por el punto de recogida ($B$) hasta la estación asignada al integrante en $\le 2.0\,\text{s}$ con error final $\le 5.0\,\text{mm}$. Si no supera el umbral, el manipulador permanece bloqueado en \textit{Home}. \\
+Tarea operativa & Reconocer el rostro de cualquiera de los 5 integrantes (visto bueno de activación); si supera el umbral calibrado, ejecutar el recorrido \textit{pick and place} de \textbf{3 puntos}: \textbf{Punto~A (\textit{Home})} $\to$ \textbf{Punto~B (\textit{Pick})} $\to$ \textbf{Punto~C (Estación)} con carga (0--150 g) en $\le 2.0\,\text{s}$ y error final $\le 5.0\,\text{mm}$; si no supera el umbral, permanece bloqueado en Punto~A (\textit{Home}). Complementariamente, ejecutar la tabla de inferencia difusa $7\times 7$ corregida para el estacionamiento autónomo del robot móvil en peores casos. \\
 Planta robótica & Manipulador antropomórfico RRR de 3 GDL (Conejo Benítez, 2021, Tabla~3.7): base Dynamixel AX-18A ($\tau_{\max}=1.80\,\text{N}\cdot\text{m}$), hombro y codo AX-12A ($\tau_{\max}=1.50\,\text{N}\cdot\text{m}$, límite continuo $\tau_{\text{cont}}=0.30\,\text{N}\cdot\text{m}$). \\
 Entorno de validación & Simulación en tiempo discreto ZOH ($200\,\text{Hz}$, $T=0.005\,\text{s}$) con integración RK4 ($h=1\,\text{ms}$), verificación cruzada con MuJoCo 3.17 (\texttt{brazo\_3d\_exacto.xml}) y suite independiente MATLAB + Simulink (\texttt{.slx}). \\
 Restricciones & Límites articulares, saturación de par, singularidades de codo/hombro, incertidumbre paramétrica (masa de carga desconocida para el controlador, fricción reducida al 25\%, Coulomb, ruido de sensor y perturbación externa) y restricción térmica por ciclo de trabajo $D_{\max}$. \\
@@ -128,7 +128,7 @@ Estabilidad Lyapunov & Sin depender de $F_v$ & \textbf{Cumplido} en dominio no s
 Reconocimiento facial & $\ge 90\%$ (Val) / CV & Val-15: \textbf{93.33\%} (14/15, IC95\% $[70.2\%, 98.8\%]$); CV 5-Fold: \textbf{88.00\% $\pm$ 8.37\%} (paridad con LDA/Logística L2). \\
 Rechazo patrones OOD & Curva FAR/FRR OOF & Umbral OOF $= 0.60$ sobre 200 OOD sintéticos no-rostro: rechazo \textbf{91.5\%} (FAR $8.5\%$, IC95\% $[5.4\%, 13.2\%]$). \\
 Soft Sensor DBP (Ses.~14) & 5 tray. + AX-12A & \textbf{Cumplido} ($\sigma_q=0.0005\,\text{rad}$): \textbf{9.02\% $\pm$ 1.72\%} en 5 tray. (peor 11.43\% en $T_2$ $120\,\text{g}$), \textbf{9.53\% $\pm$ 0.12\%} en 5 semillas ($T_1$); ruido AX-12A $0.00148$/$0.0050\,\text{rad}$: \textbf{17.57\%}/\textbf{36.88\%} vs. dif. $36.75\%$/$123.58\%$. \\
-Simulink + Difuso + DBP & 0 toolboxes / 200~Hz & \textbf{Cumplido}: \path{Sistema_Integrado_3GDL_Simulink.slx} (55 bloques, $7/7$ \texttt{Mux} homogéneos); Supervisor Difuso Mamdani FAR \textbf{6.00\%} (bloquea \texttt{\#14}); PID Difuso \textbf{3.04 mm} (8/8, 12/12); DBP 100~Hz \textbf{8.57\%--8.90\%}. \\
+Simulink + Difuso + DBP & 0 toolboxes / 200~Hz & \textbf{Cumplido}: \path{Sistema_Integrado_3GDL_Simulink.slx} (59 bloques incl. \texttt{Cinematica\_Directa\_DH\_XYZ}, $7/7$ \texttt{Mux} homogéneos); Supervisor Difuso FAR \textbf{6.00\%}; PID Difuso \textbf{3.04 mm}; DBP 100~Hz \textbf{8.57\%--8.90\%}; Robot móvil difuso $7\times 7$: \textbf{8/8} peores casos y \textbf{63/63 (100\%)}. \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -655,7 +655,7 @@ Referencia RNN-DBP sobre señal sin ruido & 5.64\% $\pm$ 1.35\% & 7.34\% & 6.60\
 % ======================== SECCIÓN 6 ========================
 \section{Integración Multimodo, Suite MATLAB/Simulink y Pruebas Automáticas}
 \begin{sloppypar}
-La Figura~\ref{fig:arq} ilustra la arquitectura multimodo completa y la máquina de estados finita implementada en la Demo 3D (\texttt{src/demo\_gui.py}), que carga el archivo unificado \path{results/modelo_facial_unificado.npz} con umbral 0.60. La Tabla~\ref{tab:archivos} lista todos los artefactos ejecutables entregados en el repositorio, verificados por \textbf{113/113} pruebas automáticas (\texttt{tests/test\_suite\_completa.py}).
+La Figura~\ref{fig:arq} ilustra la arquitectura multimodo completa y la máquina de estados finita implementada en la Demo 3D (\texttt{src/demo\_gui.py}), que carga el archivo unificado \path{results/modelo_facial_unificado.npz} con umbral 0.60. La Tabla~\ref{tab:archivos} lista todos los artefactos ejecutables entregados en el repositorio, verificados por \textbf{118/118} pruebas automáticas (\texttt{tests/test\_suite\_completa.py}).
 \end{sloppypar}
 
 \begin{figure}[H]
@@ -667,7 +667,7 @@ La Figura~\ref{fig:arq} ilustra la arquitectura multimodo completa y la máquina
 
 \subsection{Demostración Integrada en Simulink (DH, Lógica Difusa Mamdani y Red Dinámica DBP)}
 \begin{sloppypar}
-Para articular en un único entorno ejecutable de \textbf{MATLAB Online / Simulink} todos los métodos del curso (Sesiones~10, 13 y 14) \textbf{sin Fuzzy Logic Toolbox ni toolboxes pagos ni compilador~C} (inferencia Mamdani codificada manualmente en MATLAB puro estilo \path{fuzzycarz_modificado.m} y llamada mediante bloques estándar \texttt{MATLAB Fcn}, cero llamadas a \texttt{readfis}/\texttt{evalfis}), se construyó \path{matlab/Sistema_Integrado_3GDL_Simulink.slx} (55 bloques estándar, paso fijo \texttt{ode4} a $h=1\,\text{ms}$, control ZOH a $200\,\text{Hz}$ [$T=5\,\text{ms}$], observador DBP sincronizado en razón exacta $2:1$ a $100\,\text{Hz}$ [$T_{\text{DBP}}=10\,\text{ms}$], cero lazos algebraicos, $7/7$ bloques \texttt{Mux} homogéneos en tasa mediante \texttt{Rate Transition} sin retardo [\texttt{Integrity=off}, \texttt{Deterministic=off}, latencia total del lazo $\le T = 5\,\text{ms}$] y constructor nativo reproducible \path{Construir_Simulink_3GDL_Integrado.m}). Por claridad pedagógica se conservan ambos archivos \texttt{.slx}: \path{Control_PID_NO_LINEAL_3GDL.slx} mantiene la topología de respuesta al escalón de la Sesión~10 ($K_p=22, K_i=1.8, K_v=0.28$), mientras \path{Sistema_Integrado_3GDL_Simulink.slx} integra la arquitectura completa de extremo a extremo (Figura~\ref{fig:simulink_int} y Tabla~\ref{tab:simulink_integrado}):
+Para articular en un único entorno ejecutable de \textbf{MATLAB Online / Simulink} todos los métodos del curso (Sesiones~10, 13 y 14) \textbf{sin Fuzzy Logic Toolbox ni toolboxes pagos ni compilador~C} (inferencia Mamdani codificada manualmente en MATLAB puro estilo \path{fuzzycarz_modificado.m} y llamada mediante bloques estándar \texttt{MATLAB Fcn}, cero llamadas a \texttt{readfis}/\texttt{evalfis}), se construyó \path{matlab/Sistema_Integrado_3GDL_Simulink.slx} (59 bloques estándar, paso fijo \texttt{ode4} a $h=1\,\text{ms}$, control ZOH a $200\,\text{Hz}$ [$T=5\,\text{ms}$], observador DBP sincronizado en razón exacta $2:1$ a $100\,\text{Hz}$ [$T_{\text{DBP}}=10\,\text{ms}$], cero lazos algebraicos, $7/7$ bloques \texttt{Mux} homogéneos en tasa mediante \texttt{Rate Transition} sin retardo [\texttt{Integrity=off}, \texttt{Deterministic=off}, latencia total del lazo $\le T = 5\,\text{ms}$], bloque dedicado \texttt{Cinematica\_Directa\_DH\_XYZ} [\path{f_cinematica_directa_dh.m}] conectado a \texttt{Scope\_Cartesiano\_XYZ\_mm} para visualizar en tiempo real el paso por los \textbf{3 puntos: Punto~A (Home) $\to$ Punto~B (Pick) $\to$ Punto~C (Estación)}, y constructor nativo reproducible \path{Construir_Simulink_3GDL_Integrado.m}). Por claridad pedagógica se conservan ambos archivos \texttt{.slx}: \path{Control_PID_NO_LINEAL_3GDL.slx} mantiene la topología de respuesta al escalón de la Sesión~10 ($K_p=22, K_i=1.8, K_v=0.28$), mientras \path{Sistema_Integrado_3GDL_Simulink.slx} integra la arquitectura completa de extremo a extremo (Figura~\ref{fig:simulink_int} y Tabla~\ref{tab:simulink_integrado}):
 \begin{itemize}
 \item \textbf{Supervisor Difuso Mamdani sobre salidas del MLP facial} (\path{f_fuzzy_supervisor_facial.m}, $3\times 3$ reglas y centroide de 201 puntos): recibe el par $(c_1, \Delta p)$ derivado del vector de probabilidades Softmax del MLP (aclarando que no proviene de un sensor independiente, sino que $\Delta p = p_{(1)} - p_{(2)}$ aporta información complementaria de separación inter-clase ignorada por un umbral escalar sobre $c_1$). Con ello reduce el FAR en los 200 patrones OOD sintéticos de $8.50\%$ a \textbf{6.00\%} ($94.0\%$ de rechazo), logra \textbf{10/10 (100.0\%)} de precisión condicional en autorizaciones de Val-15, bloquea automáticamente la muestra ambigua \texttt{\#14} (\path{Yasmin/Yasmin_06.jpg}, real Yasmin clasificada erróneamente como Amit con $c_1=0.278, \Delta p=0.048 \Rightarrow u_{\text{fuzzy}}=0.160$) evitando una falsa ejecución hacia la estación de Amit, y modula suavemente la velocidad en certeza moderada (\texttt{Yasmin \#13}, modo \texttt{CAUTELA} $v=75\%$, elevando $D_{\max}$ de $27.7\%$ a $29.6\%$).
 \item \textbf{Controlador conmutable a 200 Hz} (\path{f_control_3gdl_simulink.m}): alterna en vivo entre \texttt{Modo 1} (PID No Lineal Lyapunov, $3.36\,\text{mm}$ a $150\,\text{g}$), \texttt{Modo 2} (\textbf{PID Difuso Mamdani-Lyapunov}, \path{f_fuzzy_pid_mamdani_ganancias.m}, ganancias adaptativas $K_p \in [22, 34/28]$, $K_i \in [1.8, 2.4]$, $K_v \in [0.28, 0.32/0.28]$ certificadas localmente por Lyapunov sin $F_v$ hasta $150\,\text{g}$ con margen $1.12\times$, logrando \textbf{3.04 mm} y $0.63^\circ$ RMS a $150\,\text{g}$, aprobando \textbf{8/8} escenarios y \textbf{12/12} barridos con $0.0\%$ de saturación en $7/8$ escenarios y $16.88\%$ transitoria en $E_3$) y \texttt{Modo 3} (CTC-PID NSGA-II, $0.62\,\text{mm}$, $0.0\%$ saturación).
@@ -701,6 +701,64 @@ Modo 2: Bloqueo Fuzzy (\texttt{Muestra \#14}, $u_{\text{fuzzy}}=0.160$) & $q_{\t
 \end{tabular}
 \end{table}
 
+\subsection{Estacionamiento Autónomo del Robot Móvil por Lógica Difusa Mamdani (Tabla $7\times 7$)}
+\begin{sloppypar}
+Para cumplir íntegramente el segundo requisito de la actividad final (\textit{ejecutar la tabla de inferencia para el correcto estacionamiento del robot móvil} a partir de \path{fuzzycarz_modificado.m} de la Sesión~14), se analizó la cinemática del vehículo $\phi_{k+1} = \phi_k - \frac{r}{L}\tan\delta$, $x_{k+1} = x_k + r\cos\phi_{k+1}$, $y_{k+1} = y_k + r\sin\phi_{k+1}$ ($r=0.5$, $L=12$, $\delta \in [-50^\circ, 50^\circ]$, objetivo $x = x_{\text{deseado}}, \phi = 90^\circ$ en $y=100$). Por el signo negativo en $\phi_{k+1}$, un timón positivo ($\delta > 0$: \texttt{PS=5, PM=6, PB=7}) gira en sentido horario (disminuye $\phi$ hacia la derecha) y un timón negativo (\texttt{NB=1, NM=2, NS=3}) gira antihorario (aumenta $\phi$). La matriz \texttt{BaseReg} provista inicialmente en clase presentaba signos invertidos en las filas \texttt{LV}, \texttt{LU} y \texttt{LB}, fallando en $7/8$ peores casos y aprobando solo $5/63$ ($7.94\%$) en la malla completa (incluso retrocediendo a $y=-231.6$).
+\end{sloppypar}
+
+Al reconstruir la \textbf{tabla de inferencia Mamdani $7\times 7$ bajo simetría exacta ($\text{BaseReg}_{8-r,8-c} = 8 - \text{BaseReg}_{r,c}$, centro $\text{BaseReg}_{4,4}=4=\text{ZE}$) y monotonicidad física estricta} (Tabla~\ref{tab:basereg7x7}, implementada en \path{matlab/Estacionamiento_Robot_Movil_Difuso.m} y \path{src/estacionamiento_movil_difuso.py}), se alcanzó \textbf{8/8 (100.0\%)} en los peores casos críticos (esquinas extremas con el vehículo invertido hacia abajo a $-85^\circ / 260^\circ$ y cruce $20\to 75$) y \textbf{63/63 (100.0\%)} en la malla factorial $\{20,50,80\}\times\{20,30,40\}\times\{-80^\circ\dots 260^\circ\}$ con error máximo $|\Delta x| \le \mathbf{1.10}\,\text{u}$ y $|\Delta \phi| \le \mathbf{2.76^\circ}$ (Figura~\ref{fig:movil_difuso} y Tabla~\ref{tab:peores_movil}).
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{Tabla de inferencia difusa Mamdani $7\times 7$ corregida (\texttt{BaseReg}) para el estacionamiento del robot móvil ($1=\text{NB}\dots 4=\text{ZE}\dots 7=\text{PB}$).}
+\label{tab:basereg7x7}
+\begin{tabular}{lccccccc}
+\toprule
+\textbf{Orientación $\phi$ $\backslash$ Posición $x$} & \textbf{LE (10)} & \textbf{LIE (30)} & \textbf{LC (42)} & \textbf{CE (50)} & \textbf{RC (58)} & \textbf{RIC (70)} & \textbf{RI (90)} \\
+\midrule
+\textbf{RB ($-45.0^\circ$)}  & NS (3) & NM (2) & NB (1) & NB (1) & NB (1) & NB (1) & NB (1) \\
+\textbf{RU ($+22.5^\circ$)}  & PS (5) & ZE (4) & NB (1) & NB (1) & NB (1) & NB (1) & NB (1) \\
+\textbf{RV ($+66.5^\circ$)}  & PB (7) & PS (5) & NS (3) & NB (1) & NB (1) & NB (1) & NB (1) \\
+\textbf{VE ($+90.0^\circ$)}  & PB (7) & PB (7) & PB (7) & \textbf{ZE (4)} & NB (1) & NB (1) & NB (1) \\
+\textbf{LV ($+113.5^\circ$)} & PB (7) & PB (7) & PB (7) & PB (7) & PS (5) & NS (3) & NB (1) \\
+\textbf{LU ($+157.5^\circ$)} & PB (7) & PB (7) & PB (7) & PB (7) & PB (7) & ZE (4) & NS (3) \\
+\textbf{LB ($+222.5^\circ$)} & PB (7) & PB (7) & PB (7) & PB (7) & PB (7) & PM (6) & PS (5) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\caption{Validación comparativa del estacionamiento difuso en los 8 peores casos críticos y la malla exhaustiva de 63 poses.}
+\label{tab:peores_movil}
+\begin{tabular}{llcccc}
+\toprule
+\textbf{Caso} & \textbf{Condición inicial $(x_0, y_0, \phi_0 \to x_{\text{des}})$} & \textbf{Original} & \textbf{Final $(x_f, \phi_f)$} & \textbf{$|\Delta x|\,/\,|\Delta\phi|$} & \textbf{Corregida} \\
+\midrule
+W1 & Esquina izq., invertido $(20, 20, -80^\circ \to 50)$ & OK & $(49.66,\ 88.0^\circ)$ & $0.34\ /\ 2.00^\circ$ & \textbf{OK} \\
+W2 & Esquina izq., invertido $(20, 20, 260^\circ \to 50)$ & FALLA ($14.0^\circ$) & $(50.23,\ 88.0^\circ)$ & $0.23\ /\ 2.00^\circ$ & \textbf{OK} \\
+W3 & Esquina izq., lateral $(20, 30, 180^\circ \to 50)$ & FALLA ($7.7^\circ$) & $(49.58,\ 88.0^\circ)$ & $0.42\ /\ 2.00^\circ$ & \textbf{OK} \\
+W4 & Esquina der., invertido $(80, 20, 260^\circ \to 50)$ & FALLA ($\Delta x=7.2$) & $(50.34,\ 92.0^\circ)$ & $0.34\ /\ 2.00^\circ$ & \textbf{OK} \\
+W5 & Esquina der., invertido $(80, 20, -80^\circ \to 50)$ & FALLA ($30.4^\circ$) & $(49.77,\ 92.0^\circ)$ & $0.23\ /\ 2.00^\circ$ & \textbf{OK} \\
+W6 & Esquina der., lateral $(80, 30, 0^\circ \to 50)$ & FALLA ($y=-45.9$) & $(50.42,\ 92.0^\circ)$ & $0.42\ /\ 2.00^\circ$ & \textbf{OK} \\
+W7 & Centro bajo, invertido $(50, 20, -85^\circ \to 50)$ & FALLA ($y=-231.6$) & $(49.76,\ 92.0^\circ)$ & $0.24\ /\ 2.00^\circ$ & \textbf{OK} \\
+W8 & Cruce extremo $(20, 25, 135^\circ \to 75)$ & FALLA ($\Delta x=6.3$) & $(74.97,\ 88.0^\circ)$ & $0.03\ /\ 2.00^\circ$ & \textbf{OK} \\
+\midrule
+\textbf{Malla 63} & $\{20,50,80\}\times\{20,30,40\}\times\{-80^\circ\dots 260^\circ\}$ & \textbf{5/63 (7.94\%)} & \textbf{máx $|\Delta x|=1.10$} & \textbf{máx $|\Delta\phi|=2.76^\circ$} & \textbf{63/63 (100\%)} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig12_estacionamiento_movil_difuso.png}
+\caption{Estacionamiento autónomo del robot móvil con Lógica Difusa Mamdani: (a) tabla de inferencia $7\times 7$ corregida; (b) trayectorias de 7 peores casos convergiendo al espacio de estacionamiento frente al fallo de la tabla original en W7; (c) evolución del timón $\delta(k)$ y tasa de éxito $63/63$ ($100\%$).}
+\label{fig:movil_difuso}
+\end{figure}
+
 \begin{table}[H]
 \centering
 \scriptsize
@@ -711,16 +769,17 @@ Modo 2: Bloqueo Fuzzy (\texttt{Muestra \#14}, $u_{\text{fuzzy}}=0.160$) & $q_{\t
 \toprule
 \textbf{Archivo / Carpeta} & \textbf{Función verificada} \\
 \midrule
-\path{EJECUTAR_DEMO.bat} / \path{src/demo_gui.py} & Demo interactiva 3D MuJoCo + MLP facial unificado (umbral 0.60) + 10 controladores + carga configurable ($0/50/150\,\text{g}$). \\
+\path{EJECUTAR_DEMO.bat} / \path{src/demo_gui.py} & Demo interactiva 3D MuJoCo + MLP facial unificado (umbral 0.60) + secuencia automática 5 rostros $\to$ 3 puntos ($A\to B\to C$) + 10 controladores. \\
 \path{models/brazo_3d_exacto.xml} & Modelo digital de simulación 3D MuJoCo (verificación de software) con masas exactas Conejo Benítez (2021) y 5 estaciones. \\
 \path{src/dinamica_3gdl.py}, \path{controladores_10.py} & DH, CI, Jacobiano, Euler-Lagrange exacto, Lyapunov, 10 leyes, 8 escenarios y 12 barridos. \\
 \path{src/optimizador_nsga2.py}, \path{enriquecer_metricas_control.py} & NSGA-II multi-semilla ($5\times 16\times 15=1200$), análisis ZOH exacto y ciclo térmico $D_{\max}$. \\
 \path{src/dataset_caras.py}, \path{red_neuronal_caras.py} & Dataset deduplicado ($5\times 10=50$), 7 prácticas anti-sobreajuste, 6 casos, 4 baselines, FAR/FRR (200 OOD). \\
-\path{src/red_dinamica_softsensor.py} & Soft Sensor recurrente DBP (Sesión~14) + líneas base. \\
-\path{matlab/Sistema_Integrado_3GDL_Simulink.slx}, \path{Construir_Simulink_3GDL_Integrado.m}, \path{Ejecutar_Demo_Simulink_Integrado.m} & Demostración integrada en MATLAB Online / Simulink (55 bloques, MLP facial + Supervisor Difuso Mamdani + Control conmutable 200~Hz + Planta DH + Soft Sensor DBP 100~Hz, 0 toolboxes pagos). \\
-\path{matlab/Modelo_Dinamico_Simbolico_DH_Lyapunov.m}, \path{Control_PID_NO_LINEAL_3GDL.slx} & Derivación simbólica exclusiva con \texttt{DHL}, certificación Lyapunov ($K_p=22, K_i=1.8/2.4, K_v=0.28$) y modelo Simulink de respuesta al escalón 3~GDL. \\
+\path{src/red_dinamica_softsensor.py}, \path{estacionamiento_movil_difuso.py} & Soft Sensor recurrente DBP (Sesión~14) + motor Mamdani $7\times 7$ de estacionamiento móvil (8/8 peores casos y 63/63 malla). \\
+\path{matlab/Sistema_Integrado_3GDL_Simulink.slx}, \path{Construir_Simulink_3GDL_Integrado.m}, \path{Ejecutar_Demo_Simulink_Integrado.m}, \path{Demo_Animacion_5_Rostros_Simulink.m} & Demostración integrada en MATLAB Online / Simulink (59 bloques incl. \texttt{Cinematica\_Directa\_DH\_XYZ}, MLP facial + Supervisor Difuso Mamdani + Control 200~Hz + Planta DH + DBP 100~Hz, animación 3D en vivo, 0 toolboxes pagos). \\
+\path{matlab/Estacionamiento_Robot_Movil_Difuso.m} & Estacionamiento autónomo del robot móvil con tabla \texttt{BaseReg} $7\times 7$ corregida, validación 8/8 peores casos y animación (0 toolboxes pagos). \\
+\path{matlab/Modelo_Dinamico_Simbolico_DH_Lyapunov.m}, \path{Control_PID_NO_LINEAL_3GDL.slx} & Derivación simbólica exclusiva con \texttt{DHL}, sustento matemático de ganancias Lyapunov ($K_p=22, K_i=1.8/2.4, K_v=0.28$) y modelo Simulink de respuesta al escalón 3~GDL. \\
 \path{matlab/principal_verificacion_10_controladores.m}, \path{Neuronreconocecaras_Equipo10.m}, \path{Neuroncarasvalida_Equipo10.m}, \path{Ejecutar_6_Casos_Caras_Equipo.m}, \path{Softsensor_3GDL_DBP.m} & Verificación independiente en MATLAB de 10 controladores, MLP facial (7 controles anti-sobreajuste), 6 casos y Soft Sensor DBP (\texttt{readmatrix}, sin \texttt{dlmread}). \\
-\path{tests/test_suite_completa.py} & \textbf{113/113} pruebas automáticas (0 fallas, 0 errores) y log ejecutable \path{results/test_log_completo.txt}. \\
+\path{tests/test_suite_completa.py} & \textbf{118/118} pruebas automáticas (0 fallas, 0 errores) y log ejecutable \path{results/test_log_completo.txt}. \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -747,7 +806,7 @@ El desarrollo integral del sistema evidenció tres lecciones prácticas de ingen
 \item Emplear \textit{feedforward} de fricción sobre $\dot{q}_d$ eliminó la inestabilidad ante caídas de fricción ($\times 0.25$); tanto \texttt{CTC+Neuro-RBF} ($0.02\,\text{mm}$, adaptación en línea con \textit{e-modification} $\kappa=0.05$, $W=0$ inicial sin entrenamiento offline, $\|W\|_F^{\max}=0.29$ en $15\,\text{s}$) como \texttt{CTC-PID NSGA-II} ($0.62\,\text{mm}$, $\rho_{\text{ZOH}} \le 0.9936$ estable en $\pm 40\%$ de inercia, $D_{\max}=28.0\%$) aprobaron 8/8 y 12/12 con \textbf{0.0\% de saturación en los 20 casos}.
 \item La deduplicación automática (7 duplicados eliminados, 0 fuga \texttt{TIMEBURST}) y las 7 prácticas anti-sobreajuste redujeron la brecha de sobreajuste de $33.3\%$ a $3.34\%$, logrando $93.33\%$ en Val-15 y $88.00\% \pm 8.37\%$ en CV 5-Fold con PCA dentro de cada fold (superando significativamente a 1-NN, McNemar $p=0.0007$; sin diferencia estadísticamente significativa frente a LDA y Logística L2, $p=1.0000$). El hold-out exploratorio ($12/12$) cubre 4/5 integrantes (\textbf{Raquel: 0 muestras, no cubierta}) y el rechazo de $91.5\%$ corresponde a 200 patrones OOD sintéticos no-rostro.
 \item El Soft Sensor recurrente DBP alcanzó $9.02\% \pm 1.72\%$ (peor caso $11.43\%$ en $T_2$ $120\,\text{g}$) en 5 trayectorias no vistas a $\sigma_q=0.0005\,\text{rad}$, \textbf{9.53\% $\pm$ 0.12\%} en 5 semillas sobre $T_1$, \textbf{9.49\%} vs. $10.07\%$ en OOD multi-senoidal ($100\,\text{g}$), y mantuvo su ventaja bajo ruido real de cuantización AX-12A ($17.57\%$ vs. $36.75\%$ en $0.00148\,\text{rad}$; $36.88\%$ vs. $123.58\%$ en $1$-LSB).
-\item La integración ejecutable en \textbf{MATLAB Online / Simulink} (\path{Sistema_Integrado_3GDL_Simulink.slx}, 55 bloques estándar sin toolboxes pagos, $7/7$ \texttt{Mux} homogéneos mediante \texttt{Rate Transition}, \textbf{validada estrictamente en simulación de software sin hardware físico}) demostró el acoplamiento estratégico de todos los métodos del curso: el Supervisor Difuso Mamdani redujo el FAR OOD a \textbf{6.00\%} bloqueando la muestra ambigua \texttt{\#14} ($10/10$ autorizados sin error), el PID Difuso Mamdani-Lyapunov mejoró al PID-Lyapunov fijo en $150\,\text{g}$ ($3.04\,\text{mm}$ vs. $3.36\,\text{mm}$, aprobando 8/8 y 12/12 con $0.0\%$ sat. en 7/8 escenarios) y el Soft Sensor DBP corrió en vivo a $100\,\text{Hz}$ ($8.57\%$--$8.90\%$ vs. $13.17\%$--$13.26\%$ del diferenciador), verificándose mediante \textbf{113/113} pruebas automáticas (unitarias, integración y regresión numérica Python$\leftrightarrow$MATLAB/MuJoCo).
+\item La integración ejecutable en \textbf{MATLAB Online / Simulink} (\path{Sistema_Integrado_3GDL_Simulink.slx}, 59 bloques estándar sin toolboxes pagos, $7/7$ \texttt{Mux} homogéneos mediante \texttt{Rate Transition}, bloque dedicado \texttt{Cinematica\_Directa\_DH\_XYZ} para visualizar el recorrido cartesiano de 3 puntos $A\to B\to C$, \textbf{validada estrictamente en simulación de software sin hardware físico}) demostró el acoplamiento estratégico de todos los métodos del curso: el Supervisor Difuso Mamdani redujo el FAR OOD a \textbf{6.00\%} bloqueando la muestra ambigua \texttt{\#14} ($10/10$ autorizados sin error), el PID Difuso Mamdani-Lyapunov mejoró al PID-Lyapunov fijo en $150\,\text{g}$ ($3.04\,\text{mm}$ vs. $3.36\,\text{mm}$, aprobando 8/8 y 12/12 con $0.0\%$ sat. en 7/8 escenarios), el Soft Sensor DBP corrió en vivo a $100\,\text{Hz}$ ($8.57\%$--$8.90\%$ vs. $13.17\%$--$13.26\%$ del diferenciador) y la tabla de inferencia difusa $7\times 7$ corregida para el estacionamiento autónomo del robot móvil (\path{Estacionamiento_Robot_Movil_Difuso.m}) alcanzó \textbf{8/8} en peores casos y \textbf{63/63 (100\%)} en la malla completa (vs. $5/63$ original), verificándose integralmente mediante \textbf{118/118} pruebas automáticas.
 \item \textbf{Recomendaciones futuras:} validar experimentalmente en hardware real con medición térmica del AX-12A, ampliar el dataset multi-sesión incluyendo a Raquel en hold-out externo y un conjunto consentido de rostros humanos externos para medir FAR real de impostores, e incorporar cámara RGB-D con detección de vida antes de cualquier integración física.
 \end{enumerate}
 
@@ -766,26 +825,26 @@ El desarrollo integral del sistema evidenció tres lecciones prácticas de ingen
 \appendix
 
 % ======================== ANEXO A ========================
-\section{Evidencia de Verificación Automática (113/113 Pruebas Categorizadas)}
+\section{Evidencia de Verificación Automática (118/118 Pruebas Categorizadas)}
 \begin{sloppypar}
-La ejecución íntegra de \texttt{python tests/test\_suite\_completa.py} se archiva sin edición en \path{results/test_log_completo.txt} (resumen en \path{results/test_summary.json} y verificaciones complementarias en \path{results/verificacion_complementaria.json}). La Tabla~\ref{tab:pruebas_cat} categoriza las 113 pruebas ejecutables en pruebas unitarias, de integración en lazo cerrado, de regresión numérica cruzada (Python$\leftrightarrow$MuJoCo/MATLAB) y de integridad estructural XML de Simulink.
+La ejecución íntegra de \texttt{python tests/test\_suite\_completa.py} se archiva sin edición en \path{results/test_log_completo.txt} (resumen en \path{results/test_summary.json}, verificaciones complementarias en \path{results/verificacion_complementaria.json} y robot móvil difuso en \path{results/estacionamiento_movil_difuso.json}). La Tabla~\ref{tab:pruebas_cat} categoriza las 118 pruebas ejecutables en pruebas unitarias, de integración en lazo cerrado, de regresión numérica cruzada (Python$\leftrightarrow$MuJoCo/MATLAB) y de integridad estructural XML de Simulink.
 \end{sloppypar}
 
 \begin{table}[H]
 \centering
 \scriptsize
-\caption{Categorización de la suite reproducible de 113 pruebas automáticas (100\% aprobadas, 0 fallas, 0 errores).}
+\caption{Categorización de la suite reproducible de 118 pruebas automáticas (100\% aprobadas, 0 fallas, 0 errores).}
 \label{tab:pruebas_cat}
 \begin{tabular}{p{3.5cm} c p{8.9cm}}
 \toprule
 \textbf{Categoría / Suite} & \textbf{Pruebas} & \textbf{Cobertura verificada} \\
 \midrule
-Unitarias matemáticas y de datos (\texttt{Test01}, \texttt{Test02}, \texttt{Test04}) & 39 & Balance $5\times 10$, 0 fuga \texttt{TIMEBURST}, normalización $[-1,1]$, DH, CI en 5 estaciones, Jacobiano vs. diferencias finitas, pasividad $\dot{M}-2C$, Lyapunov sin $F_v$, derivadas de 3 activaciones, L2, parada temprana y 6 casos. \\
-Integración lazo cerrado y control (\texttt{Test03}, \texttt{Test06}) & 49 & 10 controladores (nominal, $150\,\text{g}$ y margen discreto), 8 escenarios, 12 barridos, NSGA-II 5 semillas, polos ZOH en $\pm 40\%$ de inercia, RBF horizonte $15\,\text{s}$, Supervisor Difuso (FAR $\le 6.0\%$, bloqueo \texttt{\#14}) y PID Difuso Mamdani 8/8 y 12/12. \\
-Regresión numérica cruzada (\texttt{Test02}, \texttt{Test04}, \texttt{Test06}) & 14 & Concordancia exacta contra MuJoCo 3.17 ($<10^{-12}\,\text{m}$, $<10^{-7}\,\text{kg}\cdot\text{m}^2$), consistencia de pesos MLP y DBP Python$\leftrightarrow$MATLAB ($<10^{-6}$), DBP 5 trayectorias, ruido AX-12A y trayectoria OOD multi-senoidal. \\
-Integridad XML Simulink y artefactos (\texttt{Test05}, \texttt{Test06}) & 11 & Validez XML de los 2 \texttt{.slx}, 55 bloques sin solapamiento, 0 lazos algebraicos, homogeneidad de tasas en 7/7 \texttt{Mux}, paridad con constructor nativo, 0 toolboxes pagos ni \texttt{dlmread}/\texttt{rotx} y 11 figuras 300~DPI. \\
+Unitarias matemáticas y de datos (\texttt{Test01}, \texttt{Test02}, \texttt{Test04}, \texttt{Test06}) & 40 & Balance $5\times 10$, 0 fuga \texttt{TIMEBURST}, normalización $[-1,1]$, DH, CI en 5 estaciones, Jacobiano vs. diferencias finitas, pasividad $\dot{M}-2C$, Lyapunov sin $F_v$, derivadas de 3 activaciones, L2, parada temprana, 6 casos y simetría/monotonicidad de \texttt{BaseReg} $7\times 7$. \\
+Integración lazo cerrado y control (\texttt{Test03}, \texttt{Test06}) & 50 & 10 controladores (nominal, $150\,\text{g}$ y margen discreto), 8 escenarios, 12 barridos, NSGA-II 5 semillas, polos ZOH en $\pm 40\%$ de inercia, RBF horizonte $15\,\text{s}$, Supervisor Difuso (FAR $\le 6.0\%$, bloqueo \texttt{\#14}), PID Difuso Mamdani 8/8 y 12/12, y robot móvil difuso (8/8 peores casos y 63/63 malla). \\
+Regresión numérica cruzada (\texttt{Test02}, \texttt{Test04}, \texttt{Test06}) & 15 & Concordancia exacta contra MuJoCo 3.17 ($<10^{-12}\,\text{m}$, $<10^{-7}\,\text{kg}\cdot\text{m}^2$), consistencia de pesos MLP, DBP y \texttt{BaseReg} $7\times 7$ Python$\leftrightarrow$MATLAB ($<10^{-6}$), DBP 5 trayectorias, ruido AX-12A y trayectoria OOD multi-senoidal. \\
+Integridad XML Simulink y artefactos (\texttt{Test05}, \texttt{Test06}) & 13 & Validez XML de los 2 \texttt{.slx}, 59 bloques sin solapamiento incl. \texttt{Cinematica\_Directa\_DH\_XYZ}, 0 lazos algebraicos, homogeneidad de tasas en 7/7 \texttt{Mux}, paridad con constructor nativo, 0 toolboxes pagos ni \texttt{dlmread}/\texttt{rotx} y 12 figuras 300~DPI. \\
 \midrule
-\textbf{Total ejecutado} & \textbf{113/113} & \textbf{100\% PASS} (log archivado en \path{results/test_log_completo.txt}). \\
+\textbf{Total ejecutado} & \textbf{118/118} & \textbf{100\% PASS} (log archivado en \path{results/test_log_completo.txt}). \\
 \bottomrule
 \end{tabular}
 \end{table}

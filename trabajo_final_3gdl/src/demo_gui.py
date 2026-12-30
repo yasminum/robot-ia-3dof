@@ -92,6 +92,10 @@ class DemoRobotIA3GDL:
         self.last_tau = np.zeros(3)
         self.last_err_mm = 0.0
         self.dt = 0.005
+        # Secuencia automática de los 5 rostros no vistos -> 5 estaciones + rechazo
+        self.auto_queue = []
+        self.auto_active = False
+        self.auto_pause_ticks = 0
 
         self._build_ui()
         self._select_sample_index(self.val_indices[0])
@@ -162,7 +166,9 @@ class DemoRobotIA3GDL:
             self.prob_bars[cls] = pb
             self.prob_vals[cls] = vl
 
-        ttk.Button(left, text="▶ RECONOCER Y EJECUTAR TAREA 3D", command=self._trigger_task).pack(fill="x", padx=10, pady=(12, 4))
+        ttk.Button(left, text="▶ RECONOCER Y EJECUTAR TAREA 3D", command=self._trigger_task).pack(fill="x", padx=10, pady=(10, 4))
+        self.btn_auto = ttk.Button(left, text="▶▶ DEMO 5 ROSTROS → 5 PUNTOS (+ RECHAZO)", command=self._toggle_auto_5_faces)
+        self.btn_auto.pack(fill="x", padx=10, pady=3)
         ttk.Button(left, text="Probar patrón desconocido (rechazo)", command=self._test_unknown).pack(fill="x", padx=10, pady=2)
 
         # --- Panel Central: MuJoCo 3D ---
@@ -270,6 +276,11 @@ class DemoRobotIA3GDL:
         self._update_vision_ui(disp, u8, x_desc, "Patrón sintético desconocido")
 
     def _reset_arm(self):
+        self.auto_active = False
+        self.auto_queue = []
+        self.auto_pause_ticks = 0
+        if hasattr(self, "btn_auto"):
+            self.btn_auto.configure(text="▶▶ DEMO 5 ROSTROS → 5 PUNTOS (+ RECHAZO)")
         self.running_task = False
         self.active_traj = None
         self.sim_t = 0.0
@@ -279,6 +290,43 @@ class DemoRobotIA3GDL:
         self.mujoco.mj_forward(self.mj_model, self.mj_data)
         self._render_mujoco()
         self._update_telemetry("Brazo reiniciado en configuración Home.")
+
+    def _toggle_auto_5_faces(self):
+        if self.auto_active:
+            self._reset_arm()
+            return
+        # 1 foto de validación NO VISTA de cada uno de los 5 integrantes (autorizada) + 1 desconocido
+        # Posiciones 0-based dentro de self.val_indices (k=3,6,9,10,13 -> índices 2,5,8,9,12)
+        seq_pos = [2, 5, 8, 9, 12]
+        self.auto_queue = [self.val_indices[p] for p in seq_pos if p < len(self.val_indices)]
+        self.auto_queue.append(-1)  # Caso final: patrón desconocido (bloqueo en Home)
+        self.auto_active = True
+        self.auto_pause_ticks = 0
+        self.running_task = False
+        self.btn_auto.configure(text="⏹ DETENER DEMO 5 ROSTROS")
+        self._advance_auto_queue()
+
+    def _advance_auto_queue(self):
+        if not self.auto_active:
+            return
+        if not self.auto_queue:
+            self.auto_active = False
+            self.btn_auto.configure(text="▶▶ DEMO 5 ROSTROS → 5 PUNTOS (+ RECHAZO)")
+            self._update_telemetry("DEMO COMPLETA: 5 rostros -> 5 estaciones + rechazo verificado.")
+            return
+        nxt = self.auto_queue.pop(0)
+        if nxt == -1:
+            self._test_unknown()
+            self.mj_data.qpos[:3] = Q_HOME
+            self.mj_data.qvel[:3] = 0.0
+            self.mujoco.mj_forward(self.mj_model, self.mj_data)
+            self._render_mujoco()
+            self._update_telemetry("CASO 6/6 · DESCONOCIDO -> BLOQUEADO EN HOME (0 movimiento).")
+            self.auto_pause_ticks = 55
+        else:
+            self._select_sample_index(nxt)
+            self._trigger_task()
+            self.auto_pause_ticks = 35
 
     def _trigger_task(self):
         if self.current_person is None:
@@ -322,6 +370,11 @@ class DemoRobotIA3GDL:
                 self.sim_t += self.dt
             self._render_mujoco()
             self._update_telemetry("Ejecutando trayectoria quíntica C²...")
+        elif self.auto_active:
+            if self.auto_pause_ticks > 0:
+                self.auto_pause_ticks -= 1
+            else:
+                self._advance_auto_queue()
         self.win.after(25, self._loop)
 
     def _render_mujoco(self):

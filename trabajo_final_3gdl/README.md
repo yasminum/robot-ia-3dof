@@ -8,15 +8,17 @@
 ---
 
 ## Entregables Principales
-- **Informe Técnico Final Integral (35 págs., carátula UNI, 11 figuras 300 DPI, 22 tablas, Anexos Evidencia/Seudocódigo/Código MATLAB-Mamdani y log 113/113):**  
+- **Informe Técnico Final Integral (carátula UNI, 12 figuras 300 DPI, 24 tablas, Anexos Evidencia/Seudocódigo/Código MATLAB-Mamdani y log 118/118):**  
   [`Informe_Final_Robotica_3GDL_Grupo2_UNI.pdf`](Informe_Final_Robotica_3GDL_Grupo2_UNI.pdf)  
 - **Fuente LaTeX:** [`Informe_Final_Robotica_3GDL_Grupo2_UNI.tex`](Informe_Final_Robotica_3GDL_Grupo2_UNI.tex)
-- **Demostración Integrada MATLAB Online / Simulink (sin toolboxes pagos):**  
-  [`matlab/Sistema_Integrado_3GDL_Simulink.slx`](matlab/Sistema_Integrado_3GDL_Simulink.slx) · [`matlab/Ejecutar_Demo_Simulink_Integrado.m`](matlab/Ejecutar_Demo_Simulink_Integrado.m) · [`matlab/Construir_Simulink_3GDL_Integrado.m`](matlab/Construir_Simulink_3GDL_Integrado.m)
+- **Presentación Ejecutiva 16:9 (16 diapositivas + Notas del Orador) y Guion 5 Integrantes:**  
+  [`Presentacion_Final_Robotica_3GDL_Grupo2_UNI.pptx`](Presentacion_Final_Robotica_3GDL_Grupo2_UNI.pptx) · [`Presentacion_Final_Robotica_3GDL_Grupo2_UNI.pdf`](Presentacion_Final_Robotica_3GDL_Grupo2_UNI.pdf) · [`Guion_Exposicion_5_Integrantes.pdf`](Guion_Exposicion_5_Integrantes.pdf)
+- **Demostración Integrada MATLAB Online / Simulink (59 bloques, 0 toolboxes pagos) + Robot Móvil Difuso 7×7:**  
+  [`matlab/Sistema_Integrado_3GDL_Simulink.slx`](matlab/Sistema_Integrado_3GDL_Simulink.slx) · [`matlab/Demo_Animacion_5_Rostros_Simulink.m`](matlab/Demo_Animacion_5_Rostros_Simulink.m) · [`matlab/Estacionamiento_Robot_Movil_Difuso.m`](matlab/Estacionamiento_Robot_Movil_Difuso.m) · [`matlab/Ejecutar_Demo_Simulink_Integrado.m`](matlab/Ejecutar_Demo_Simulink_Integrado.m)
 
 ---
 
-## Resultados Verificados (113/113 Pruebas Automáticas Aprobadas)
+## Resultados Verificados (118/118 Pruebas Automáticas Aprobadas)
 
 | Módulo | Resultado Verificado |
 |---|---|
@@ -26,7 +28,8 @@
 | **Reconocimiento Facial (10 fotos únicas/persona)** | Dataset balanceado deduplicado ($5\times 10=50$, 7 duplicados eliminados, **0 fuga `TIMEBURST`**) + 12 fotos reales en hold-out exploratorio (`12/12` sobre 4/5 integrantes; `Raquel: 0/0` declarado). MLP del curso (`HOG+YCbCr → PCA-24 → MLP 25-12-5`, 7 prácticas anti-sobreajuste): **`93.33%`** Val-15 (IC95% `[70.2%, 98.8%]`), **`88.00% ± 8.37%`** CV 5-Fold (IC95% `[76.2%, 94.4%]`, **paridad estadística** con LDA `88.0%` y Logística L2 `88.0%`; supera a 1-NN `58.0%` y 3-NN `62.0%`), curva FAR/FRR OOF sobre **200 patrones OOD sintéticos no-rostro** (`umbral = 0.60`, FAR `8.5%`). |
 | **Supervisor Difuso Mamdani + PID Difuso-Lyapunov (Sesión 14 + 10)** | Lógica Difusa Mamdani pura en MATLAB (sin Fuzzy Toolbox): sobre `(confianza c1, margen Δp)` reduce el FAR OOD de `8.50%` a **`6.00%`** (`94.0%` rechazo), logra **`10/10` (`100%`)** en autorizados bloqueando la muestra ambigua `#14` en `Q_HOME`, y modula velocidad en `CAUTELA` (`v = 75%`, `D_max = 29.6%`). El **PID Difuso Mamdani-Lyapunov** (`Kp ∈ [22, 34/28]`, `Ki ∈ [1.8, 2.4]`, `Kv ∈ [0.28, 0.32/0.28]`, certificado sin `Fv` hasta `150 g`) mejora a **`3.04 mm`** (`0.63°` RMS) en `150 g` y aprueba **`8/8`** escenarios y **`12/12`** barridos (`0.0%` sat. en `7/8` esc.). |
 | **Soft Sensor Recurrente DBP (Sesión 14)** | `RNN-DBP` (12 neuronas) evaluado en **5 trayectorias no vistas (`40–150 g`)** con ruido de encoder ($\sigma_q=0.0005\text{ rad}$): **`9.02% ± 1.72%`** (peor caso `11.43%`, 3 semillas en T1: `9.74% ± 0.13%`, señal limpia `5.64% ± 1.35%`), superando a diferenciador numérico (`12.16% ± 2.40%`), MLP estático (`12.24% ± 2.75%`) y observador de Luenberger nominal (`121.97% ± 62.96%`). En vivo dentro de Simulink a `100 Hz` (`Unit Delay` recurrente): **`8.57%–8.90%`** vs. `13.17%–13.26%` del diferenciador. |
-| **MATLAB Online + Simulink + Verificación** | [`Sistema_Integrado_3GDL_Simulink.slx`](matlab/Sistema_Integrado_3GDL_Simulink.slx) (55 bloques estándar, `ode4` `dt=1 ms`, `7/7` Mux tasa-homogéneos vía `RateTransition`, 0 lazos algebraicos), [`Control_PID_NO_LINEAL_3GDL.slx`](matlab/Control_PID_NO_LINEAL_3GDL.slx) actualizado (`Kp=22, Ki=1.8, Kv=0.28`), suite completa en `matlab/`, log [`results/test_log_completo.txt`](results/test_log_completo.txt) y **113/113 pruebas aprobadas**. |
+| **Estacionamiento Robot Móvil Difuso (`BaseReg` 7×7)** | Tabla de inferencia Mamdani 7×7 corregida (`Estacionamiento_Robot_Movil_Difuso.m`, antisimétrica y monótona sobre `fuzzycarz_modificado.m`): eleva éxito de `5/63 (7.9%)` original a **`63/63 (100.0%)`** y **`8/8 (100.0%)`** en peores casos invertidos (`-85°/260°`), con `máx |Δx| = 1.10 u` y `máx |Δφ| = 2.76°`. |
+| **MATLAB Online + Simulink + Verificación** | [`Sistema_Integrado_3GDL_Simulink.slx`](matlab/Sistema_Integrado_3GDL_Simulink.slx) (59 bloques estándar incl. `Cinematica_Directa_DH_XYZ` → `Scope_Cartesiano_XYZ_mm` para visualizar 3 puntos `A→B→C`, `ode4` `dt=1 ms`, `7/7` Mux tasa-homogéneos, 0 lazos algebraicos), [`Control_PID_NO_LINEAL_3GDL.slx`](matlab/Control_PID_NO_LINEAL_3GDL.slx) (`Kp=22, Ki=1.8, Kv=0.28`), suite completa en `matlab/`, log [`results/test_log_completo.txt`](results/test_log_completo.txt) y **118/118 pruebas aprobadas**. |
 
 ---
 
