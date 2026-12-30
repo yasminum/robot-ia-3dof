@@ -71,10 +71,10 @@ Sección B $\cdot$ Semestre Académico 2026-2\\[0.6cm]
 \section*{Resumen Ejecutivo}
 Este informe técnico documenta el diseño, implementación reproducible y validación cuantitativa \textbf{(estrictamente en simulación de software, sin hardware físico)} de un sistema integrado de percepción y control para un manipulador antropomórfico de 3 grados de libertad basado en los parámetros físicos de Conejo Benítez (2021, Tabla~3.7). El proyecto cubre las cuatro unidades del curso MIA-401 en un repositorio autocontenido (\texttt{trabajo\_final\_3gdl/}):
 \begin{enumerate}
-\item \textbf{Modelado cinemático-dinámico exacto y consistencia de software con MuJoCo:} tabla Denavit-Hartenberg estándar (Tabla~5), cinemática inversa analítica, Jacobiano lineal posicional $J \in \mathbb{R}^{3\times 3}$ para manipulabilidad de Yoshikawa y dinámica Euler-Lagrange exacta ($m_1=0.147$, $m_2=0.116$, $m_3=0.080\,\text{kg}$, $I_1=2.0\times 10^{-4}\,\text{kg}\cdot\text{m}^2$, $I_2=I_3=0$). La verificación a nivel de estado contra MuJoCo 3.17 (CRBA/RNE, 30 estados) confirma consistencia algebraica con error máximo de $9.02e-17\,\text{m}$ ($L_2$) en posición y $2.07e-09\,\text{kg}\cdot\text{m}^2$ ($L_\infty$) en inercia.
-\item \textbf{Planificación de trayectorias, Lyapunov y jerarquía honesta de 10 controladores:} se comparan 4 perfiles de referencia y 10 leyes en 8 escenarios (3 diseño + 5 OOS) y 12 barridos. Tres leyes aprueban \textbf{8/8 y 12/12}: (a) \textbf{CTC + neuro-precompensación RBF} ($W=0$ inicial, adaptación en línea con \textit{e-modification} $\kappa=0.05$, sin fuga de datos, $\|W\|_F^{\max}=0.29$ en horizonte de $15\,\text{s}$) lidera en precisión ($0.02\,\text{mm}$ en $t=1.95\,\text{s}$, RMS $0.412^\circ$, 0.0\% saturación en los 20 casos); (b) \textbf{CTC-PID NSGA-II multi-semilla} ($5\times 16\times(14+1)=1200$ evals., $HV=0.6082\pm 0.0763$) lidera el compromiso precisión--saturación--térmico con ganancias fijas offline ($\rho_{\text{ZOH}}\le 0.9936<1$ estable en $\pm 40\%$ de inercia, $D_{\max}=28.0\%$, error $0.62\,\text{mm}$, 0.0\% sat. en los 20 casos); y (c) \textbf{PID no lineal (Lyapunov)} cumple sin modelo dinámico $M(q)$ ($K_p=22.0, K_i=1.8, K_v=0.28$, certificado local sin $F_v$ en dominio no saturado, error $3.36\,\text{mm}$, 0.0\% sat. en 7/8 esc. y 13.55\% transitoria en $E_3$).
+\item \textbf{Modelado cinemático-dinámico exacto y consistencia de software con MuJoCo:} tabla Denavit-Hartenberg estándar (Tabla~5), cinemática inversa analítica, Jacobiano lineal posicional $J \in \mathbb{R}^{3\times 3}$ para manipulabilidad de Yoshikawa y dinámica Euler-Lagrange exacta ($m_1=0.147$, $m_2=0.116$, $m_3=0.080\,\text{kg}$, $I_1=2.0\times 10^{-4}\,\text{kg}\cdot\text{m}^2$; $I_2=I_3=0$ por modelo de masas puntuales de Conejo Benítez~2021, Sec.~3.2, donde los términos de Steiner $m_2 l_1^2 \sim 1.5\times 10^{-3}\,\text{kg}\cdot\text{m}^2$ dominan en $>50\times$ a la inercia centroidal del soporte). La verificación a nivel de estado contra MuJoCo 3.17 (CRBA/RNE, 30 estados) confirma consistencia algebraica con error máximo de $9.02e-17\,\text{m}$ ($L_2$) en posición y $2.07e-09\,\text{kg}\cdot\text{m}^2$ ($L_\infty$) en inercia.
+\item \textbf{Planificación de trayectorias, Lyapunov y jerarquía honesta de 10 controladores:} se comparan 4 perfiles de referencia y 10 leyes en 8 escenarios (3 diseño + 5 OOS) y 12 barridos. Tres leyes aprueban \textbf{8/8 y 12/12}: (a) \textbf{CTC + neuro-precompensación RBF} ($W=0$ inicial, adaptación en línea con \textit{e-modification} $\kappa=0.05$ para acotamiento de $\|W\|_F$, sin entrenamiento offline ni conocimiento de carga, $\|W\|_F^{\max}=0.29$ en horizonte de $15\,\text{s}$) lidera en precisión ($0.02\,\text{mm}$ en $t=1.95\,\text{s}$, RMS $0.412^\circ$, 0.0\% saturación en los 20 casos); (b) \textbf{CTC-PID NSGA-II multi-semilla} ($5\times 16\times(14+1)=1200$ evals., $HV=0.6082\pm 0.0763$) lidera el compromiso precisión--saturación--térmico con ganancias fijas offline ($\rho_{\text{ZOH}}\le 0.9936<1$ estable en $\pm 40\%$ de inercia, $D_{\max}=(\tau_{\text{cont}}/\tau_{\text{RMS}})^2=28.0\%$, error $0.62\,\text{mm}$, 0.0\% sat. en los 20 casos); y (c) \textbf{PID no lineal (Lyapunov)} cumple sin modelo dinámico $M(q)$ ($K_p=22.0, K_i=1.8, K_v=0.28$, certificado local sin $F_v$ en dominio no saturado, error $3.36\,\text{mm}$, 0.0\% sat. en 7/8 esc. y 13.55\% transitoria en $E_3$).
 \item \textbf{Reconocimiento facial balanceado y anti-sobreajuste (Sesión 13--14):} dataset balanceado y deduplicado de \textbf{10 fotos únicas por integrante} ($5\times 10=50$, 7 duplicados eliminados, 0 fuga \texttt{TIMEBURST}), pipeline \texttt{HOG+YCbCr $\to$ PCA-24} (ajustado dentro de cada fold, cero fuga PCA) $\to$ \texttt{MLP 25(24+bias)-12-5} con las 7 prácticas de clase y 6 casos. En CV 5-Fold ($N=50$) alcanza \textbf{88.00\% $\pm$ 8.37\%} (IC95\% $[76.2\%, 94.4\%]$), superando significativamente a 1-NN (McNemar $p=0.0007$) y sin diferencia estadísticamente significativa frente a LDA y Logística L2 ($p=1.0000$). Umbral Softmax OOF 0.60 sobre 200 OOD sintéticos no-rostro (FAR 8.5\%); alcance acotado a disparador simulado (no enclavamiento ISO~10218).
-\item \textbf{Soft Sensor DBP (Sesión 14), Simulink con Lógica Difusa Mamdani y verificación automática:} red recurrente DBP evaluada en 5 trayectorias no vistas ($40$--$150\,\text{g}$, 5 semillas: $9.53\%\pm 0.12\%$, OOD multi-senoidal: $9.49\%$ vs. $10.07\%$) y bajo ruido realista AX-12A ($\sigma_q=0.00148\,\text{rad}$: $17.57\%$ vs. $36.75\%$ dif.; $\sigma_q=0.0050\,\text{rad}$: $36.88\%$ vs. $123.58\%$). En \textbf{MATLAB Online / Simulink} (\path{Sistema_Integrado_3GDL_Simulink.slx}, 55 bloques estándar sin toolboxes pagos, $7/7$ \texttt{Mux} homogéneos) se acoplan \textbf{Supervisor Difuso Mamdani} (FAR OOD $8.50\%\to\mathbf{6.00\%}$, bloquea \texttt{\#14}), \textbf{PID Difuso Mamdani-Lyapunov} (\textbf{3.04 mm}, 8/8 y 12/12) y \textbf{DBP en vivo a 100 Hz} (\textbf{8.57\%--8.90\%} vs. $13.17\%$--$13.26\%$), respaldado por \textbf{113/113} pruebas automáticas (\path{results/test_log_completo.txt}).
+\item \textbf{Soft Sensor DBP (Sesión 14), Simulink con Lógica Difusa Mamdani y verificación automática:} red recurrente DBP evaluada con error relativo $L_2$: \textbf{9.02\% $\pm$ 1.72\%} en \textbf{5 trayectorias no vistas} ($40$--$150\,\text{g}$, $\sigma_q=0.0005\,\text{rad}$, peor caso 11.43\% en $T_2$ $120\,\text{g}$), \textbf{9.53\% $\pm$ 0.12\%} en \textbf{5 semillas} sobre $T_1$ ($150\,\text{g}$), \textbf{9.49\%} vs. $10.07\%$ en OOD multi-senoidal ($100\,\text{g}$), y bajo ruido real AX-12A en $T_1$: \textbf{17.57\%} vs. $36.75\%$ ($\sigma_q=0.00148\,\text{rad}$) y \textbf{36.88\%} vs. $123.58\%$ ($1$-LSB). En \textbf{MATLAB Online / Simulink} (\path{Sistema_Integrado_3GDL_Simulink.slx}, 55 bloques estándar sin Fuzzy Toolbox, $7/7$ \texttt{Mux} homogéneos) se acoplan \textbf{Supervisor Difuso Mamdani} (FAR OOD $8.50\%\to\mathbf{6.00\%}$, bloquea \texttt{\#14}), \textbf{PID Difuso Mamdani-Lyapunov} (\textbf{3.04 mm}, 8/8 y 12/12) y \textbf{DBP en vivo a 100 Hz} (\textbf{8.57\%--8.90\%} vs. $13.17\%$--$13.26\%$), respaldado por \textbf{113/113} pruebas automáticas (\path{results/test_log_completo.txt}).
 \end{enumerate}
 
 \newpage
@@ -127,7 +127,7 @@ Robustez (8 esc. / 12 barr.) & 8/8 y 12/12 & \textbf{Cumplido} por 3 controlador
 Estabilidad Lyapunov & Sin depender de $F_v$ & \textbf{Cumplido} en dominio no saturado hasta $150\,\text{g}$ ($K_v=0.28 > K_{v,\min}=0.1879$, margen $1.49\times$). \\
 Reconocimiento facial & $\ge 90\%$ (Val) / CV & Val-15: \textbf{93.33\%} (14/15, IC95\% $[70.2\%, 98.8\%]$); CV 5-Fold: \textbf{88.00\% $\pm$ 8.37\%} (paridad con LDA/Logística L2). \\
 Rechazo patrones OOD & Curva FAR/FRR OOF & Umbral OOF $= 0.60$ sobre 200 OOD sintéticos no-rostro: rechazo \textbf{91.5\%} (FAR $8.5\%$, IC95\% $[5.4\%, 13.2\%]$). \\
-Soft Sensor DBP (Ses.~14) & 5 tray. + 3 baselines & \textbf{Cumplido}: $9.02\% \pm 1.72\%$ (peor $11.43\%$) vs. dif. ($12.16\%$), MLP ($12.24\%$) y obs. nom. ($121.97\%$). \\
+Soft Sensor DBP (Ses.~14) & 5 tray. + AX-12A & \textbf{Cumplido} ($\sigma_q=0.0005\,\text{rad}$): \textbf{9.02\% $\pm$ 1.72\%} en 5 tray. (peor 11.43\% en $T_2$ $120\,\text{g}$), \textbf{9.53\% $\pm$ 0.12\%} en 5 semillas ($T_1$); ruido AX-12A $0.00148$/$0.0050\,\text{rad}$: \textbf{17.57\%}/\textbf{36.88\%} vs. dif. $36.75\%$/$123.58\%$. \\
 Simulink + Difuso + DBP & 0 toolboxes / 200~Hz & \textbf{Cumplido}: \path{Sistema_Integrado_3GDL_Simulink.slx} (55 bloques, $7/7$ \texttt{Mux} homogéneos); Supervisor Difuso Mamdani FAR \textbf{6.00\%} (bloquea \texttt{\#14}); PID Difuso \textbf{3.04 mm} (8/8, 12/12); DBP 100~Hz \textbf{8.57\%--8.90\%}. \\
 \bottomrule
 \end{tabular}
@@ -163,7 +163,7 @@ MATLAB, Simulink y Tests & 4/10 controladores, \texttt{dlmread}, sin \texttt{.sl
 % ======================== SECCIÓN 2 ========================
 \section{Modelado Cinemático y Dinámico Exacto}
 \subsection{Parámetros Físicos del Manipulador}
-La Tabla~\ref{tab:params} consolida los parámetros físicos adoptados de Conejo Benítez (2021, Tabla~3.7 y Sección~3.2). Se declara explícitamente que la inercia equivalente rotor+base $I_1 = 2.0\times 10^{-4}\,\text{kg}\cdot\text{m}^2$ se incluye de manera consistente tanto en la planta simulada como en el modelo nominal del controlador.
+La Tabla~\ref{tab:params} consolida los parámetros físicos adoptados de Conejo Benítez (2021, Tabla~3.7 y Sección~3.2). Se declara explícitamente que la inercia equivalente rotor+base $I_1 = I_{zz,1} = 2.0\times 10^{-4}\,\text{kg}\cdot\text{m}^2$ se incluye consistentemente tanto en la planta simulada como en el modelo nominal del controlador. \textbf{Justificación de $I_2 = I_3 = 0$:} siguiendo la formulación de masas puntuales concentradas en las articulaciones distales de Conejo Benítez (2021, Sec.~3.2), la masa del eslabón~2 ($m_2=0.116\,\text{kg}$) se concentra en el codo ($l_1=0.113\,\text{m}$) y la del eslabón~3 ($m_3=0.080\,\text{kg}$) en la punta ($l_2=0.140\,\text{m}$); los términos de Steiner $m_2 l_1^2 = 1.48\times 10^{-3}\,\text{kg}\cdot\text{m}^2$ y $m_3 l_2^2 = 1.57\times 10^{-3}\,\text{kg}\cdot\text{m}^2$ ($M_{22}\approx 6.5$--$18.3\times 10^{-3}\,\text{kg}\cdot\text{m}^2$) dominan en más de $50\times$ la inercia centroidal propia de los soportes ligeros ($\sim 10^{-5}\,\text{kg}\cdot\text{m}^2$, $<2\%$ de $M_{22}$), por lo que asumir $I_2 = I_3 = 0$ es físicamente consistente con la referencia base.
 
 \begin{table}[H]
 \centering
@@ -424,13 +424,41 @@ Eje 3 & 3200.00 & 3950.71 & 79.57 & 0.001568 & 5.02 & 0.398 & 0.0800 & 0.00049 &
 \end{figure}
 
 \subsection{Análisis Térmico ($D_{\max}$), Definición de Escenarios y Jerarquía de los 10 Controladores}
-Con $150\,\text{g}$ de carga, el par gravitatorio estático mínimo en el hombro es $g_2 \approx 0.70\,\text{N}\cdot\text{m} > 0.30\,\text{N}\cdot\text{m}$ (par continuo del AX-12A), por lo que ningún controlador puede operar al 100\% de ciclo de trabajo en carga máxima. Bajo un modelo térmico de primer orden en régimen cíclico rápido ($T_{\text{ciclo}} \ll \tau_{\text{térmica}}$ del motor) dominado por pérdidas Joule ($P_{\text{media}} = D \cdot I_{\text{RMS}}^2 R \le I_{\text{cont}}^2 R$ con $\tau \propto I$), el \textbf{ciclo de trabajo intermitente máximo admisible} es $D_{\max} = (\tau_{\text{cont}}/\tau_{\text{RMS}})^2 \times 100\%$. Para CTC-PID NSGA-II ($\tau_{\text{RMS}}/\tau_{\text{cont}} = 1.89$), resulta $D_{\max} = \mathbf{28.0\%}$ (una maniobra de $1.95\,\text{s}$ cada $\ge 7.0\,\text{s}$).
+Con $150\,\text{g}$ de carga, el par gravitatorio estático mínimo en el hombro es $g_2 \approx 0.70\,\text{N}\cdot\text{m} > 0.30\,\text{N}\cdot\text{m}$ (par continuo del AX-12A), por lo que ningún controlador puede operar al 100\% de ciclo de trabajo en carga máxima. Bajo un modelo térmico de primer orden en régimen cíclico rápido ($T_{\text{ciclo}} \ll \tau_{\text{térmica}}$) dominado por pérdidas Joule ($P_{\text{media}} = D \cdot I_{\text{RMS}}^2 R \le I_{\text{cont}}^2 R$ con $\tau \propto I$), el \textbf{ciclo de trabajo intermitente máximo admisible} se define como:
+\begin{equation}
+D_{\max}[\%] = \min\!\left(100,\; \left(\frac{\tau_{\text{cont}}}{\tau_{\text{RMS}}}\right)^2 \times 100\right), \qquad
+\tau_{\text{RMS}} = \sqrt{\frac{1}{T_f} \int_0^{T_f} \tau^2(t)\,dt}, \qquad \tau_{\text{cont}} = [0.36,\,0.30,\,0.30]^\top\,\text{N}\cdot\text{m}.
+\end{equation}
+Para CTC-PID NSGA-II ($\tau_{\text{RMS}}/\tau_{\text{cont}} = 1.89$), resulta $D_{\max} = \mathbf{28.0\%}$ (una maniobra de $1.95\,\text{s}$ cada $\ge 7.0\,\text{s}$).
 
-Todas las métricas se evalúan sobre el mismo horizonte $T_f = 1.95\,\text{s}$ con norma RMS articular global $\text{RMS} = \sqrt{\frac{1}{3N}\sum_{k,i}(q_{d,i}(t_k)-q_i(t_k))^2}$ y error cartesiano final $\|p(q_d(T_f)) - p(q(T_f))\|_2$. Los \textbf{8 escenarios} son: \emph{diseño} $E_1$ (nominal $0\,\text{g}$), $E_2$ (carga $150\,\text{g}$), $E_3$ (fricción viscosa $0.25\,F_v$); y \emph{fuera de muestra (OOS)} $E_4$ (carga $50\,\text{g}$), $E_5$ (fricción seca de Coulomb $F_c=[0.04, 0.05, 0.04]\,\text{N}\cdot\text{m}$), $E_6$ (ruido de sensor $\sigma_q=0.002\,\text{rad}$, $\sigma_{\dot{q}}=0.04\,\text{rad/s}$), $E_7$ (pulso externo de $0.18\,\text{N}\cdot\text{m}$ en $t\in[0.80,0.95]\,\text{s}$) y $E_8$ (combinado: masa $+15\%$, carga $100\,\text{g}$, $0.55\,F_v$, Coulomb y ruido). Los \textbf{12 barridos de incertidumbre} forman la malla factorial completa $\{0.80, 1.00, 1.25\}\times\text{masa} \times \{0, 150\,\text{g}\}\text{ carga} \times \{0.40, 1.40\}\,F_v$.
+Todas las métricas se evalúan sobre $T_f = 1.95\,\text{s}$ con norma RMS articular global $\text{RMS} = \sqrt{\frac{1}{3N}\sum_{k,i}(q_{d,i}(t_k)-q_i(t_k))^2}$ y error cartesiano final $\|p(q_d(T_f)) - p(q(T_f))\|_2$. La Tabla~\ref{tab:escenarios8} resume los 8 escenarios y los 12 barridos de incertidumbre.
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{Especificación exacta de los 8 escenarios (3 de diseño + 5 OOS) y de la malla factorial de 12 barridos.}
+\label{tab:escenarios8}
+\begin{tabular}{llp{9.4cm}}
+\toprule
+\textbf{ID} & \textbf{Tipo} & \textbf{Parámetros de planta y perturbaciones} \\
+\midrule
+$E_1$ & Diseño & Nominal ($0\,\text{g}$, $1.00\,F_v$, sin ruido ni perturbación). \\
+$E_2$ & Diseño & Carga máxima desconocida $+150\,\text{g}$ en efector ($m_3=0.230\,\text{kg}$). \\
+$E_3$ & Diseño & Reducción severa de fricción viscosa a $0.25\,F_v$ ($0\,\text{g}$). \\
+$E_4$ & OOS & Carga intermedia desconocida $+50\,\text{g}$ en efector ($m_3=0.130\,\text{kg}$). \\
+$E_5$ & OOS & Fricción seca de Coulomb no modelada $F_c = [0.04,\,0.05,\,0.04]\,\text{N}\cdot\text{m}$. \\
+$E_6$ & OOS & Ruido de medición ($\sigma_q = 0.002\,\text{rad}$, $\sigma_{\dot{q}} = 0.04\,\text{rad/s}$). \\
+$E_7$ & OOS & Pulso externo de par $d(t)=[0,\,0.18,\,-0.10]\,\text{N}\cdot\text{m}$ en $t\in[0.80, 0.95]\,\text{s}$. \\
+$E_8$ & OOS & Combinado extremo: masa $+15\%$, carga $+100\,\text{g}$, $0.55\,F_v$, Coulomb y ruido. \\
+\midrule
+Barridos (12) & Malla & Producto cartesiano $\{\text{masa}\times 0.80,\,1.00,\,1.25\} \times \{0,\,150\,\text{g}\} \times \{0.40,\,1.40\}\,F_v$ ($3\times 2\times 2=12$). \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 La Tabla~\ref{tab:control10} y las Figuras~\ref{fig:matriz}--\ref{fig:lyap12} exponen la evaluación completa. \textbf{Jerarquía objetiva sin sesgo:} tres arquitecturas logran 8/8 escenarios y 12/12 barridos con compromisos complementarios:
 \begin{enumerate}
-\item \textbf{Líder en precisión pura ante carga no modelada (adaptativo en línea con \textit{e-modification}):} \texttt{8. CTC + neuro-precomp} obtiene el menor error final en $t=T_f$ ($0.02\,\text{mm}$) y menor RMS ($0.412^\circ$) en $E_2$ ($150\,\text{g}$), con 0.0\% de saturación en los 20 casos. \textit{Acotamiento de pesos y cero fuga de datos:} los 27 pesos RBF inician en $W=0$ sin entrenamiento offline ni conocimiento de la carga; la actualización usa \textbf{\textit{e-modification} de Narendra-Annaswamy} $\dot{W}_j = 2.8(s_j\phi_j^\top - 0.05|s_j|W_j)$ con proyección $|W_{j,i}| \le 0.8$ ($\|W\|_F \le 4.1569$). En $E_2$ ($1.95\,\text{s}$) alcanza $\|W(t)\|_F^{\max} = 0.3714$ ($\|W_{\text{fin}}\|_F = 0.2362$); en una prueba de \textbf{horizonte largo ($15.0\,\text{s}$, 5 ciclos continuos con ruido y perturbación senoidal persistente)} mantiene $\|W(t)\|_F^{\max} = 0.2896$, $\|W_{\text{fin}}\|_F = 0.2496$ (cero deriva), $\text{Err}_{\text{RMS}} = 0.952\,\text{mm}$ y 0.0\% saturación.
+\item \textbf{Líder en precisión pura ante carga no modelada (adaptativo en línea con \textit{e-modification}):} \texttt{8. CTC + neuro-precomp} obtiene el menor error final en $t=T_f$ ($0.02\,\text{mm}$) y menor RMS ($0.412^\circ$) en $E_2$ ($150\,\text{g}$), con 0.0\% de saturación en los 20 casos. \textit{Acotamiento de pesos y ausencia de entrenamiento offline:} los 27 pesos RBF inician en $W=0$ sin datos offline ni conocimiento previo de la carga; la actualización usa \textbf{\textit{e-modification} de Narendra-Annaswamy} $\dot{W}_j = 2.8(s_j\phi_j^\top - 0.05|s_j|W_j)$ con proyección $|W_{j,i}| \le 0.8$ ($\|W\|_F \le 4.1569$). En $E_2$ ($1.95\,\text{s}$) alcanza $\|W(t)\|_F^{\max} = 0.3714$ ($\|W_{\text{fin}}\|_F = 0.2362$); en una prueba de \textbf{horizonte largo ($15.0\,\text{s}$, 5 ciclos continuos con ruido y perturbación senoidal persistente)} mantiene $\|W(t)\|_F^{\max} = 0.2896$, $\|W_{\text{fin}}\|_F = 0.2496$ (cero deriva), $\text{Err}_{\text{RMS}} = 0.952\,\text{mm}$ y 0.0\% saturación.
 \item \textbf{Líder en compromiso precisión--saturación--térmico con ganancias fijas offline:} \texttt{10. CTC-PID NSGA-II robusto} logra $0.62\,\text{mm}$ y $0.478^\circ$ sin adaptación de pesos en ejecución, 0.0\% de saturación en los 20 casos (desempatando frente a \texttt{\#8} en margen térmico y simplicidad de ganancias fijas), polos ZOH certificados ($\rho_{\text{ZOH}} \le 0.9936$ robusto en $\pm 40\%$ de inercia) y la menor razón térmica entre los 8/8 ($1.89$, $D_{\max}=28.0\%$).
 \item \textbf{Mejor opción libre de modelo dinámico completo:} \texttt{2. PID no lineal (Lyapunov)} cumple 8/8 y 12/12 ($3.36\,\text{mm}$, RMS $0.681^\circ$) usando únicamente $g(q)$ y certificación local de Lyapunov sin $F_v$ en dominio no saturado (0.0\% sat. en 7/8 escenarios; saturación transitoria de 13.55\% en $E_3$, fuera del régimen certificado analíticamente).
 \end{enumerate}
@@ -593,7 +621,7 @@ Ingenuo ($1024$ px, $n_m=40$, $\lambda=0$) & 41160 & 1800 & 100.00\% & 66.67\% &
 Para cubrir íntegramente la Sesión~14 (\texttt{Softsensor2.m}), se implementó una red neuronal recurrente entrenada por \textit{Dynamic Backpropagation} (DBP) que estima la velocidad angular del hombro $\hat{\dot{q}}_2(k)$ a partir de $[x(k-1), \Delta q_2(k), q_2(k), \tau_2(k), 1]$ con derivadas dinámicas exactas y métrica global de error relativo $L_2$ (evitando divisiones puntuales cuando $\dot{q}_2 \approx 0$):
 \begin{equation}
 \frac{\partial \hat{y}(k)}{\partial \theta} = \frac{\partial \hat{y}(k)}{\partial \theta}\bigg|_{\text{est}} + \frac{\partial \hat{y}(k)}{\partial \hat{y}(k-1)} \frac{\partial \hat{y}(k-1)}{\partial \theta}, \qquad
-\operatorname{Err}_{\text{rel}}[\%] = 100 \cdot \frac{\|\hat{\dot{q}}_2 - \dot{q}_2\|_2}{\|\dot{q}_2\|_2}, \qquad \theta \in \{v, w, c, a\}.
+\operatorname{Err}_{\text{rel}}[\%] = 100 \cdot \frac{\|\hat{\dot{q}}_2 - \dot{q}_2\|_2}{\max(\|\dot{q}_2\|_2,\,10^{-9})}, \qquad \theta \in \{v, w, c, a\}.
 \end{equation}
 Entrenada sobre 3 trayectorias quínticas ($0, 75, 150\,\text{g}$), la repetibilidad sobre \textbf{5 semillas independientes} (42, 102, 202, 302, 402) en $T_1$ ($150\,\text{g}$) resultó \textbf{9.53\% $\pm$ 0.12\%} (rango $9.36\%$--$9.65\%$). Se validó la generalización sobre \textbf{5 trayectorias quínticas no vistas} ($40$--$150\,\text{g}$) frente a \textbf{tres líneas base} (Tabla~\ref{tab:softsensor} y Figura~\ref{fig:dbp}): (1) diferenciador numérico causal; (2) MLP estático de 12 neuronas sin recurrencia; y (3) \textbf{observador dinámico analítico de Luenberger} con el modelo nominal ($0\,\text{g}$), sintonizado con ganancias $L_1=28\,\text{s}^{-1}, L_2=220\,\text{s}^{-2}$ (polos lineales en $-14 \pm 4.9j\,\text{rad/s}$, ancho de banda comparable al lazo de control). Pese a la sintonía estable, el observador nominal sufre sesgo severo (121.97\%) debido a la discrepancia gravitatoria de la carga no modelada en $M_{\text{nom}}^{-1}(\tau - g_{\text{nom}})$. Además, para descartar sobreajuste a la familia polinomial quíntica, se evaluó el DBP guardado (\emph{sin reentrenar}) sobre una \textbf{trayectoria OOD multi-senoidal acoplada a $100\,\text{g}$}, obteniendo \textbf{9.49\%} frente a $10.07\%$ del diferenciador causal.
 
@@ -716,9 +744,9 @@ El desarrollo integral del sistema evidenció tres lecciones prácticas de ingen
 \subsection{Conclusiones y Recomendaciones}
 \begin{enumerate}
 \item Corregir la asignación de masas de Conejo Benítez (2021) y rediseñar el PID no lineal ($K_p=22.0, K_i=1.8, K_v=0.28$) permitió satisfacer Lyapunov sin fricción en dominio no saturado hasta $150\,\text{g}$ (cota $M_{\min}=I_1=2.0\times 10^{-4}$ vs. $\lambda_{\min}(M)=0.000201$) y aprobar 8/8 escenarios y 12/12 barridos (0.0\% sat. en 7/8 esc., 13.55\% transitoria en $E_3$).
-\item Emplear \textit{feedforward} de fricción sobre $\dot{q}_d$ eliminó la inestabilidad ante caídas de fricción ($\times 0.25$); tanto \texttt{CTC+Neuro-RBF} ($0.02\,\text{mm}$, adaptación estrictamente en línea con $W=0$ sin fuga) como \texttt{CTC-PID NSGA-II} ($0.62\,\text{mm}$, $\rho_{\text{ZOH}} \le 0.9936$, $D_{\max}=28.0\%$) aprobaron 8/8 y 12/12 con \textbf{0.0\% de saturación en los 20 casos}.
-\item La deduplicación automática (7 duplicados eliminados, 0 fuga \texttt{TIMEBURST}) y las 7 prácticas anti-sobreajuste redujeron la brecha de sobreajuste de $33.3\%$ a $3.34\%$, logrando $93.33\%$ en Val-15 y $88.00\% \pm 8.37\%$ en CV 5-Fold (\textbf{paridad estadística} con LDA y Logística L2; ventaja de $+26$--$+30$ puntos sobre $k$-NN). El hold-out exploratorio ($12/12$) cubre 4/5 integrantes (\textbf{Raquel: 0 muestras, no cubierta}) y el rechazo de $91.5\%$ corresponde a 200 patrones OOD sintéticos no-rostro.
-\item El Soft Sensor recurrente DBP alcanzó $9.02\% \pm 1.72\%$ (peor caso $11.43\%$) en 5 trayectorias no vistas con ruido de encoder (3 semillas en $T_1$: $9.74\% \pm 0.13\%$), superando al diferenciador numérico ($12.16\%$), al MLP estático ($12.24\%$) y al observador dinámico nominal de Luenberger ($121.97\%$).
+\item Emplear \textit{feedforward} de fricción sobre $\dot{q}_d$ eliminó la inestabilidad ante caídas de fricción ($\times 0.25$); tanto \texttt{CTC+Neuro-RBF} ($0.02\,\text{mm}$, adaptación en línea con \textit{e-modification} $\kappa=0.05$, $W=0$ inicial sin entrenamiento offline, $\|W\|_F^{\max}=0.29$ en $15\,\text{s}$) como \texttt{CTC-PID NSGA-II} ($0.62\,\text{mm}$, $\rho_{\text{ZOH}} \le 0.9936$ estable en $\pm 40\%$ de inercia, $D_{\max}=28.0\%$) aprobaron 8/8 y 12/12 con \textbf{0.0\% de saturación en los 20 casos}.
+\item La deduplicación automática (7 duplicados eliminados, 0 fuga \texttt{TIMEBURST}) y las 7 prácticas anti-sobreajuste redujeron la brecha de sobreajuste de $33.3\%$ a $3.34\%$, logrando $93.33\%$ en Val-15 y $88.00\% \pm 8.37\%$ en CV 5-Fold con PCA dentro de cada fold (superando significativamente a 1-NN, McNemar $p=0.0007$; sin diferencia estadísticamente significativa frente a LDA y Logística L2, $p=1.0000$). El hold-out exploratorio ($12/12$) cubre 4/5 integrantes (\textbf{Raquel: 0 muestras, no cubierta}) y el rechazo de $91.5\%$ corresponde a 200 patrones OOD sintéticos no-rostro.
+\item El Soft Sensor recurrente DBP alcanzó $9.02\% \pm 1.72\%$ (peor caso $11.43\%$ en $T_2$ $120\,\text{g}$) en 5 trayectorias no vistas a $\sigma_q=0.0005\,\text{rad}$, \textbf{9.53\% $\pm$ 0.12\%} en 5 semillas sobre $T_1$, \textbf{9.49\%} vs. $10.07\%$ en OOD multi-senoidal ($100\,\text{g}$), y mantuvo su ventaja bajo ruido real de cuantización AX-12A ($17.57\%$ vs. $36.75\%$ en $0.00148\,\text{rad}$; $36.88\%$ vs. $123.58\%$ en $1$-LSB).
 \item La integración ejecutable en \textbf{MATLAB Online / Simulink} (\path{Sistema_Integrado_3GDL_Simulink.slx}, 55 bloques estándar sin toolboxes pagos, $7/7$ \texttt{Mux} homogéneos mediante \texttt{Rate Transition}, \textbf{validada estrictamente en simulación de software sin hardware físico}) demostró el acoplamiento estratégico de todos los métodos del curso: el Supervisor Difuso Mamdani redujo el FAR OOD a \textbf{6.00\%} bloqueando la muestra ambigua \texttt{\#14} ($10/10$ autorizados sin error), el PID Difuso Mamdani-Lyapunov mejoró al PID-Lyapunov fijo en $150\,\text{g}$ ($3.04\,\text{mm}$ vs. $3.36\,\text{mm}$, aprobando 8/8 y 12/12 con $0.0\%$ sat. en 7/8 escenarios) y el Soft Sensor DBP corrió en vivo a $100\,\text{Hz}$ ($8.57\%$--$8.90\%$ vs. $13.17\%$--$13.26\%$ del diferenciador), verificándose mediante \textbf{113/113} pruebas automáticas (unitarias, integración y regresión numérica Python$\leftrightarrow$MATLAB/MuJoCo).
 \item \textbf{Recomendaciones futuras:} validar experimentalmente en hardware real con medición térmica del AX-12A, ampliar el dataset multi-sesión incluyendo a Raquel en hold-out externo y un conjunto consentido de rostros humanos externos para medir FAR real de impostores, e incorporar cámara RGB-D con detección de vida antes de cualquier integración física.
 \end{enumerate}
@@ -738,44 +766,48 @@ El desarrollo integral del sistema evidenció tres lecciones prácticas de ingen
 \appendix
 
 % ======================== ANEXO A ========================
-\section{Organización Modular y Correspondencia con el Sílabo MIA-401}
+\section{Evidencia de Verificación Automática (113/113 Pruebas Categorizadas)}
+\begin{sloppypar}
+La ejecución íntegra de \texttt{python tests/test\_suite\_completa.py} se archiva sin edición en \path{results/test_log_completo.txt} (resumen en \path{results/test_summary.json} y verificaciones complementarias en \path{results/verificacion_complementaria.json}). La Tabla~\ref{tab:pruebas_cat} categoriza las 113 pruebas ejecutables en pruebas unitarias, de integración en lazo cerrado, de regresión numérica cruzada (Python$\leftrightarrow$MuJoCo/MATLAB) y de integridad estructural XML de Simulink.
+\end{sloppypar}
+
 \begin{table}[H]
 \centering
 \scriptsize
-\caption{Mapeo directo entre las unidades del curso MIA-401, módulos de software y secciones del informe.}
-\begin{tabular}{p{3.1cm} p{4.4cm} p{5.7cm} l}
+\caption{Categorización de la suite reproducible de 113 pruebas automáticas (100\% aprobadas, 0 fallas, 0 errores).}
+\label{tab:pruebas_cat}
+\begin{tabular}{p{3.5cm} c p{8.9cm}}
 \toprule
-\textbf{Unidad MIA-401} & \textbf{Temas aplicados} & \textbf{Módulos Python / MATLAB} & \textbf{Sec.} \\
+\textbf{Categoría / Suite} & \textbf{Pruebas} & \textbf{Cobertura verificada} \\
 \midrule
-Unidad 1 (Cinemática) & DH, $T_3^0$, CI, Jacobiano, Yoshikawa & \texttt{dinamica\_3gdl.py}, \texttt{DHL} & Sec.~2 \\
-Unidad 2 (Trayectorias) & Escalón/Lineal/Cúbica/Quíntica, CLIK-DLS & \texttt{generar\_extras\_informe.py}, \texttt{controladores\_10.py} & Sec.~3.1 \\
-Unidad 3 (Dinámica/Control) & Lagrange, Lyapunov, 10 leyes, Simulink, NSGA-II & \texttt{controladores\_10.py}, \texttt{optimizador\_nsga2.py}, \texttt{.slx} & Sec.~2.3, 3 \\
-Unidad 4 (Redes Neuronales) & MLP Batch 7 prácticas, 6 casos, DBP Soft Sensor & \texttt{red\_neuronal\_caras.py}, \texttt{red\_dinamica\_softsensor.py} & Sec.~4, 5 \\
-Integración y Calidad & MuJoCo 3D, GUI, 113 pruebas automáticas & \texttt{demo\_gui.py}, \texttt{test\_suite\_completa.py} & Sec.~6, 7 \\
+Unitarias matemáticas y de datos (\texttt{Test01}, \texttt{Test02}, \texttt{Test04}) & 39 & Balance $5\times 10$, 0 fuga \texttt{TIMEBURST}, normalización $[-1,1]$, DH, CI en 5 estaciones, Jacobiano vs. diferencias finitas, pasividad $\dot{M}-2C$, Lyapunov sin $F_v$, derivadas de 3 activaciones, L2, parada temprana y 6 casos. \\
+Integración lazo cerrado y control (\texttt{Test03}, \texttt{Test06}) & 49 & 10 controladores (nominal, $150\,\text{g}$ y margen discreto), 8 escenarios, 12 barridos, NSGA-II 5 semillas, polos ZOH en $\pm 40\%$ de inercia, RBF horizonte $15\,\text{s}$, Supervisor Difuso (FAR $\le 6.0\%$, bloqueo \texttt{\#14}) y PID Difuso Mamdani 8/8 y 12/12. \\
+Regresión numérica cruzada (\texttt{Test02}, \texttt{Test04}, \texttt{Test06}) & 14 & Concordancia exacta contra MuJoCo 3.17 ($<10^{-12}\,\text{m}$, $<10^{-7}\,\text{kg}\cdot\text{m}^2$), consistencia de pesos MLP y DBP Python$\leftrightarrow$MATLAB ($<10^{-6}$), DBP 5 trayectorias, ruido AX-12A y trayectoria OOD multi-senoidal. \\
+Integridad XML Simulink y artefactos (\texttt{Test05}, \texttt{Test06}) & 11 & Validez XML de los 2 \texttt{.slx}, 55 bloques sin solapamiento, 0 lazos algebraicos, homogeneidad de tasas en 7/7 \texttt{Mux}, paridad con constructor nativo, 0 toolboxes pagos ni \texttt{dlmread}/\texttt{rotx} y 11 figuras 300~DPI. \\
+\midrule
+\textbf{Total ejecutado} & \textbf{113/113} & \textbf{100\% PASS} (log archivado en \path{results/test_log_completo.txt}). \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\begin{sloppypar}
-\noindent\textbf{Evidencia reproducible de verificación automática (113/113 OK):} la ejecución íntegra de \texttt{python tests/test\_suite\_completa.py} se archiva sin edición en \path{results/test_log_completo.txt} (y resumen en \path{results/test_summary.json}), cubriendo 6 suites: \texttt{Test01} Dataset Balanceado (10 pruebas: balance $5\times 10$, 0 fuga \texttt{TIMEBURST}), \texttt{Test02} Cinemática y Dinámica Exacta (13 pruebas: DH, CI, Jacobiano, pasividad, Lyapunov y concordancia MuJoCo), \texttt{Test03} Diez Controladores y NSGA-II (43 pruebas: 10 controladores, 8 escenarios, 5 semillas NSGA-II y estabilidad ZOH), \texttt{Test04} Redes Neuronales y Soft Sensor (17 pruebas: 6 casos, derivadas, baselines, FAR/FRR 200 OOD y DBP multi-trayectoria + observador), \texttt{Test05} Entregables MATLAB/Simulink y Figuras (11 pruebas: MATLAB sin \texttt{dlmread}, \texttt{.slx}, 4 referencias, 0\% saturación 20/20 en \texttt{\#8}/\texttt{\#10}, cero fuga RBF y 10 figuras 300 DPI) y \texttt{Test06} Integración Simulink + Lógica Difusa Mamdani + DBP + Sensibilidad (19 pruebas: validez XML y topología de 55 bloques, 0 solapamientos, 0 lazos algebraicos, homogeneidad de tasas en 7/7 \texttt{Mux}, paridad con el constructor nativo, FAR difuso $\le 6.0\%$ y bloqueo de muestra \texttt{\#14}, PID Difuso Mamdani-Lyapunov 8/8 y 12/12, Soft Sensor DBP a 100~Hz con \texttt{Unit Delay}, horizonte largo RBF $15\,\text{s}$, sensibilidad ZOH $\pm 40\%$ de inercia, ruido AX-12A y trayectoria OOD multi-senoidal).
-\end{sloppypar}
-
 % ======================== ANEXO B ========================
 \section{Seudocódigo Formal de los Algoritmos Nucleares}
-\begin{lstlisting}[language={},caption={Algoritmo B1: Supervisor de demostración y lazo de control ZOH a 200 Hz.}]
-Entrada: imagen_rgb, controlador_id (1..10), carga_kg (0, 0.05, 0.15)
+\begin{lstlisting}[language={},caption={Algoritmo B1: Percepción facial MLP, Supervisor Difuso Mamdani y lazo de control ZOH a 200 Hz.}]
+Entrada: imagen_rgb, modo_control (1..3 o 1..10), carga_kg (0, 0.05, 0.15)
 1. x_desc <- EXTRAER_HOG_YCBCR(imagen_rgb)                  // 920 rasgos deterministicos
 2. z      <- ((x_desc - pca_mean) * pca_components) / pca_scale   // PCA-24 (ajustado solo en train)
-3. (clase, conf) <- MLP_SIG2_BIAS(z, v, w, temp=4.5)        // Modelo unificado 25-12-5
-4. Si conf < 0.60 entonces
-       Bloquear manipulador en Q_HOME; Retornar "RECHAZADO"
-5. target_xyz <- ESTACION_DE(clase)
-6. q_pick <- IK(PICK_XYZ, codo=-1); q_place <- IK(target_xyz, codo=-1)
-7. traj <- QUINTICA_C2([Q_HOME, q_pick, q_place], [0.0, 0.72, 1.60])
-8. Para k = 0 .. N (dt = 0.005 s):
+3. (clase, probs, c1, dp) <- MLP_SIG2_BIAS(z, v, w, beta=4.5)     // Modelo unificado 25(24+bias)-12-5
+4. (u_fuzzy, aut, v_scale) <- SUPERVISOR_MAMDANI_3x3(c1, dp)      // Centroide 201 pts (sin Fuzzy Toolbox)
+5. Si aut == 0 (u_fuzzy < 0.55) entonces
+       Bloquear manipulador en Q_HOME; Retornar "BLOQUEADO"
+6. target_xyz <- ESTACION_DE(clase);  dur <- 1.60 / v_scale       // NOMINAL (v=1.0) o CAUTELA (v=0.65..1.0)
+7. q_pick <- IK(PICK_XYZ, codo=-1); q_place <- IK(target_xyz, codo=-1)
+8. traj <- QUINTICA_C2([Q_HOME, q_pick, q_place], [0.0, 0.45*dur, dur])
+9. Para k = 0 .. N (dt = 0.005 s, 200 Hz):
        (qd, dqd, ddqd) <- traj(k * dt)
-       tau <- SATURAR(CONTROLADOR(controlador_id, q, dq, qd, dqd, ddqd), tau_max)
-       Avanzar planta MuJoCo / RK4 en 5 subpasos de h = 0.001 s con par retenido tau
+       tau <- SATURAR(CONTROLADOR(modo_control, q, dq, qd, dqd, ddqd), tau_max)
+       Avanzar planta Euler-Lagrange / MuJoCo en 5 subpasos RK4 (h = 0.001 s) con par retenido tau
+       Si k par (100 Hz): dq2_hat <- SOFTSENSOR_DBP(x_rec_prev, q2_med, q2_prev, tau2_prev)
 \end{lstlisting}
 
 \begin{lstlisting}[language={},caption={Algoritmo B2: Entrenamiento Batch anti-sobreajuste (MLP) y Dynamic Backpropagation (DBP).}]
@@ -1304,6 +1336,203 @@ subplot(2,1,1); plot(hist_err, 'LineWidth', 1.4); grid on; ylabel('Error Rel [%]
 subplot(2,1,2); plot(Dva(:,1), Dva(:,4), 'r-', 'LineWidth', 1.5); hold on;
 plot(Dva(:,1), yhat_va, 'b--', 'LineWidth', 1.4); grid on;
 xlabel('Tiempo [s]'); ylabel('q2 [rad/s]'); legend('Real (150 g)', 'Soft Sensor DBP');
+
+\end{lstlisting}
+
+\subsection*{C.5. Supervisor Difuso Mamdani Facial sin Fuzzy Toolbox (\texttt{f\_fuzzy\_supervisor\_facial.m})}
+\begin{lstlisting}
+function [u_fuzzy, autorizado, v_scale, modo_str, mu_c, mu_d] = f_fuzzy_supervisor_facial(c1, dp)
+% F_FUZZY_SUPERVISOR_FACIAL  Supervisor Difuso Mamdani sobre salidas del MLP facial
+%   Implementacion pura en MATLAB (fiel a fuzzycarz_modificado.m, Sesion 14, sin toolboxes).
+%   Entradas:
+%     c1 : confianza maxima del MLP facial en [0, 1]
+%     dp : margen de separacion (p_top1 - p_top2) en [0, 1]
+%   Salidas:
+%     u_fuzzy    : indice difuso defusificado por centroide en [0, 1]
+%     autorizado : 1 si autoriza el movimiento a la estacion, 0 si bloquea en Q_HOME
+%     v_scale    : factor de velocidad de la trayectoria quintica (0.00 o [0.65, 1.00])
+%     modo_str   : 'BLOQUEADO', 'CAUTELA' o 'NOMINAL'
+%     mu_c, mu_d : grados de pertenencia (1x3) [Baja, Media, Alta]
+
+    % 1. Fusificacion (funciones trapezoidales en [0, 1])
+    mu_c = [ ...
+        trap_mf(c1, -0.10, 0.00, 0.46, 0.62), ... % 1: Confianza Baja
+        trap_mf(c1,  0.54, 0.64, 0.72, 0.82), ... % 2: Confianza Media
+        trap_mf(c1,  0.74, 0.84, 1.00, 1.10)  ... % 3: Confianza Alta
+    ];
+
+    mu_d = [ ...
+        trap_mf(dp, -0.10, 0.00, 0.26, 0.42), ... % 1: Margen Bajo
+        trap_mf(dp,  0.34, 0.46, 0.56, 0.68), ... % 2: Margen Medio
+        trap_mf(dp,  0.58, 0.72, 1.00, 1.10)  ... % 3: Margen Alto
+    ];
+
+    % 2. Base de 9 reglas Mamdani (filas = c1 [B,M,A], cols = dp [B,M,A])
+    %    Consecuentes: 1 = BLOQUEAR, 2 = CAUTELA, 3 = NOMINAL
+    BaseReg = [ ...
+        1, 1, 1; ...
+        1, 2, 3; ...
+        1, 3, 3  ...
+    ];
+
+    % 3. Universo de discurso de salida y conjuntos difusos de salida
+    u_grid = linspace(0.0, 1.0, 201);
+    mf_out = zeros(3, length(u_grid));
+    mf_out(1, :) = trap_mf_vec(u_grid, -0.10, 0.00, 0.20, 0.42); % BLOQUEAR
+    mf_out(2, :) = trap_mf_vec(u_grid,  0.40, 0.58, 0.68, 0.82); % CAUTELA
+    mf_out(3, :) = trap_mf_vec(u_grid,  0.72, 0.86, 1.00, 1.10); % NOMINAL
+
+    % 4. Inferencia Mamdani (implicacion MIN, agregacion MAX)
+    mu_agg = zeros(1, length(u_grid));
+    for ic = 1:3
+        for id = 1:3
+            w_reg = min(mu_c(ic), mu_d(id));
+            if w_reg > 0.0
+                idx_out = BaseReg(ic, id);
+                mu_agg = max(mu_agg, min(w_reg, mf_out(idx_out, :)));
+            end
+        end
+    end
+
+    % 5. Defusificacion por Centroide
+    denom = sum(mu_agg);
+    if denom > 1e-12
+        u_fuzzy = sum(u_grid .* mu_agg) / denom;
+    else
+        u_fuzzy = 0.0;
+    end
+
+    % 6. Decision operacional y modulacion continua de velocidad
+    if u_fuzzy < 0.55
+        autorizado = 0;
+        v_scale    = 0.0;
+        modo_str   = 'BLOQUEADO';
+    elseif u_fuzzy < 0.78
+        autorizado = 1;
+        v_scale    = 0.65 + 0.35 * ((u_fuzzy - 0.55) / (0.78 - 0.55));
+        modo_str   = 'CAUTELA';
+    else
+        autorizado = 1;
+        v_scale    = 1.00;
+        modo_str   = 'NOMINAL';
+    end
+end
+
+function mu = trap_mf(x, a, b, c, d)
+    if x <= a || x >= d
+        mu = 0.0;
+    elseif x >= b && x <= c
+        mu = 1.0;
+    elseif x < b
+        mu = (x - a) / max(b - a, 1e-12);
+    else
+        mu = (d - x) / max(d - c, 1e-12);
+    end
+end
+
+function mu = trap_mf_vec(x, a, b, c, d)
+    mu = zeros(size(x));
+    idx_mid = (x >= b) & (x <= c);
+    idx_up  = (x > a)  & (x < b);
+    idx_dn  = (x > c)  & (x < d);
+    mu(idx_mid) = 1.0;
+    mu(idx_up)  = (x(idx_up) - a) / max(b - a, 1e-12);
+    mu(idx_dn)  = (d - x(idx_dn)) / max(d - c, 1e-12);
+end
+
+\end{lstlisting}
+
+\subsection*{C.6. Sintonizador PID Difuso Mamdani-Lyapunov sin Fuzzy Toolbox (\texttt{f\_fuzzy\_pid\_mamdani\_ganancias.m})}
+\begin{lstlisting}
+function [Kp_val, Ki_val, Kv_val] = f_fuzzy_pid_mamdani_ganancias(e_abs, ed_abs, j_idx)
+% F_FUZZY_PID_MAMDANI_GANANCIAS  Sintonizador Difuso Mamdani Certificado por Lyapunov
+%   Implementacion pura en MATLAB (estilo fuzzycarz_modificado.m, Sesion 14, sin toolboxes).
+%   Ajusta (Kp, Ki, Kv) en tiempo real manteniendo SIEMPRE la envolvente certificada:
+%     Kp in [22.0, 34.0] > Kg (2.0983 N*m/rad a 150 g)
+%     Ki in [1.80, 2.40] (refuerza integral en estado cuasi-estacionario)
+%     Kv in [0.28, 0.34] > Kv_min_Lyap (0.2505 a 150 g) y dentro de estabilidad ZOH 200 Hz
+
+    en = min(1.0, abs(e_abs)  / 0.15);
+    dn = min(1.0, abs(ed_abs) / 1.00);
+
+    % 1. Fusificacion (3 conjuntos: Pequeno=1, Medio=2, Grande=3)
+    mu_e = [ ...
+        trap_mf(en, -0.10, 0.00, 0.10, 0.45), ...
+        trap_mf(en,  0.20, 0.50, 0.50, 0.80), ...
+        trap_mf(en,  0.55, 0.85, 1.00, 1.10)  ...
+    ];
+    mu_d = [ ...
+        trap_mf(dn, -0.10, 0.00, 0.10, 0.45), ...
+        trap_mf(dn,  0.20, 0.50, 0.50, 0.80), ...
+        trap_mf(dn,  0.55, 0.85, 1.00, 1.10)  ...
+    ];
+
+    % 2. Matrices de reglas Mamdani 3x3 (filas = |e|, cols = |de|)
+    %    Consecuentes: 1 = BAJO, 2 = MEDIO, 3 = ALTO
+    Reg_Kp = [1, 1, 2;  2, 2, 3;  3, 3, 3];
+    Reg_Ki = [3, 2, 1;  3, 2, 1;  2, 1, 1];
+    Reg_Kv = [1, 2, 3;  1, 2, 3;  2, 2, 3];
+
+    % 3. Universo normalizado s in [0, 1] y funciones de pertenencia de salida
+    s_grid = linspace(0.0, 1.0, 101);
+    mf_s = zeros(3, 101);
+    mf_s(1, :) = trap_mf_vec(s_grid, -0.10, 0.00, 0.10, 0.45);
+    mf_s(2, :) = trap_mf_vec(s_grid,  0.25, 0.50, 0.50, 0.75);
+    mf_s(3, :) = trap_mf_vec(s_grid,  0.55, 0.90, 1.00, 1.10);
+
+    % 4. Inferencia Mamdani MIN-MAX
+    mu_kp = zeros(1, 101);
+    mu_ki = zeros(1, 101);
+    mu_kv = zeros(1, 101);
+    for ie = 1:3
+        for id = 1:3
+            w_reg = min(mu_e(ie), mu_d(id));
+            if w_reg > 0.0
+                mu_kp = max(mu_kp, min(w_reg, mf_s(Reg_Kp(ie, id), :)));
+                mu_ki = max(mu_ki, min(w_reg, mf_s(Reg_Ki(ie, id), :)));
+                mu_kv = max(mu_kv, min(w_reg, mf_s(Reg_Kv(ie, id), :)));
+            end
+        end
+    end
+
+    % 5. Defusificacion por centroide
+    skp = sum(s_grid .* mu_kp) / max(sum(mu_kp), 1e-12);
+    ski = sum(s_grid .* mu_ki) / max(sum(mu_ki), 1e-12);
+    skv = sum(s_grid .* mu_kv) / max(sum(mu_kv), 1e-12);
+
+    % 6. Mapeo a la envolvente certificada por Lyapunov y ZOH 200 Hz
+    %    Eje 3 posee menor inercia (M33 = 0.001568 kg*m^2) -> margen ZOH mas conservador
+    if j_idx < 3
+        Kp_val = 22.0 + 12.0 * skp;
+        Kv_val = 0.28 + 0.04 * skv;
+    else
+        Kp_val = 22.0 + 6.0 * skp;
+        Kv_val = 0.28;
+    end
+    Ki_val = 1.80 + 0.60 * ski;
+end
+
+function mu = trap_mf(x, a, b, c, d)
+    if x <= a || x >= d
+        mu = 0.0;
+    elseif x >= b && x <= c
+        mu = 1.0;
+    elseif x < b
+        mu = (x - a) / max(b - a, 1e-12);
+    else
+        mu = (d - x) / max(d - c, 1e-12);
+    end
+end
+
+function mu = trap_mf_vec(x, a, b, c, d)
+    mu = zeros(size(x));
+    idx_mid = (x >= b) & (x <= c);
+    idx_up  = (x > a)  & (x < b);
+    idx_dn  = (x > c)  & (x < d);
+    mu(idx_mid) = 1.0;
+    mu(idx_up)  = (x(idx_up) - a) / max(b - a, 1e-12);
+    mu(idx_dn)  = (d - x(idx_dn)) / max(d - c, 1e-12);
+end
 
 \end{lstlisting}
 
