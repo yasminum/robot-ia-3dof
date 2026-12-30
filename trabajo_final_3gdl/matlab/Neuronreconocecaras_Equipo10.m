@@ -1,5 +1,5 @@
 %% Neuronreconocecaras_Equipo10.m
-% Basado directamente en Neuronreconocecaras.m del profesor (Sesión 14),
+% Basado directamente en Neuronreconocecaras.m de referencia,
 % entrenado sobre el dataset BALANCEADO del Grupo 2 (10 fotos/integrante, 50 totales)
 % e incorporando las 7 PRÁCTICAS ANTI-SOBREAJUSTE indicadas en clase:
 %   1) Criterio de parada por convergencia (|J - Jold| < epsab) + Early Stopping en validación

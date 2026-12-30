@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 generar_extras_informe.py — Genera los experimentos y figuras complementarias exigidas
-por el curso MIA-401 (Semanas 5, 6, 7 y Arquitectura Multimodo):
+para el brazo robótico 3 GDL (Espacio de Trabajo, Referencias y Arquitectura Multimodo):
   1. Comparativa real de 4 perfiles de referencia con PID No Lineal (Lyapunov):
        Escalón, Articular Lineal, Articular Cúbico y Articular Quíntico C²
        (par máximo, energía integral de par, velocidad pico, error final, t_s).
@@ -254,7 +254,7 @@ def main():
     box(0.25, 0.20, 4.15, 1.28, "6. Selector de 10 Controladores (ZOH 200 Hz)", "PID, PID-Lyapunov, PD+g, PD+, CTC, Difuso,\nCLIK-DLS, CTC+Neuro-RBF, LQR, CTC-NSGA-II\nSaturación [1.8, 1.5, 1.5] N·m | Ciclo D_max", "#eff6ff", "#1d4ed8", "#1e3a8a")
     box(4.95, 0.20, 3.55, 1.28, "7. Modelo Digital 3D MuJoCo", "brazo_3d_exacto.xml (RK4 h=1 ms)\nVerificación cruzada de software\nConcordancia 9.0e-17 m / 2.1e-9", "#faf5ff", "#7c3aed", "#4c1d95")
     ss_m5 = json.loads((ROOT / "results" / "resultados_softsensor.json").read_text(encoding="utf-8"))["resumen_5_trayectorias_no_vistas"]["rnn_dbp_recurrente_12n"]
-    box(9.05, 0.20, 3.30, 1.28, "8. Soft Sensor DBP (Sesión 14)", f"RNN-DBP 5-12-1 (Softsensor2.m)\nEstima q̇₂ con ruido de encoder\n{ss_m5['media_pct']:.2f}% ± {ss_m5['std_pct']:.2f}% (5 tray. no vistas)", "#ecfeff", "#0e7490", "#164e63")
+    box(9.05, 0.20, 3.30, 1.28, "8. Soft Sensor Recurrente DBP", f"RNN-DBP 5-12-1 (Softsensor2.m)\nEstima q̇₂ con ruido de encoder\n{ss_m5['media_pct']:.2f}% ± {ss_m5['std_pct']:.2f}% (5 tray. no vistas)", "#ecfeff", "#0e7490", "#164e63")
 
     arrow(2.30, 1.93, 2.30, 1.57, "qd, dqd, ddqd", vertical_side=True)
     arrow(4.48, 0.94, 4.87, 0.94, "τ(k)")

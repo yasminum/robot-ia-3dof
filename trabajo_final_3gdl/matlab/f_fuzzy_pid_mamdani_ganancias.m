@@ -1,6 +1,6 @@
 function [Kp_val, Ki_val, Kv_val] = f_fuzzy_pid_mamdani_ganancias(e_abs, ed_abs, j_idx)
 % F_FUZZY_PID_MAMDANI_GANANCIAS  Sintonizador Difuso Mamdani Certificado por Lyapunov
-%   Implementación pura en MATLAB (estilo fuzzycarz_modificado.m, Sesión 14, sin toolboxes).
+%   Implementación pura en MATLAB (estilo fuzzycarz_modificado.m, sin toolboxes).
 %   Ajusta (Kp, Ki, Kv) en tiempo real manteniendo SIEMPRE la envolvente certificada:
 %     Kp in [22.0, 34.0] > Kg (2.0983 N*m/rad a 150 g)
 %     Ki in [1.80, 2.40] (refuerza integral en estado cuasi-estacionario)

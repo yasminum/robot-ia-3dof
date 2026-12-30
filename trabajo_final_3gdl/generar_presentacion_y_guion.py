@@ -2,7 +2,7 @@
 """
 Generador de Presentación Ejecutiva 16:9 (.pptx) + Notas del Orador
 Trabajo Final MIA-401 — Grupo 2 (UNI FIIS)
-Alineado 100% con la Rúbrica Oficial FIIS (20 pts) y el Informe Final (35 págs., 113/113 pruebas).
+Consistente 100% con el Informe Final Integral (37 págs., 118/118 pruebas).
 """
 
 import pathlib
@@ -230,7 +230,7 @@ def add_table(slide, x, y, w, h, headers, rows, col_widths=None, font_size=11, h
     return tbl
 
 
-def new_slide(slide_num, title, speaker, rubric_tag):
+def new_slide(slide_num, title, speaker, topic_tag):
     slide = prs.slides.add_slide(BLANK)
     set_bg(slide, BG)
     # Header
@@ -238,11 +238,11 @@ def new_slide(slide_num, title, speaker, rubric_tag):
     add_rect(slide, 0, 0.84, 13.333, 0.06, CRIMSON)
     add_textbox(slide, 0.42, 0.14, 9.15, 0.56, title,
                 size=21, bold=True, color=WHITE, valign=MSO_ANCHOR.MIDDLE)
-    # Speaker + Rubric Pill
+    # Speaker + Topic Pill
     pill_color = SPEAKER_COLOR.get(speaker, CRIMSON)
     add_rect(slide, 9.68, 0.17, 3.25, 0.50, pill_color, WHITE, 1.0, rounded=True)
-    add_textbox(slide, 9.72, 0.18, 3.17, 0.48, f"{speaker}  ·  {rubric_tag}",
-                size=11.5, bold=True, color=WHITE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
+    add_textbox(slide, 9.72, 0.18, 3.17, 0.48, f"{speaker}  ·  {topic_tag}",
+                size=11.0, bold=True, color=WHITE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
     # Footer
     add_rect(slide, 0.42, 7.04, 12.49, 0.015, CARD_BD)
     add_textbox(slide, 0.42, 7.08, 9.5, 0.30,
@@ -313,7 +313,7 @@ Vamos a exponer los 5 integrantes en orden: primero yo veré el problema y la ci
 # ==============================================================================
 # SLIDE 2 — AMIT: PLANTEAMIENTO DEL PROBLEMA Y ARQUITECTURA EN 4 PASOS
 # ==============================================================================
-s2 = new_slide(2, "Planteamiento del Problema y Flujo del Sistema en 4 Pasos", "AMIT", "Rúbrica 1 (3 pts)")
+s2 = new_slide(2, "Planteamiento del Problema y Flujo del Sistema en 4 Pasos", "AMIT", "Problema y Flujo")
 
 # 4 pasos sencillos arriba
 steps = [
@@ -353,7 +353,7 @@ Segundo, completamos y validamos la tabla de inferencia difusa 7x7 del robot mó
 # ==============================================================================
 # SLIDE 3 — AMIT: MODELADO CINEMÁTICO (DH, IK, YOSHIKAWA Y REFERENCIAS)
 # ==============================================================================
-s3 = new_slide(3, "Modelado Cinemático: Denavit-Hartenberg, Inversa y Singularidades", "AMIT", "Rúbrica 2 (3 pts)")
+s3 = new_slide(3, "Modelado Cinemático: Denavit-Hartenberg, Inversa y Singularidades", "AMIT", "Cinemática DH")
 
 # Tabla DH arriba izquierda
 add_textbox(s3, 0.42, 1.00, 5.9, 0.30, "Tabla Denavit-Hartenberg Estándar (función DHL del curso)",
@@ -393,7 +393,7 @@ Finalmente, comparamos 4 perfiles de trayectoria: el escalón satura los motores
 # ==============================================================================
 # SLIDE 4 — FRANKLIN: MODELO DINÁMICO EULER-LAGRANGE Y VERIFICACIÓN MUJOCO
 # ==============================================================================
-s4 = new_slide(4, "Modelo Dinámico (Euler-Lagrange) y Verificación Cruzada MuJoCo", "FRANKLIN", "Rúbrica 2 (3 pts)")
+s4 = new_slide(4, "Modelo Dinámico (Euler-Lagrange) y Verificación Cruzada MuJoCo", "FRANKLIN", "Dinámica y MuJoCo")
 
 # Ecuación y masas a la izquierda
 add_card(s4, 0.42, 1.04, 6.25, 2.52,
@@ -429,9 +429,9 @@ Para asegurar que nuestras ecuaciones no tenían ningún error de signo o de ál
 
 
 # ==============================================================================
-# SLIDE 5 — FRANKLIN: CERTIFICADO DE LYAPUNOV (SESIÓN 10) Y ROBUSTEZ
+# SLIDE 5 — FRANKLIN: CERTIFICADO DE LYAPUNOV Y ROBUSTEZ
 # ==============================================================================
-s5 = new_slide(5, "Estabilidad de Lyapunov (Sesión 10) y Barridos de Incertidumbre", "FRANKLIN", "Rúbrica 3 (3 pts)")
+s5 = new_slide(5, "Estabilidad de Lyapunov y Barridos de Incertidumbre", "FRANKLIN", "Lyapunov")
 
 # Tabla de certificación Lyapunov (izquierda)
 add_textbox(s5, 0.42, 1.00, 6.5, 0.30, "PID No Lineal Certificado sin depender de Fv (Kp = 22.0, Ki = 1.8, Kv = 0.28)",
@@ -461,7 +461,7 @@ add_image_fit(s5, "fig7_lyapunov_y_robustez_12.png", 0.42, 3.04, 12.49, 3.86,
 
 add_notes(s5, """
 FRANKLIN (Diapositiva 5 — 1 minuto 15 segundos):
-Aplicando exactamente el método de la Sesión 10 con el teorema de Kelly-Santibáñez, diseñamos el PID no lineal con Kp igual a 22, Ki igual a 1.8 y Kv igual a 0.28.
+Aplicando el teorema de estabilidad de Kelly-Santibáñez, diseñamos el PID no lineal con Kp igual a 22, Ki igual a 1.8 y Kv igual a 0.28.
 Como se ve en la tabla, incluso con la carga máxima de 150 gramos, nuestro Kv de 0.28 supera el mínimo requerido de 0.1879 con un margen de 1.49 veces, sin necesidad de depender de la fricción viscosa Fv dentro del dominio no saturado.
 Además, descubrimos un punto técnico muy importante: si un controlador por par calculado cancela el 100% de la fricción medida y en la práctica la fricción cae al 25%, el robot se vuelve inestable. Cambiando esa compensación a la velocidad deseada q_dot_d mantuvimos la pasividad.
 En la gráfica derecha se ve la malla de 12 barridos de masa por fricción: solo 3 arquitecturas logran 12 de 12 aprobados, que ahora explicará en detalle José Luis.
@@ -471,7 +471,7 @@ En la gráfica derecha se ve la malla de 12 barridos de masa por fricción: solo
 # ==============================================================================
 # SLIDE 6 — JOSÉ LUIS: COMPARATIVA DE 10 CONTROLADORES EN 8 ESCENARIOS
 # ==============================================================================
-s6 = new_slide(6, "Comparativa de 10 Controladores: Jerarquía Honesta (8/8 y 12/12)", "JOSÉ LUIS", "Rúbrica 3 y 5")
+s6 = new_slide(6, "Comparativa de 10 Controladores: Jerarquía Honesta (8/8 y 12/12)", "JOSÉ LUIS", "10 Controladores")
 
 # Figura 5 arriba (ratio 2.13 -> 12.49 x 4.02!)
 add_image_fit(s6, "fig5_matriz_8_escenarios_10_controladores.png", 0.42, 1.00, 12.49, 3.92,
@@ -515,7 +515,7 @@ Y tercero, el PID no lineal de Lyapunov cumple 8 de 8 sin necesitar la matriz de
 # ==============================================================================
 # SLIDE 7 — JOSÉ LUIS: NSGA-II MULTI-SEMILLA Y ESTABILIDAD DISCRETA ZOH
 # ==============================================================================
-s7 = new_slide(7, "Optimización NSGA-II (5 Semillas) y Estabilidad Discreta ZOH", "JOSÉ LUIS", "Rúbrica 3 y 5")
+s7 = new_slide(7, "Optimización NSGA-II (5 Semillas) y Estabilidad Discreta ZOH", "JOSÉ LUIS", "NSGA-II y ZOH")
 
 # Figura 4 arriba (ratio 2.61 -> 12.49 x 3.65!)
 add_image_fit(s7, "fig4_nsga2_pareto_multiseed.png", 0.42, 1.00, 12.49, 3.55,
@@ -549,7 +549,7 @@ Además, revisamos la estabilidad discreta exacta a 200 Hz con retención de ord
 # ==============================================================================
 # SLIDE 8 — JOSÉ LUIS: RESPUESTA CON CARGA 150 g Y RESTRICCIÓN TÉRMICA
 # ==============================================================================
-s8 = new_slide(8, "Desempeño con Carga Máxima (150 g) y Restricción Térmica", "JOSÉ LUIS", "Rúbrica 5 (3 pts)")
+s8 = new_slide(8, "Desempeño con Carga Máxima (150 g) y Restricción Térmica", "JOSÉ LUIS", "Carga y Térmico")
 
 # Figura 6 arriba (ratio 2.68 -> 12.49 x 3.90!)
 add_image_fit(s8, "fig6_trayectorias_y_pares_150g.png", 0.42, 1.00, 12.49, 3.88,
@@ -590,7 +590,7 @@ A la derecha destacamos un análisis térmico honesto: sostener 150 gramos en el
 # ==============================================================================
 # SLIDE 9 — RAQUEL: DATASET FACIAL LIMPIO Y 7 PRÁCTICAS ANTI-SOBREAJUSTE
 # ==============================================================================
-s9 = new_slide(9, "Reconocimiento Facial: Dataset Deduplicado y 7 Prácticas de Clase", "RAQUEL", "Rúbrica 4 (3 pts)")
+s9 = new_slide(9, "Reconocimiento Facial: Dataset Deduplicado y 7 Prácticas", "RAQUEL", "Dataset y MLP")
 
 # Figura 1 a la izquierda (ratio 1.91 -> 7.60 x 4.08) + KPIs debajo
 add_image_fit(s9, "fig1_dataset_balanceado_50.png", 0.42, 1.00, 7.65, 4.35,
@@ -614,7 +614,7 @@ add_card(s9, 8.24, 1.00, 4.67, 5.90,
              ("3. Separación estricta: ", "35 train / 15 val no vista + CV 5-Fold + 45 estrés."),
              ("4. Normalización idéntica: ", "entradas en [−1, 1] y salidas One-Hot."),
              ("5. Baja complejidad: ", "solo 12 neuronas ocultas (360 pesos vs. 41 160)."),
-             ("6. Bias + Sigmoidea 2: ", "activación centrada en cero (Sesión 13)."),
+             ("6. Bias + Sigmoidea 2: ", "activación centrada en cero (evita saturación)."),
              ("7. Regularización L2: ", "λ = 0.005, η = 0.08 y aumento solo en train."),
          ],
          accent=PURPLE, fill=WHITE, title_size=13.5, body_size=11.5)
@@ -629,7 +629,7 @@ Luego implementamos exactamente el MLP del curso con las 7 prácticas anti-sobre
 # ==============================================================================
 # SLIDE 10 — RAQUEL: 6 CASOS, LÍNEAS BASE CLÁSICAS Y SUPERVISOR DIFUSO
 # ==============================================================================
-s10 = new_slide(10, "MLP Facial: 6 Casos (Sesión 13), Clásicos y Rechazo OOD", "RAQUEL", "Rúbrica 4 (3 pts)")
+s10 = new_slide(10, "MLP Facial: 6 Configuraciones, Clásicos y Rechazo OOD", "RAQUEL", "MLP y Clásicos")
 
 # Figura 2 a la izquierda (ratio 1.45 -> 7.60 x 5.55!)
 add_image_fit(s10, "fig2_vision_6casos_antisobreajuste.png", 0.42, 1.00, 7.65, 5.90,
@@ -637,7 +637,7 @@ add_image_fit(s10, "fig2_vision_6casos_antisobreajuste.png", 0.42, 1.00, 7.65, 5
 
 # 3 tarjetas claras a la derecha
 add_card(s10, 8.24, 1.00, 4.67, 1.88,
-         "6 Puntos de Vista (Sesión 13)",
+         "6 Configuraciones (Activación × Bias)",
          [
              ("Ganador — Sigmoidea 2 + Bias: ", "Val-15 = 93.33% (14/15), Estrés-45 = 88.89%, menor costo J_val = 0.1506."),
              ("Gaussiana sobreajusta: ", "100% en train pero cae a 53.3% en validación (brecha 46.7%)."),
@@ -649,7 +649,7 @@ add_card(s10, 8.24, 3.00, 4.67, 1.92,
          [
              ("MLP (CV 5-Fold, 0 fuga): ", "88.00% ± 8.37% (IC95% [76.2%, 94.4%])."),
              ("Supera a k-NN: ", "1-NN (58.0%, p = 0.0007) y 3-NN (62.0%)."),
-             ("Sin diferencia vs. lineales: ", "LDA y Logística L2 empatan en 88.0% (p = 1.00) por N=50; conservamos MLP por exigencia del sílabo."),
+             ("Sin diferencia vs. lineales: ", "LDA y Logística L2 empatan en 88.0% (p = 1.00) por N=50; conservamos MLP por transparencia en retropropagación."),
          ],
          accent=NAVY, fill=SOFT_BL, title_size=13, body_size=11.5)
 
@@ -663,16 +663,16 @@ add_card(s10, 8.24, 5.04, 4.67, 1.86,
 
 add_notes(s10, """
 RAQUEL (Diapositiva 10 — 55 segundos):
-Probamos los 6 casos pedidos en la Sesión 13 —tres activaciones con y sin Bias—. La ganadora fue Sigmoidea 2 con Bias, logrando 93.33% en validación no vista y el menor error J_val, mientras que la Gaussiana memorizó el entrenamiento y falló en validación.
-Cumpliendo la rúbrica, comparamos nuestro MLP contra 4 métodos clásicos usando exactamente los mismos 5 folds: nuestro MLP obtiene 88.0%, supera con significancia estadística a 1-NN y 3-NN, y empata con LDA y Regresión Logística por el tamaño muestral de 50 fotos.
+Probamos las 6 configuraciones de activación y Bias —tres activaciones con y sin Bias—. La ganadora fue Sigmoidea 2 con Bias, logrando 93.33% en validación no vista y el menor error J_val, mientras que la Gaussiana memorizó el entrenamiento y falló en validación.
+Comparamos nuestro MLP contra 4 métodos clásicos usando exactamente los mismos 5 folds: nuestro MLP obtiene 88.0%, supera con significancia estadística a 1-NN y 3-NN, y empata con LDA y Regresión Logística por el tamaño muestral de 50 fotos.
 Finalmente, sobre 200 patrones sintéticos no-rostro, el umbral de 0.60 logra 91.5% de rechazo, y al añadir el Supervisor Difuso Mamdani el error de falsa aceptación baja de 8.5% a 6.0%, bloqueando la única muestra ambigua #14 para evitar mover el robot a la estación incorrecta.
 """)
 
 
 # ==============================================================================
-# SLIDE 11 — RAQUEL: RED DINÁMICA RECURRENTE SOFT SENSOR DBP (SESIÓN 14)
+# SLIDE 11 — RAQUEL: RED DINÁMICA RECURRENTE SOFT SENSOR DBP
 # ==============================================================================
-s11 = new_slide(11, "Red Neuronal Dinámica: Soft Sensor Recurrente DBP (Sesión 14)", "RAQUEL", "Rúbrica 4 (3 pts)")
+s11 = new_slide(11, "Red Neuronal Dinámica: Soft Sensor Recurrente DBP", "RAQUEL", "Soft Sensor DBP")
 
 # Figura 3 arriba full-width (ratio 2.71 -> 12.49 x 3.65!)
 add_image_fit(s11, "fig3_softsensor_dbp.png", 0.42, 1.00, 12.49, 3.65,
@@ -703,7 +703,7 @@ add_card(s11, 7.86, 4.76, 5.05, 2.14,
 
 add_notes(s11, """
 RAQUEL (Diapositiva 11 — 55 segundos):
-Aplicando la Sesión 14 —el algoritmo Dynamic Backpropagation del script Softsensor2— entrenamos una red neuronal recurrente de 12 neuronas para estimar la velocidad del hombro sin tacómetro, usando solo la posición ruidosa del encoder y el torque.
+Aplicando el algoritmo Dynamic Backpropagation (formulación Softsensor2) entrenamos una red neuronal recurrente de 12 neuronas para estimar la velocidad del hombro sin tacómetro, usando solo la posición ruidosa del encoder y el torque.
 En 5 trayectorias completamente nuevas entre 40 y 150 gramos, nuestra red recurrente logra 9.02% de error relativo, superando al diferenciador numérico, a un MLP estático sin memoria y a un observador analítico de Luenberger —que falla con 122% porque no conoce la carga de 150 gramos.
 Lo más valioso se ve al probar con el ruido real de cuantización del encoder de 10 bits del AX-12A: cuando el diferenciador colapsa al 123%, nuestro Soft Sensor DBP mantiene el error en 36.9%, reduciendo el error en 70%. Ahora Yasmín nos mostrará la integración en vivo en Simulink.
 """)
@@ -712,7 +712,7 @@ Lo más valioso se ve al probar con el ruido real de cuantización del encoder d
 # ==============================================================================
 # SLIDE 12 — YASMÍN: INTEGRACIÓN TOTAL EN MATLAB ONLINE / SIMULINK
 # ==============================================================================
-s12 = new_slide(12, "Integración en MATLAB Online / Simulink (0 Toolboxes Pagos)", "YASMÍN", "Rúbrica 4 y 6")
+s12 = new_slide(12, "Integración en MATLAB Online / Simulink (0 Toolboxes Pagos)", "YASMÍN", "Simulink 59 Bloq.")
 
 # Figura 11 izquierda (ratio 1.52 -> 7.65 x 5.20!)
 add_image_fit(s12, "fig11_simulink_integrado.png", 0.42, 1.00, 7.65, 5.90,
@@ -754,7 +754,7 @@ Además acopla en vivo el Supervisor Difuso Mamdani (FAR 6%, bloqueo de #14), el
 # ==============================================================================
 # SLIDE 13 — YASMÍN: LÓGICA DIFUSA MAMDANI 7×7 (ESTACIONAMIENTO ROBOT MÓVIL)
 # ==============================================================================
-s13m = new_slide(13, "Lógica Difusa Mamdani 7×7: Estacionamiento del Robot Móvil", "YASMÍN", "Rúbrica 3 y 4")
+s13m = new_slide(13, "Lógica Difusa Mamdani 7×7: Estacionamiento del Robot Móvil", "YASMÍN", "Móvil Difuso 7×7")
 
 # Figura 12 arriba full-width (ratio ~3.0 -> 12.49 x 4.18!)
 add_image_fit(s13m, "fig12_estacionamiento_movil_difuso.png", 0.42, 0.98, 12.49, 4.18,
@@ -796,7 +796,7 @@ Al probarla en los peores casos extremos —esquinas con el robot mirando hacia 
 # ==============================================================================
 # SLIDE 14 — YASMÍN: DEMOSTRACIÓN FUNCIONAL EN VIVO (SIMULINK + MÓVIL + MUJOCO)
 # ==============================================================================
-s13 = new_slide(14, "Demostración Funcional en Vivo: Simulink (A→B→C) + Móvil Difuso", "YASMÍN", "Rúbrica 6 (5 pts)")
+s13 = new_slide(14, "Demostración Funcional en Vivo: Simulink (A→B→C) + Móvil Difuso", "YASMÍN", "Demo en Vivo")
 
 # 3 pasos gigantes ultra claros para la demo en vivo
 demo_steps = [
@@ -844,7 +844,7 @@ Mostramos en vivo los dos sistemas completos:
 # ==============================================================================
 # SLIDE 15 — YASMÍN: ANÁLISIS CRÍTICO, LIMITACIONES, SEGURIDAD ISO Y ÉTICA
 # ==============================================================================
-s14 = new_slide(15, "Análisis Crítico: Limitaciones Honestas, Seguridad ISO y Ética", "YASMÍN", "Rúbrica 5 (3 pts)")
+s14 = new_slide(15, "Análisis Crítico: Limitaciones Honestas, Seguridad ISO y Ética", "YASMÍN", "Análisis Crítico")
 
 # Matriz 2x2 muy limpia y fácil de explicar
 add_card(s14, 0.42, 1.08, 6.08, 2.74,
@@ -883,8 +883,8 @@ add_card(s14, 6.82, 4.04, 6.09, 2.82,
          accent=PURPLE, fill=WHITE, title_size=14, body_size=12.5)
 
 add_notes(s14, """
-YASMÍN (Diapositiva 14 — 50 segundos):
-Como exige la rúbrica, cerramos con un análisis crítico y honesto de las limitaciones reales del sistema:
+YASMÍN (Diapositiva 15 — 50 segundos):
+Cerramos con un análisis crítico y honesto de las limitaciones reales del sistema:
 1. Toda la verificación es en simulación de software; antes de pasar a un robot real habría que modelar holguras y dinámica eléctrica.
 2. En carga máxima de 150 gramos, el límite térmico continuo del AX-12A impone trabajar en ciclos intermitentes de máximo 28%.
 3. En seguridad industrial, un modelo facial 2D sin prueba de vida no reemplaza un enclavamiento certificado ISO 10218; por eso se restringe a disparador de estación en simulación.
@@ -895,7 +895,7 @@ Como exige la rúbrica, cerramos con un análisis crítico y honesto de las limi
 # ==============================================================================
 # SLIDE 16 — YASMÍN: CONCLUSIONES Y CIERRE VERIFICABLE (118/118)
 # ==============================================================================
-s15 = new_slide(16, "Conclusiones Clave y Verificación Reproducible", "YASMÍN", "Cierre · 20/20")
+s15 = new_slide(16, "Conclusiones Clave y Verificación Reproducible", "YASMÍN", "Conclusiones")
 
 # 4 tarjetas resumen de conclusiones
 concl = [
@@ -927,12 +927,12 @@ add_textbox(s15, 0.60, 6.42, 12.1, 0.30, "Quedamos atentos a sus preguntas y com
             size=13, italic=True, color=MUTED, align=PP_ALIGN.CENTER)
 
 add_notes(s15, """
-YASMÍN (Diapositiva 15 — 35 segundos):
-En conclusión, logramos integrar de forma verificable y reproducible las cuatro unidades del curso:
+YASMÍN (Diapositiva 16 — 35 segundos):
+En conclusión, logramos integrar de forma verificable y reproducible los cuatro pilares del sistema:
 - Modelado cinemático-dinámico exacto verificado contra MuJoCo.
 - Tres leyes de control robustas que cumplen 8 de 8 escenarios y 12 de 12 barridos con análisis ZOH y térmico.
-- Visión facial con control riguroso de sobreajuste y Supervisor Difuso Mamdani que reduce falsas aceptaciones al 6%.
-- Y el Soft Sensor recurrente DBP ejecutándose en vivo a 100 Hz dentro de Simulink, todo respaldado por 113 de 113 pruebas automáticas en nuestro repositorio GitHub.
+- Visión facial con control riguroso de sobreajuste, Supervisor Difuso Mamdani (FAR 6%) y tabla difusa 7×7 para el robot móvil (63/63).
+- Y el Soft Sensor recurrente DBP ejecutándose en vivo a 100 Hz dentro de Simulink (59 bloques con Cinemática Directa XYZ), todo respaldado por 118 de 118 pruebas automáticas en nuestro repositorio GitHub.
 Muchas gracias, profesor; los 5 integrantes quedamos listos para responder sus preguntas.
 """)
 

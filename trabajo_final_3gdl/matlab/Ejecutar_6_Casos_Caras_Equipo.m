@@ -1,5 +1,5 @@
 %% Ejecutar_6_Casos_Caras_Equipo.m
-% Evalúa los 6 puntos de vista de la Sesión 13 (3 activaciones x Bias No/Sí)
+% Evalúa las 6 configuraciones (3 activaciones x Bias No/Sí)
 % sobre el dataset balanceado del Grupo 2 (10 fotos/persona) con todas las
 % prácticas anti-sobreajuste (Batch, L2, Early Stopping y Validación no vista).
 

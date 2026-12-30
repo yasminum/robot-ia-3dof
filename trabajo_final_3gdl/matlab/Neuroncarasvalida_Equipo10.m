@@ -1,5 +1,5 @@
 %% Neuroncarasvalida_Equipo10.m
-% Basado directamente en Neuroncarasvalida.m del profesor (Sesión 14).
+% Basado directamente en Neuroncarasvalida.m de referencia.
 % Evalúa el modelo entrenado exclusivamente sobre las 15 fotos de VALIDACIÓN NO VISTAS
 % (3 fotos por cada uno de los 5 integrantes: Amit, Franklin, Jose_Luis, Raquel, Yasmin).
 

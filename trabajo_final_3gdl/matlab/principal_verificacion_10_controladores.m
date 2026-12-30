@@ -2,7 +2,7 @@
 % Verificación independiente en MATLAB (sin dependencias externas, usando readmatrix moderno):
 %  - Cinemática Directa Denavit-Hartenberg (DHL) e Inversa
 %  - Dinámica Euler-Lagrange exacta (Conejo Benítez 2021: m1=0.147, m2=0.116, m3=0.080)
-%  - Certificación de Lyapunov (Sesión 10: Kg, M_min, M_max, Kv_min sin depender de Fv)
+%  - Certificación de Lyapunov (Kelly-Santibáñez: Kg, M_min, M_max, Kv_min sin depender de Fv)
 %  - Simulación de los 10 controladores en lazo cerrado (ZOH 200 Hz + RK4)
 %  - Comparación cruzada opcional contra CSV de Python vía readmatrix()
 
@@ -17,7 +17,7 @@ p.Fv = [0.1772; 0.2428; 0.2428];
 p.tau_max  = [1.80; 1.50; 1.50];
 p.tau_cont = [0.36; 0.30; 0.30];
 
-%% 2. Certificación formal de Lyapunov (Sesión 10: 0 g, 50 g y 150 g SIN fricción Fv)
+%% 2. Certificación formal de Lyapunov (0 g, 50 g y 150 g SIN fricción Fv)
 fprintf('=== CERTIFICACION DE LYAPUNOV (Kp=22, Ki=1.8, Kv=0.28) ===\n');
 Kp_lyap = 22.0; Ki_lyap = 1.8; Kv_lyap = 0.28;
 grid_q = linspace(-pi, pi, 41);

@@ -1,5 +1,5 @@
 function [clase_idx, clase_nombre, probs, c1, dp] = f_reconocer_rostro_mlp(z_pca24, v, w, clases)
-% F_RECONOCER_ROSTRO_MLP  Inferencia del MLP facial 25(24+bias)-12-5 (Sesión 13-14)
+% F_RECONOCER_ROSTRO_MLP  Inferencia del MLP facial 25(24+bias)-12-5
 %   Sigmoidea Tipo 2 centrada en cero + Softmax calibrado (beta = 4.5).
 %   Entradas:
 %     z_pca24 : vector fila o columna de 24 componentes PCA normalizadas

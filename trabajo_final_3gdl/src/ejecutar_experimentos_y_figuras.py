@@ -2,7 +2,7 @@
 """
 ejecutar_experimentos_y_figuras.py — Pipeline maestro reproducible del Trabajo Final (UNI · MIA-401).
 Ejecuta todos los módulos (Dinámica+MuJoCo, Lyapunov, NSGA-II multi-semilla, 10 controladores
-en 8 escenarios + 12 barridos, MLP facial 6 casos + 5-Fold + ablación, Soft Sensor DBP Sesión 14)
+en 8 escenarios + 12 barridos, MLP facial 6 casos + 5-Fold + ablación, Soft Sensor recurrente DBP)
 y genera las 8 figuras científicas a 300 DPI + resúmenes JSON exactos para el informe LaTeX.
 """
 from __future__ import annotations
@@ -244,7 +244,7 @@ def generate_all_figures(ctrl_data: dict, traces_150g: dict, nsga_data: dict, vi
     fig.savefig(fig_dir / "fig2_vision_6casos_antisobreajuste.png", dpi=300)
     plt.close(fig)
 
-    # --- FIG 3: Soft Sensor DBP (Sesión 14) ---
+    # --- FIG 3: Soft Sensor Recurrente DBP ---
     ss_npz = np.load(ROOT / "results" / "softsensor_dbp.npz")
     fig, axes = plt.subplots(1, 2, figsize=(11.5, 4.3), dpi=300)
     axes[0].plot(ss_npz["hist_errel"], color="#1d4ed8", linewidth=1.8)
@@ -332,7 +332,7 @@ def generate_all_figures(ctrl_data: dict, traces_150g: dict, nsga_data: dict, vi
     loads = [f"{r['carga_g']} g" for r in lyap]
     kv_mins = [r["Kv_min"] for r in lyap]
     x_l = np.arange(len(loads))
-    axes[0].bar(x_l - 0.16, kv_mins, width=0.32, color="#f97316", label="Cota mínima Kv_min (Sesión 10)")
+    axes[0].bar(x_l - 0.16, kv_mins, width=0.32, color="#f97316", label="Cota mínima Kv_min (Kelly-Santibáñez)")
     axes[0].bar(x_l + 0.16, [0.28]*3, width=0.32, color="#16a34a", label="Kv diseñado = 0.28 (SIN usar Fv)")
     axes[0].axhline(0.125, color="#dc2626", linestyle="--", linewidth=1.2, label="Kv informe previo (0.125 — FALLA)")
     for i, km in enumerate(kv_mins):
@@ -399,7 +399,7 @@ def main():
         print("[2/5] Cargando Soft Sensor DBP verificado...", flush=True)
         ss_data = json.loads(ss_json.read_text(encoding="utf-8"))
     else:
-        print("[2/5] Ejecutando Soft Sensor DBP (Sesión 14)...", flush=True)
+        print("[2/5] Ejecutando Soft Sensor recurrente DBP...", flush=True)
         ss_data = run_softsensor_experiment(ROOT / "results")
     print(f"      Soft Sensor DBP: train={ss_data['error_rel_train_pct']}%, val_150g={ss_data['error_rel_val_150g_pct']}%", flush=True)
     print("[3/5] Ejecutando optimización NSGA-II Multi-Semilla (5 corridas x 16x14, RK4 h=1ms)...", flush=True)

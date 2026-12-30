@@ -5,14 +5,14 @@ function cfg = sim_cargar_config_3gdl(idx_muestra, modo_ctrl, carga_kg)
 %     - Inferencia Facial MLP (25-12-5) sobre las 15 muestras no vistas (o OOD si idx=0)
 %     - Supervisor Difuso Mamdani (Autorización + Modulación de Velocidad)
 %     - Planificación de Waypoints Quínticos C2 por cinemática inversa exacta
-%     - Pesos entrenados de la Red Neuronal Dinámica Soft Sensor DBP (Sesión 14)
+%     - Pesos entrenados de la Red Neuronal Dinámica Soft Sensor DBP
 %     - Ganancias NSGA-II (Modo 3)
 %
 %   Uso:
 %     cfg = sim_cargar_config_3gdl(idx_muestra, modo_ctrl, carga_kg)
 %       idx_muestra : 1..15 (foto de validación no vista) o 0 (patrón desconocido OOD)
-%       modo_ctrl   : 1 = PID No Lineal Lyapunov (Sesión 10)
-%                     2 = PID Difuso Mamdani-Lyapunov (Sesión 14 + 10)
+%       modo_ctrl   : 1 = PID No Lineal Lyapunov
+%                     2 = PID Difuso Mamdani-Lyapunov
 %                     3 = CTC-PID Robusto NSGA-II
 %       carga_kg    : carga útil en efector (ej. 0.0, 0.050, 0.150)
 
@@ -94,7 +94,7 @@ function cfg = sim_cargar_config_3gdl(idx_muestra, modo_ctrl, carga_kg)
     tau2_home = (p_planta.m2 + p_planta.m3) * p_planta.l1 * p_planta.g * c2h ...
               + p_planta.m3 * p_planta.l2 * p_planta.g * c23h;
 
-    % 5. Cargar pesos de Red Neuronal Dinámica Soft Sensor DBP (Sesión 14)
+    % 5. Cargar pesos de Red Neuronal Dinámica Soft Sensor DBP
     dbp.v = readmatrix(fullfile(data_dir, 'softsensor_dbp_v.csv'));
     dbp.w = readmatrix(fullfile(data_dir, 'softsensor_dbp_w.csv')); dbp.w = dbp.w(:);
     dbp.c = readmatrix(fullfile(data_dir, 'softsensor_dbp_c.csv')); dbp.c = dbp.c(:);

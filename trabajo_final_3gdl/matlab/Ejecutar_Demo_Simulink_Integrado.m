@@ -1,13 +1,13 @@
 %% ========================================================================
 %  Ejecutar_Demo_Simulink_Integrado.m
 %  Demostración Integral en MATLAB Online + Simulink del Brazo Robótico 3 GDL
-%  Integra los métodos desarrollados en el curso (Sesiones 10, 13 y 14):
+%  Integra los módulos de percepción, lógica difusa, control y estimación dinámica:
 %    1) Reconocimiento Facial MLP (25-12-5, Sigmoidea 2 + Bias + 7 prácticas)
 %    2) Supervisor Difuso Mamdani sobre (confianza, margen) -> Autorización y Velocidad
 %    3) Cinemática Denavit-Hartenberg (DHL) + Modelo Dinámico Euler-Lagrange
 %    4) Controladores en Simulink (ZOH 200 Hz, carga real 150 g):
-%         Modo 1: PID No Lineal Certificado por Lyapunov (Sesión 10)
-%         Modo 2: PID Difuso Mamdani-Lyapunov (Sesión 14 + Sesión 10)
+%         Modo 1: PID No Lineal Certificado por Lyapunov
+%         Modo 2: PID Difuso Mamdani-Lyapunov
 %         Modo 3: CTC-PID Robusto Optimizado con NSGA-II
 %    5) Red Neuronal Dinámica Soft Sensor DBP en tiempo real dentro de Simulink (100 Hz)
 %  Grupo 2 — Maestría en Inteligencia Artificial (UNI)
@@ -21,7 +21,7 @@ end
 
 %% 1. Evaluación del MLP Facial + Supervisor Difuso Mamdani en las 15 muestras no vistas
 fprintf('=========================================================================\n');
-fprintf('  ETAPA 1: MLP FACIAL (25-12-5) + SUPERVISOR DIFUSO MAMDANI (SESION 14)\n');
+fprintf('  ETAPA 1: MLP FACIAL (25-12-5) + SUPERVISOR DIFUSO MAMDANI\n');
 fprintf('=========================================================================\n');
 
 data_dir = fullfile(this_dir, '..', 'data', 'datos_matlab');
@@ -132,7 +132,7 @@ scatter3(val_c1(idx_nom), val_dp(idx_nom), val_u(idx_nom)+0.02, 70, 'g', 'filled
 scatter3(val_c1(idx_cau), val_dp(idx_cau), val_u(idx_cau)+0.02, 70, [1 0.65 0], 'filled', 'MarkerEdgeColor', 'k', 'DisplayName', 'Val-15: CAUTELA (v=71-75%)');
 scatter3(val_c1(idx_blq), val_dp(idx_blq), val_u(idx_blq)+0.02, 80, 'r', 'd', 'filled', 'MarkerEdgeColor', 'k', 'DisplayName', 'Val-15: BLOQUEADO (incl. #14)');
 xlabel('Confianza MLP c_1'); ylabel('Margen \Delta p = p_1 - p_2'); zlabel('Índice Difuso Mamdani u_{fuzzy}');
-title('Supervisor Difuso Mamdani sobre Salidas del MLP Facial (Sesión 14)');
+title('Supervisor Difuso Mamdani sobre Salidas del MLP Facial');
 legend('Location', 'northwest'); grid on; view([-38, 28]);
 
 %% 5. Figura 2: Seguimiento Articular y Error Cartesiano DH en Simulink (150 g)
@@ -144,7 +144,7 @@ plot(res{2}.t, rad2deg(res{2}.q(:, 2)),  'r-',  'LineWidth', 1.6);
 plot(res{3}.t, rad2deg(res{3}.q(:, 2)),  'g-',  'LineWidth', 1.3);
 grid on; xlabel('Tiempo [s]'); ylabel('\theta_2 Hombro [deg]');
 title('Seguimiento Articular Hombro (150 g, Amit)');
-legend('Referencia C^2', 'PID-Lyapunov (S10)', 'PID-Difuso Mamdani (S14)', 'CTC-NSGA-II', 'Location', 'best');
+legend('Referencia C^2', 'PID-Lyapunov', 'PID-Difuso Mamdani', 'CTC-NSGA-II', 'Location', 'best');
 
 subplot(2, 2, 2);
 plot(res{1}.t, res{1}.err_mm, 'b-', 'LineWidth', 1.4); hold on;

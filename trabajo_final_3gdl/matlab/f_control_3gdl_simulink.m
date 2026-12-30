@@ -3,8 +3,8 @@ function y = f_control_3gdl_simulink(u)
 %   Entrada u (18x1): [qd(3); dqd(3); ddqd(3); q(3); dq(3); e_int(3)]
 %   Salida  y  (6x1): [tau_cmd(3); de_int(3)]
 %   Modos seleccionados vía SIM_CFG.modo_ctrl:
-%     1 = PID No Lineal Certificado por Lyapunov (Sesión 10: Kp=22, Ki=1.8, Kv=0.28 + g(q))
-%     2 = PID Difuso Mamdani-Lyapunov (Sesión 14 + Sesión 10, reglas puras Mamdani)
+%     1 = PID No Lineal Certificado por Lyapunov (Kp=22, Ki=1.8, Kv=0.28 + g(q))
+%     2 = PID Difuso Mamdani-Lyapunov (reglas puras Mamdani)
 %     3 = CTC-PID Robusto Optimizado con NSGA-II (Trabajo Final)
 
     cfg  = evalin('base', 'SIM_CFG');
@@ -29,14 +29,14 @@ function y = f_control_3gdl_simulink(u)
            p.m3 * p.l2 * p.g * c23];
 
     if modo == 1
-        % Modo 1: PID No Lineal Certificado por Lyapunov (Sesión 10)
+        % Modo 1: PID No Lineal Certificado por Lyapunov
         lim = 0.35;
         e_int_c = max(-lim, min(lim, e_int));
         de_int  = tanh(4.0 * e) / 4.0;
         tau_cmd = 22.0 * e + 1.8 * e_int_c + 0.28 * ed + gv;
 
     elseif modo == 2
-        % Modo 2: PID Difuso Mamdani-Lyapunov (Sesión 14 + Sesión 10)
+        % Modo 2: PID Difuso Mamdani-Lyapunov
         lim = 0.45;
         e_int_c = max(-lim, min(lim, e_int));
         de_int  = tanh(4.0 * e) / 4.0;

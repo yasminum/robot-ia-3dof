@@ -1,6 +1,6 @@
 function y = f_softsensor_dbp_paso(u)
 % F_SOFTSENSOR_DBP_PASO  Un paso recurrente de la Red Neuronal Dinámica Soft Sensor DBP
-%   Fiel a Softsensor2.m (Sesión 14: Dynamic Backpropagation, Sigmoidea 2 adaptable a, c).
+%   Fiel a Softsensor2.m (Dynamic Backpropagation, Sigmoidea 2 adaptable a, c).
 %   Se ejecuta a 100 Hz (Ts = 0.01 s) dentro de Simulink con estado recurrente explícito
 %   en un bloque Unit Delay (x_rec_prev).
 %

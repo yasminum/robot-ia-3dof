@@ -1,7 +1,7 @@
 %% ========================================================================
 %  Estacionamiento_Robot_Movil_Difuso.m
 %  Controlador Difuso Mamdani (7x7 BaseReg) para Estacionamiento Autónomo
-%  del Robot Móvil — Basado en fuzzycarz_modificado.m (Sesión 14, MIA-401)
+%  del Robot Móvil — Basado en fuzzycarz_modificado.m (MIA-401)
 %
 %  CORRECCIÓN DE LA TABLA DE INFERENCIA DIFUSA (BaseReg 7x7):
 %    La matriz original de clase fallaba en 7/8 peores casos (5/63 = 7.9%

@@ -1,7 +1,7 @@
 %% ========================================================================
 %  Modelo_Dinamico_Simbolico_DH_Lyapunov.m
 %  Derivación simbólica del modelo dinámico 3 GDL mediante Denavit-Hartenberg
-%  (función DHL de clase, Sesión 10) y Euler-Lagrange, con certificación
+%  (función DHL estándar) y Euler-Lagrange, con certificación
 %  formal de estabilidad de Lyapunov (Kelly-Santibáñez) para 0 g, 50 g y 150 g
 %  sin depender de la fricción viscosa Fv.
 %  Grupo 2 — Maestría en Inteligencia Artificial (UNI)
@@ -120,8 +120,8 @@ I3_n = 0.0;
 g_n  = 9.81;
 
 %%% Certificación formal de Lyapunov (0 g, 50 g y 150 g) SIN depender de Fv %%%
-% 1) PID No Lineal Lyapunov (Sesión 10): Kp = 22.0, Ki = 1.8, Kv = 0.28
-% 2) Envolvente PID Difuso Mamdani-Lyapunov (Sesión 14): Kp >= 22.0, Ki <= 2.4, Kv >= 0.28
+% 1) PID No Lineal Lyapunov: Kp = 22.0, Ki = 1.8, Kv = 0.28
+% 2) Envolvente PID Difuso Mamdani-Lyapunov: Kp >= 22.0, Ki <= 2.4, Kv >= 0.28
 Kp_cert = 22.0;
 Kv_cert = 0.28;
 t_grid  = linspace(-pi, pi, 65);

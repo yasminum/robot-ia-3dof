@@ -1,6 +1,6 @@
 function [u_fuzzy, autorizado, v_scale, modo_str, mu_c, mu_d] = f_fuzzy_supervisor_facial(c1, dp)
 % F_FUZZY_SUPERVISOR_FACIAL  Supervisor Difuso Mamdani sobre salidas del MLP facial
-%   Implementación pura en MATLAB (fiel a fuzzycarz_modificado.m, Sesión 14, sin toolboxes).
+%   Implementación pura en MATLAB (fiel a fuzzycarz_modificado.m, sin toolboxes).
 %   Entradas:
 %     c1 : confianza máxima del MLP facial en [0, 1]
 %     dp : margen de separación (p_top1 - p_top2) en [0, 1]

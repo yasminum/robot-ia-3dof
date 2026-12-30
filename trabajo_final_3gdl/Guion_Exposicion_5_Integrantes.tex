@@ -19,7 +19,7 @@
 \pagestyle{fancy}
 \fancyhf{}
 \lhead{\footnotesize \textbf{UNI FIIS --- MIA-401 (Grupo 2)} $\cdot$ Guion de Exposición para los 5 Integrantes}
-\rhead{\footnotesize Alineado a Rúbrica Oficial (20 pts)}
+\rhead{\footnotesize Reparto Equitativo — 5 Integrantes}
 \cfoot{\footnotesize Página \thepage}
 
 \newtcolorbox{bloque}[3]{
@@ -42,18 +42,18 @@
 \end{center}
 
 \vspace{2pt}
-\noindent\textbf{Mapa de Reparto Equitativo y Cobertura Exacta de la Rúbrica FIIS (20 / 20 puntos):}
+\noindent\textbf{Mapa de Reparto Equitativo y Tiempos por Integrante:}
 \begin{center}
 \footnotesize
-\begin{tabular}{p{3.6cm} c p{4.0cm} p{4.6cm} c}
+\begin{tabular}{p{3.6cm} c p{4.2cm} p{4.4cm} c}
 \toprule
-\textbf{Integrante} & \textbf{Slides} & \textbf{Tema que expone} & \textbf{Criterio de Rúbrica cubierto} & \textbf{Tiempo} \\
+\textbf{Integrante} & \textbf{Slides} & \textbf{Tema que expone} & \textbf{Enfoque / Entregable clave} & \textbf{Tiempo} \\
 \midrule
-\textbf{1. Amit Flores} & 1--3 & Problema, flujo 4 pasos, DH, IK, Yoshikawa y Quíntica & Criterio 1 (3 pts) + Criterio 2a (1.5 pts) & 2.5 min \\
-\textbf{2. Franklin Alegría} & 4--5 & Dinámica Lagrange, MuJoCo y Lyapunov (Sesión 10) & Criterio 2b (1.5 pts) + Criterio 3a (1.5 pts) & 2.5 min \\
-\textbf{3. José Luis Espinoza} & 6--8 & 10 Controladores, NSGA-II (5 sem.), ZOH y Térmico & Criterio 3b (1.5 pts) + Criterio 5a (1.5 pts) & 2.5 min \\
-\textbf{4. Raquel Medianero} & 9--11 & MLP Facial (6 casos, 7 prácticas), clásicos y DBP & Criterio 4: IA vs. Clásicos (3 pts) & 2.5 min \\
-\textbf{5. Yasmín Urrego} & 12--16 & Simulink (XYZ + DBP), Móvil Difuso $7\times 7$, demo y cierre & Criterio 5b (1.5 pts) + Criterio 6 Demo (5 pts) & 4.0 min \\
+\textbf{1. Amit Flores} & 1--3 & Problema, flujo 4 pasos, DH, IK, Yoshikawa y Quíntica & Definición 3 pts ($A\to B\to C$) + Cinemática DH & 2.5 min \\
+\textbf{2. Franklin Alegría} & 4--5 & Dinámica Lagrange, MuJoCo y Lyapunov & Verificación MuJoCo + Sustento $K_p, K_i, K_v$ & 2.5 min \\
+\textbf{3. José Luis Espinoza} & 6--8 & 10 Controladores, NSGA-II (5 sem.), ZOH y Térmico & Jerarquía 8/8 y 12/12 + Polos ZOH + $D_{\max}$ & 2.5 min \\
+\textbf{4. Raquel Medianero} & 9--11 & MLP Facial (6 config., 7 prácticas), clásicos y DBP & Anti-sobreajuste + McNemar + Soft Sensor DBP & 2.5 min \\
+\textbf{5. Yasmín Urrego} & 12--16 & Simulink (XYZ + DBP), Móvil Difuso $7\times 7$, demo y cierre & Demo en vivo .slx + BaseReg $7\times 7$ + 118/118 & 4.0 min \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -73,7 +73,7 @@
 \footnotesize
 \begin{itemize}
   \item \textbf{Slide 4 (Lagrange y MuJoCo, 70 s):} ``Derivamos el modelo dinámico completo por Euler-Lagrange con las masas exactas de Conejo Benítez (2021, Tabla~3.7): $m_1=0.147$, $m_2=0.116$, $m_3=0.080\,\text{kg}$ e $I_1=2\times 10^{-4}\,\text{kg}\cdot\text{m}^2$. Verificamos nuestras ecuaciones en 30 poses aleatorias contra MuJoCo 3.17 y obtuvimos diferencias de $9.02\times 10^{-17}\,\text{m}$ en posición y $2.07\times 10^{-9}$ en inercia. Esto confirma consistencia exacta de software entre Python, MATLAB y MuJoCo, sin pretender sustituir pruebas en hardware real.''
-  \item \textbf{Slide 5 (Lyapunov Sesión 10, 75 s):} ``Aplicando Kelly-Santibáñez (Sesión 10), sintonizamos el PID no lineal con $K_p=22$, $K_i=1.8$ y $K_v=0.28$. Aún con 150 g, $K_v=0.28$ supera el mínimo $0.1879$ con margen $1.49\times$ sin depender de la fricción $F_v$ en dominio no saturado. Descubrimos también que compensar la fricción usando la velocidad deseada ($\dot{q}_d$) en lugar de la medida evita inestabilidad cuando la fricción cae al 25\%. En los 12 barridos masa$\times$fricción, 3 leyes aprueban 12/12. Paso a José Luis.''
+  \item \textbf{Slide 5 (Lyapunov y Robustez, 75 s):} ``Aplicando el teorema de Kelly-Santibáñez, sintonizamos el PID no lineal con $K_p=22$, $K_i=1.8$ y $K_v=0.28$. Aún con 150 g, $K_v=0.28$ supera el mínimo $0.1879$ con margen $1.49\times$ sin depender de la fricción $F_v$ en dominio no saturado. Descubrimos también que compensar la fricción usando la velocidad deseada ($\dot{q}_d$) en lugar de la medida evita inestabilidad cuando la fricción cae al 25\%. En los 12 barridos masa$\times$fricción, 3 leyes aprueban 12/12. Paso a José Luis.''
 \end{itemize}
 \end{bloque}
 
@@ -94,8 +94,8 @@
 \footnotesize
 \begin{itemize}
   \item \textbf{Slide 9 (Dataset y 7 Prácticas, 60 s):} ``Eliminamos 7 duplicados y quitamos las ráfagas repetidas (\texttt{TIMEBURST}) para tener exactamente 10 fotos únicas por persona (50 en total: 35 entrenamiento y 15 validación no vista), más 12 fotos reales de respaldo (declarando que Raquel tiene 0 en ese hold-out). Aplicamos las 7 prácticas anti-sobreajuste de clase —incluyendo PCA-24 dentro de cada fold, Early Stopping, Batch promediado, L2 y bajar de 41 160 a solo 360 pesos— reduciendo la brecha de sobreajuste de 33.3\% a \textbf{3.34\%}.''
-  \item \textbf{Slide 10 (6 Casos, Clásicos y OOD, 55 s):} ``Evaluamos los 6 casos de la Sesión 13: \textbf{Sigmoidea 2 + Bias} ganó con 93.33\% en Val-15 y menor costo ($J_{\text{val}}=0.1506$), mientras Gaussiana sobreajustó (53.3\%). En CV 5-Fold sin fuga, el MLP alcanza \textbf{88.0\%}, superando estadísticamente a 1-NN (58\%, McNemar $p=0.0007$) y empatando con LDA y Logística L2 (88\%). Sobre 200 patrones no-rostro, el umbral 0.60 da FAR 8.5\%, y el Supervisor Difuso Mamdani lo baja a \textbf{6.0\%}, bloqueando la muestra ambigua \#14.''
-  \item \textbf{Slide 11 (Soft Sensor DBP, 55 s):} ``Siguiendo la Sesión 14 (\texttt{Softsensor2.m}), entrenamos una red recurrente DBP que estima la velocidad $\dot{q}_2$ usando solo el encoder ruidoso y el torque. En 5 trayectorias nuevas (40--150 g) obtiene \textbf{9.02\%} frente a 12.16\% del diferenciador, 12.24\% de un MLP estático y 121.97\% del observador de Luenberger nominal. Con el ruido real de 1-LSB del AX-12A ($0.005\,\text{rad}$), el DBP baja el error de 123.6\% a \textbf{36.9\%} ($-70\%$). Paso a Yasmín para la demo en vivo.''
+  \item \textbf{Slide 10 (6 Config., Clásicos y OOD, 55 s):} ``Evaluamos las 6 configuraciones (3 activaciones $\times$ Bias): \textbf{Sigmoidea 2 + Bias} ganó con 93.33\% en Val-15 y menor costo ($J_{\text{val}}=0.1506$), mientras Gaussiana sobreajustó (53.3\%). En CV 5-Fold sin fuga, el MLP alcanza \textbf{88.0\%}, superando estadísticamente a 1-NN (58\%, McNemar $p=0.0007$) y empatando con LDA y Logística L2 (88\%). Sobre 200 patrones no-rostro, el umbral 0.60 da FAR 8.5\%, y el Supervisor Difuso Mamdani lo baja a \textbf{6.0\%}, bloqueando la muestra ambigua \#14.''
+  \item \textbf{Slide 11 (Soft Sensor DBP, 55 s):} ``Con la formulación recurrente de \texttt{Softsensor2.m}, entrenamos una red dinámica DBP que estima la velocidad $\dot{q}_2$ usando solo el encoder ruidoso y el torque. En 5 trayectorias nuevas (40--150 g) obtiene \textbf{9.02\%} frente a 12.16\% del diferenciador, 12.24\% de un MLP estático y 121.97\% del observador de Luenberger nominal. Con el ruido real de 1-LSB del AX-12A ($0.005\,\text{rad}$), el DBP baja el error de 123.6\% a \textbf{36.9\%} ($-70\%$). Paso a Yasmín para la demo en vivo.''
 \end{itemize}
 \end{bloque}
 
@@ -130,7 +130,7 @@
 4. ¿Por qué no falla el PID cuando $F_v$ baja? & Porque sintonizamos $K_v=0.28 > K_{v,\min}=0.1879$ sin contar con $F_v$, y usamos \textit{feedforward} sobre $\dot{q}_d$ en CTC. & Franklin / José L. \\
 5. ¿$K_p=3200$ en NSGA-II no satura el motor? & No, porque en CTC $K_p$ es aceleración ($\text{s}^{-2}$); al multiplicar por $M_{33}=0.00157$ equivale a solo $5.02\,\text{N}\cdot\text{m/rad}$ ($0\%$ sat.). & José Luis \\
 6. ¿Y cómo evitan recalentar el AX-12A con 150 g? & Respetando el ciclo intermitente $D_{\max}=(\tau_{\text{cont}}/\tau_{\text{RMS}})^2=28\%$: 1 maniobra cada $\ge 7\,\text{s}$, o cambiando a mayor servo. & José Luis \\
-7. ¿Si LDA empata en 88\%, para qué el MLP? & Con $N=50$ no hay diferencia estadística ($p=1.0$), pero el MLP cumple el sílabo (6 casos activación$\times$bias y 7 controles) y supera a 1-NN ($p=0.0007$). & Raquel \\
+7. ¿Si LDA empata en 88\%, para qué el MLP? & Con $N=50$ no hay diferencia estadística ($p=1.0$), pero el MLP aporta retropropagación propia transparente (6 configuraciones activación$\times$bias y 7 controles) y supera a 1-NN ($p=0.0007$). & Raquel \\
 8. ¿Por qué usar DBP si hay diferenciador? & Bajo el ruido real de 1-LSB del AX-12A ($0.005\,\text{rad}$), el diferenciador sube a 123.6\% mientras el DBP filtra a 36.9\% ($-70\%$ error). & Raquel \\
 9. ¿Por qué fallaba \texttt{fuzzycarz\_modificado.m}? & Tenía signos invertidos en \texttt{LV/LU/LB} ($5/63$); con nuestra \texttt{BaseReg} $7\times 7$ antisimétrica y monótona estaciona \textbf{63/63 (100\%)} y \textbf{8/8} peores casos. & Yasmín \\
 10. ¿Usaron Fuzzy Toolbox o asumieron ganancias? & No: Mamdani corre en MATLAB puro (0 toolboxes) y las ganancias PID se derivan simbólicamente vía \texttt{DHL} + Lyapunov ($K_p>K_g, K_v>K_{v,\min}$). & Franklin / Yasmín \\
@@ -141,7 +141,7 @@
 \vspace{3pt}
 \begin{tcolorbox}[colback=softbg, colframe=unired, boxrule=0.7pt, arc=3pt, top=3pt, bottom=3pt, left=6pt, right=6pt]
 \scriptsize
-\textbf{Checklist de 60 segundos antes de presentar (Rúbrica 6 — 5 pts):}
+\textbf{Checklist de 60 segundos antes de presentar:}
 (1) Abrir \texttt{Presentacion\_Final\_Robotica\_3GDL\_Grupo2\_UNI.pptx} (o el \texttt{.pdf});
 (2) Tener \textbf{MATLAB Online} en \texttt{matlab/} listo con \texttt{Demo\_Animacion\_5\_Rostros\_Simulink} (y \texttt{EJECUTAR\_DEMO.bat} en Windows con el botón \textbf{DEMO 5 ROSTROS});
 (3) Coordinar pase rápido (\textbf{Amit $\to$ Franklin $\to$ José Luis $\to$ Raquel $\to$ Yasmín}).

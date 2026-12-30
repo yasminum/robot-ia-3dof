@@ -1,5 +1,5 @@
 %% Softsensor_3GDL_DBP.m
-% Implementación fiel a Softsensor2.m (Sesión 14: Dynamic Backpropagation / Red Dinámica)
+% Implementación fiel a Softsensor2.m (Dynamic Backpropagation / Red Dinámica)
 % para estimar la velocidad articular q̇₂(k) del brazo 3 GDL sin tacómetro.
 % Entrenamiento: trayectoria nominal; Validación: trayectoria NO VISTA con carga 150 g.
 
@@ -81,7 +81,7 @@ yhat_va = yhat_va * kv;
 err_val_pct = 100 * norm(yhat_va - Dva(:,4)) / norm(Dva(:,4));
 fprintf('Soft Sensor DBP | ErrRel Train: %.2f%% | ErrRel Val (150g no vista): %.2f%%\n', hist_err(end), err_val_pct);
 
-figure('Name', 'Soft Sensor DBP (Sesión 14)', 'Color', 'w');
+figure('Name', 'Soft Sensor Recurrente DBP', 'Color', 'w');
 subplot(2,1,1); plot(hist_err, 'LineWidth', 1.4); grid on; ylabel('Error Rel [%]'); title('Convergencia DBP');
 subplot(2,1,2); plot(Dva(:,1), Dva(:,4), 'r-', 'LineWidth', 1.5); hold on;
 plot(Dva(:,1), yhat_va, 'b--', 'LineWidth', 1.4); grid on;

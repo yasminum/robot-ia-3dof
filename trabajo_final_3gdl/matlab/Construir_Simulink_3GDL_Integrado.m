@@ -150,7 +150,7 @@ function Construir_Simulink_3GDL_Integrado()
         'VariableName', 'sim_xyz_mm', 'SaveFormat', 'Timeseries', 'SampleTime', '0.005', 'MaxDataPoints', 'inf', ...
         'Position', [1600, 355, 1685, 385]);
 
-    % === ZONA 5: RED NEURONAL DINÁMICA — SOFT SENSOR DBP (SESIÓN 14, 100 Hz) ===
+    % === ZONA 5: RED NEURONAL DINÁMICA — SOFT SENSOR DBP (100 Hz) ===
     add_block('simulink/Signal Routing/Demux', [mdl '/Demux_q_DBP'], ...
         'Outputs', '3', 'DisplayOption', 'bar', 'Position', [400, 370, 410, 430]);
     add_block('simulink/Sinks/Terminator', [mdl '/Term_q1'], 'Position', [445, 365, 465, 385]);
