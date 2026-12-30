@@ -74,7 +74,7 @@ Este informe técnico documenta el diseño, implementación reproducible y valid
 \item \textbf{Modelado cinemático-dinámico exacto y consistencia de software con MuJoCo:} tabla Denavit-Hartenberg, cinemática inversa analítica, Jacobiano y manipulabilidad de Yoshikawa, más dinámica Euler-Lagrange en forma cerrada ($m_1=0.147$, $m_2=0.116$, $m_3=0.080\,\text{kg}$, $I_1=2.0\times 10^{-4}\,\text{kg}\cdot\text{m}^2$). La verificación cruzada frente al solucionador CRBA/RNE de MuJoCo confirma consistencia algebraica con error máximo de $9.02e-17\,\text{m}$ en posición y $2.07e-09\,\text{kg}\cdot\text{m}^2$ en inercia.
 \item \textbf{Planificación de trayectorias, Lyapunov y jerarquía honesta de 10 controladores:} se comparan 4 perfiles de referencia (Escalón, Lineal, Cúbico y Quíntico $C^2$) y 10 leyes de control en 8 escenarios (3 de diseño + 5 fuera de muestra) y 12 barridos de incertidumbre. Tres leyes aprueban \textbf{8/8 escenarios y 12/12 barridos}: (a) \textbf{CTC + neuro-precompensación RBF} (pesos $W=0$ al inicio, adaptación estrictamente en línea sin fuga ni conocimiento de carga) lidera en precisión ($0.02\,\text{mm}$, RMS $0.412^\circ$, \textbf{0.0\% saturación en 8/8 y 12/12}); (b) \textbf{CTC-PID NSGA-II multi-semilla} ($5\times 16\times(14+1)=1200$ evaluaciones) lidera con ganancias fijas offline, polos ZOH certificados ($\rho_{\text{ZOH}}\le 0.9936 < 1$), \textbf{0.0\% saturación en 8/8 y 12/12} y mayor ciclo térmico admisible ($D_{\max}=28.0\%$, error $0.62\,\text{mm}$); y (c) \textbf{PID no lineal (Lyapunov)} logra cumplimiento total sin modelo dinámico $M(q)$ ($K_p=22.0, K_i=1.8, K_v=0.28$, certificado sin $F_v$ en dominio no saturado, error $3.36\,\text{mm}$, 0.0\% saturación en 7/8 escenarios y 13.55\% transitoria en $E_3$).
 \item \textbf{Reconocimiento facial balanceado y anti-sobreajuste (Sesión 13--14):} dataset estrictamente balanceado y deduplicado de \textbf{10 fotos únicas por integrante} ($5\times 10=50$, 7 duplicados eliminados, 0 fuga \texttt{TIMEBURST}), pipeline transparente \texttt{HOG+YCbCr $\to$ PCA-24 $\to$ MLP 25-12-5} con las 7 prácticas de clase y 6 casos activación$\times$bias. En CV 5-Fold ($N=50$) el MLP alcanza \textbf{88.00\% $\pm$ 8.37\%} (IC95\% Wilson $[76.2\%, 94.4\%]$), superando a $k$-NN ($58$--$62\%$) y en \textbf{paridad estadística} con LDA ($88.0\%$) y Regresión Logística L2 ($88.0\%$). Se calibra curva FAR/FRR Out-of-Fold sobre 200 patrones OOD sintéticos no-rostro (umbral 0.60, FAR 8.5\%) y se acota su alcance a disparador simulado de estación (no enclavamiento ISO~10218).
-\item \textbf{Soft Sensor recurrente DBP (Sesión 14), MATLAB/Simulink y verificación automática:} red recurrente entrenada por \textit{Dynamic Backpropagation} (\texttt{Softsensor2.m}) evaluada en \textbf{5 trayectorias no vistas ($40$--$150\,\text{g}$)} bajo ruido de encoder ($\sigma_q=0.0005\,\text{rad}$): \textbf{9.02\% $\pm$ 1.72\%} (peor caso 11.43\%; repetibilidad 3 semillas en $T_1$: 9.74\% $\pm$ 0.13\%), superando al diferenciador numérico (12.16\% $\pm$ 2.40\%), al MLP estático (12.24\% $\pm$ 2.75\%) y al observador dinámico nominal de Luenberger (121.97\% $\pm$ 62.96\% por sesgo de carga desconocida). Incluye suite MATLAB (\texttt{readmatrix}), \texttt{Control\_PID\_NO\_LINEAL\_3GDL.slx}, log ejecutable \texttt{results/test\_log\_completo.txt} y \textbf{94/94} pruebas automáticas aprobadas.
+\item \textbf{Soft Sensor recurrente DBP (Sesión 14), MATLAB/Simulink y verificación automática:} red recurrente entrenada por \textit{Dynamic Backpropagation} (\texttt{Softsensor2.m}) evaluada en \textbf{5 trayectorias no vistas ($40$--$150\,\text{g}$)} bajo ruido de encoder ($\sigma_q=0.0005\,\text{rad}$): \textbf{9.02\% $\pm$ 1.72\%} (peor caso 11.43\%; repetibilidad 3 semillas en $T_1$: 9.74\% $\pm$ 0.13\%), superando al diferenciador numérico (12.16\% $\pm$ 2.40\%), al MLP estático (12.24\% $\pm$ 2.75\%) y al observador dinámico nominal de Luenberger (121.97\% $\pm$ 62.96\% por sesgo de carga desconocida). Incluye suite MATLAB (\texttt{readmatrix}), \texttt{Control\_PID\_NO\_LINEAL\_3GDL.slx}, log ejecutable \texttt{results/test\_log\_completo.txt} y \textbf{109/109} pruebas automáticas aprobadas.
 \end{enumerate}
 
 \newpage
@@ -147,7 +147,7 @@ NSGA-II y polos ZOH & Corrida única, $K_v T=1.887$, sin análisis ZOH ni ciclo 
 Consistencia PDF$\leftrightarrow$Demo & PDF (1200 px / ORL / 0.88) contradecía Demo (128 rasgos / 0.60). & Identidad exacta: PDF, Demo GUI 3D y MATLAB cargan \texttt{modelo\_facial\_unificado.npz} (PCA-24 $\to$ MLP 25-12-5, umbral 0.60). \\
 Dataset e higiene & Carpetas desbalanceadas (10--20) con ráfaga \texttt{TIMEBURST} en Raquel. & Exactamente 10 fotos únicas/persona (7 dups eliminados, 0 fuga \texttt{TIMEBURST}), 4 líneas base, curva FAR/FRR (200 OOD) e IC Wilson 95\%. \\
 Red Dinámica (Ses.~14) & Omitida. & Soft Sensor DBP recurrente validado frente a diferenciador numérico y MLP estático. \\
-MATLAB, Simulink y Tests & 4/10 controladores, \texttt{dlmread}, sin \texttt{.slx}, sin código entregado. & 10/10 controladores en MATLAB (\texttt{readmatrix}), \texttt{Control\_PID\_NO\_LINEAL\_3GDL.slx}, código completo y 94/94 pruebas aprobadas. \\
+MATLAB, Simulink y Tests & 4/10 controladores, \texttt{dlmread}, sin \texttt{.slx}, sin código entregado. & 10/10 controladores en MATLAB (\texttt{readmatrix}), \texttt{Control\_PID\_NO\_LINEAL\_3GDL.slx}, código completo y 109/109 pruebas aprobadas. \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -620,7 +620,7 @@ Referencia RNN-DBP sobre señal sin ruido & 5.64\% $\pm$ 1.35\% & 7.34\% & 6.60\
 % ======================== SECCIÓN 6 ========================
 \section{Integración Multimodo, Suite MATLAB/Simulink y Pruebas Automáticas}
 \begin{sloppypar}
-La Figura~\ref{fig:arq} ilustra la arquitectura multimodo completa y la máquina de estados finita implementada en la Demo 3D (\texttt{src/demo\_gui.py}), que carga el archivo unificado \path{results/modelo_facial_unificado.npz} con umbral 0.60. La Tabla~\ref{tab:archivos} lista todos los artefactos ejecutables entregados en el repositorio, verificados por \textbf{94/94} pruebas automáticas (\texttt{tests/test\_suite\_completa.py}).
+La Figura~\ref{fig:arq} ilustra la arquitectura multimodo completa y la máquina de estados finita implementada en la Demo 3D (\texttt{src/demo\_gui.py}), que carga el archivo unificado \path{results/modelo_facial_unificado.npz} con umbral 0.60. La Tabla~\ref{tab:archivos} lista todos los artefactos ejecutables entregados en el repositorio, verificados por \textbf{109/109} pruebas automáticas (\texttt{tests/test\_suite\_completa.py}).
 \end{sloppypar}
 
 \begin{figure}[H]
@@ -630,25 +630,55 @@ La Figura~\ref{fig:arq} ilustra la arquitectura multimodo completa y la máquina
 \label{fig:arq}
 \end{figure}
 
+\subsection{Demostración Integrada en Simulink (DH, Lógica Difusa Mamdani y Red Dinámica DBP)}
+\begin{sloppypar}
+Para articular en un único entorno ejecutable de \textbf{MATLAB Online / Simulink} todos los métodos del curso (Sesiones~10, 13 y 14) sin dependencias de toolboxes de pago ni compilador~C, se construyó \path{matlab/Sistema_Integrado_3GDL_Simulink.slx} (55 bloques estándar, paso fijo \texttt{ode4} a $1\,\text{ms}$, cero lazos algebraicos, $7/7$ bloques \texttt{Mux} homogéneos en tasa mediante \texttt{Rate Transition} y constructor nativo reproducible \path{Construir_Simulink_3GDL_Integrado.m}):
+\begin{itemize}
+\item \textbf{Supervisor Difuso Mamdani sobre salidas del MLP facial} (\path{f_fuzzy_supervisor_facial.m}, algoritmo puro estilo \path{fuzzycarz_modificado.m} con $3\times 3$ reglas y centroide de 201 puntos sobre confianza $c_1$ y margen $\Delta p = p_1 - p_2$): reduce el FAR en los 200 patrones OOD sintéticos de $8.50\%$ (umbral fijo $0.60$) a \textbf{6.00\%} ($94.0\%$ de rechazo), logra \textbf{10/10 (100.0\%)} de precisión condicional en autorizaciones de Val-15, bloquea automáticamente la única muestra ambigua/errónea (\texttt{\#14}, $u_{\text{fuzzy}}=0.160$) reteniendo el brazo en $q_{\text{home}}$, y modula suavemente la velocidad en certeza moderada (\texttt{Yasmin \#13}, modo \texttt{CAUTELA} $v=75\%$, elevando el ciclo térmico permitido de $27.7\%$ a $29.6\%$).
+\item \textbf{Controlador conmutable a 200 Hz} (\path{f_control_3gdl_simulink.m}): alterna en vivo entre \texttt{Modo 1} (PID No Lineal Lyapunov, $3.36\,\text{mm}$ a $150\,\text{g}$), \texttt{Modo 2} (\textbf{PID Difuso Mamdani-Lyapunov}, \path{f_fuzzy_pid_mamdani_ganancias.m}, ganancias adaptativas $K_p \in [22, 34/28]$, $K_i \in [1.8, 2.4]$, $K_v \in [0.28, 0.32/0.28]$ certificadas por Lyapunov sin $F_v$ hasta $150\,\text{g}$ con margen $1.12\times$, logrando \textbf{3.04 mm} y $0.63^\circ$ RMS a $150\,\text{g}$, aprobando \textbf{8/8} escenarios y \textbf{12/12} barridos con $0.0\%$ de saturación en $7/8$ escenarios y $16.88\%$ transitoria en $E_3$) y \texttt{Modo 3} (CTC-PID NSGA-II, $0.62\,\text{mm}$, $0.0\%$ saturación).
+\item \textbf{Red Neuronal Dinámica Soft Sensor DBP a 100 Hz en vivo} (\path{f_softsensor_dbp_paso.m}): lazo recurrente visible mediante \texttt{Unit Delay} ($x_{\text{rec}}(k-1)$, $q_2(k-1)$, $\tau_2(k-1)$ inicializados en reposo) sobre encoder AX-12A ruidoso ($\sigma_q=0.0005\,\text{rad}$), alcanzando \textbf{8.57\%--8.90\%} de error relativo en modo nominal frente a $13.17\%$--$13.26\%$ del diferenciador numérico en el \path{Scope_SoftSensor_DBP}.
+\end{itemize}
+\end{sloppypar}
+
 \begin{table}[H]
 \centering
 \scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Resultados verificados de la demostración integrada en Simulink (planta 3 GDL con carga real de $150\,\text{g}$).}
+\label{tab:simulink_integrado}
+\begin{tabular}{p{6.4cm}ccccc}
+\toprule
+\textbf{Escenario en Simulink ($150\,\text{g}$)} & \textbf{Err. [mm]} & \textbf{RMS [$^\circ$]} & \textbf{Sat. [\%]} & \textbf{$D_{\max}$ [\%]} & \textbf{DBP/Diff [\%]} \\
+\midrule
+Modo 1: PID-Lyapunov (\texttt{Amit \#1}, NOMINAL $v=100\%$) & 3.36 & 0.68 & 0.0 & 27.7 & 8.90 / 13.26 \\
+Modo 2: PID-Difuso Mamdani (\texttt{Amit \#1}, NOMINAL $v=100\%$) & \textbf{3.04} & \textbf{0.63} & \textbf{0.0} & 27.7 & \textbf{8.88} / 13.26 \\
+Modo 3: CTC-PID NSGA-II (\texttt{Amit \#1}, NOMINAL $v=100\%$) & \textbf{0.62} & \textbf{0.48} & \textbf{0.0} & 27.9 & \textbf{8.57} / 13.17 \\
+Modo 2: PID-Difuso (\texttt{Yasmin \#13}, CAUTELA $v=75\%$) & 2.90 & 0.56 & 0.0 & \textbf{29.6} & \textbf{10.91} / 16.03 \\
+Modo 2: Bloqueo Fuzzy (\texttt{Muestra \#14}, $u_{\text{fuzzy}}=0.160$) & $q_{\text{home}}$ & 0.00 & 0.0 & --- & Estacionario \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
 \caption{Inventario de artefactos ejecutables entregados en el proyecto (Python, MuJoCo, MATLAB y Simulink).}
 \label{tab:archivos}
-\begin{tabular}{p{5.8cm} p{9.1cm}}
+\begin{tabular}{p{6.4cm} p{8.6cm}}
 \toprule
 \textbf{Archivo / Carpeta} & \textbf{Función verificada} \\
 \midrule
-\texttt{EJECUTAR\_DEMO.bat} / \texttt{src/demo\_gui.py} & Demo interactiva 3D MuJoCo + MLP facial unificado (umbral 0.60) + 10 controladores + carga configurable ($0/50/150\,\text{g}$). \\
-\texttt{models/brazo\_3d\_exacto.xml} & Modelo digital de simulación 3D MuJoCo (verificación de software) con masas exactas Conejo Benítez (2021) y 5 estaciones. \\
-\texttt{src/dinamica\_3gdl.py}, \texttt{controladores\_10.py} & DH, CI, Jacobiano, Euler-Lagrange exacto, Lyapunov, 10 leyes, 8 escenarios y 12 barridos. \\
-\texttt{src/optimizador\_nsga2.py}, \texttt{enriquecer\_metricas\_control.py} & NSGA-II multi-semilla ($5\times 16\times 15=1200$), análisis ZOH exacto y ciclo térmico $D_{\max}$. \\
-\texttt{src/dataset\_caras.py}, \texttt{red\_neuronal\_caras.py} & Dataset deduplicado ($5\times 10=50$), 7 prácticas anti-sobreajuste, 6 casos, 4 baselines, FAR/FRR (200 OOD). \\
-\texttt{src/red\_dinamica\_softsensor.py} & Soft Sensor recurrente DBP (Sesión~14) + líneas base. \\
-\texttt{matlab/principal\_verificacion\_10\_controladores.m} & Verificación independiente en MATLAB de los 10 controladores y Lyapunov (\texttt{readmatrix}, sin \texttt{dlmread}). \\
-\texttt{matlab/Control\_PID\_NO\_LINEAL\_3GDL.slx} & Modelo Simulink del control PID no lineal para el brazo de 3 GDL. \\
-\texttt{matlab/Neuronreconocecaras\_Equipo10.m}, \texttt{Neuroncarasvalida\_Equipo10.m}, \texttt{Ejecutar\_6\_Casos\_Caras\_Equipo.m}, \texttt{Softsensor\_3GDL\_DBP.m} & Réplicas ejecutables en MATLAB de reconocimiento facial (7 controles anti-sobreajuste), 6 casos y DBP (Sesión~14). \\
-\texttt{tests/test\_suite\_completa.py} & \textbf{94/94} pruebas automáticas (0 fallas, 0 errores) y log ejecutable \texttt{results/test\_log\_completo.txt}. \\
+\path{EJECUTAR_DEMO.bat} / \path{src/demo_gui.py} & Demo interactiva 3D MuJoCo + MLP facial unificado (umbral 0.60) + 10 controladores + carga configurable ($0/50/150\,\text{g}$). \\
+\path{models/brazo_3d_exacto.xml} & Modelo digital de simulación 3D MuJoCo (verificación de software) con masas exactas Conejo Benítez (2021) y 5 estaciones. \\
+\path{src/dinamica_3gdl.py}, \path{controladores_10.py} & DH, CI, Jacobiano, Euler-Lagrange exacto, Lyapunov, 10 leyes, 8 escenarios y 12 barridos. \\
+\path{src/optimizador_nsga2.py}, \path{enriquecer_metricas_control.py} & NSGA-II multi-semilla ($5\times 16\times 15=1200$), análisis ZOH exacto y ciclo térmico $D_{\max}$. \\
+\path{src/dataset_caras.py}, \path{red_neuronal_caras.py} & Dataset deduplicado ($5\times 10=50$), 7 prácticas anti-sobreajuste, 6 casos, 4 baselines, FAR/FRR (200 OOD). \\
+\path{src/red_dinamica_softsensor.py} & Soft Sensor recurrente DBP (Sesión~14) + líneas base. \\
+\path{matlab/Sistema_Integrado_3GDL_Simulink.slx}, \path{Construir_Simulink_3GDL_Integrado.m}, \path{Ejecutar_Demo_Simulink_Integrado.m} & Demostración integrada en MATLAB Online / Simulink (55 bloques, MLP facial + Supervisor Difuso Mamdani + Control conmutable 200~Hz + Planta DH + Soft Sensor DBP 100~Hz, 0 toolboxes pagos). \\
+\path{matlab/Modelo_Dinamico_Simbolico_DH_Lyapunov.m}, \path{Control_PID_NO_LINEAL_3GDL.slx} & Derivación simbólica exclusiva con \texttt{DHL}, certificación Lyapunov ($K_p=22, K_i=1.8/2.4, K_v=0.28$) y modelo Simulink de respuesta al escalón 3~GDL. \\
+\path{matlab/principal_verificacion_10_controladores.m}, \path{Neuronreconocecaras_Equipo10.m}, \path{Neuroncarasvalida_Equipo10.m}, \path{Ejecutar_6_Casos_Caras_Equipo.m}, \path{Softsensor_3GDL_DBP.m} & Verificación independiente en MATLAB de 10 controladores, MLP facial (7 controles anti-sobreajuste), 6 casos y Soft Sensor DBP (\texttt{readmatrix}, sin \texttt{dlmread}). \\
+\path{tests/test_suite_completa.py} & \textbf{109/109} pruebas automáticas (0 fallas, 0 errores) y log ejecutable \path{results/test_log_completo.txt}. \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -706,13 +736,13 @@ Unidad 1 (Cinemática) & DH, $T_3^0$, CI, Jacobiano, Yoshikawa & \texttt{dinamic
 Unidad 2 (Trayectorias) & Escalón/Lineal/Cúbica/Quíntica, CLIK-DLS & \texttt{generar\_extras\_informe.py}, \texttt{controladores\_10.py} & Sec.~3.1 \\
 Unidad 3 (Dinámica/Control) & Lagrange, Lyapunov, 10 leyes, Simulink, NSGA-II & \texttt{controladores\_10.py}, \texttt{optimizador\_nsga2.py}, \texttt{.slx} & Sec.~2.3, 3 \\
 Unidad 4 (Redes Neuronales) & MLP Batch 7 prácticas, 6 casos, DBP Soft Sensor & \texttt{red\_neuronal\_caras.py}, \texttt{red\_dinamica\_softsensor.py} & Sec.~4, 5 \\
-Integración y Calidad & MuJoCo 3D, GUI, 94 pruebas automáticas & \texttt{demo\_gui.py}, \texttt{test\_suite\_completa.py} & Sec.~6, 7 \\
+Integración y Calidad & MuJoCo 3D, GUI, 109 pruebas automáticas & \texttt{demo\_gui.py}, \texttt{test\_suite\_completa.py} & Sec.~6, 7 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{sloppypar}
-\noindent\textbf{Evidencia reproducible de verificación automática (94/94 OK):} la ejecución íntegra de \texttt{python tests/test\_suite\_completa.py} se archiva sin edición en \path{results/test_log_completo.txt} (y resumen en \path{results/test_summary.json}), cubriendo 5 suites: \texttt{Test01} Dataset Balanceado (10 pruebas: balance $5\times 10$, 0 fuga \texttt{TIMEBURST}), \texttt{Test02} Cinemática y Dinámica Exacta (13 pruebas: DH, CI, Jacobiano, pasividad, Lyapunov y concordancia MuJoCo), \texttt{Test03} Diez Controladores y NSGA-II (43 pruebas: 10 controladores, 8 escenarios, 5 semillas NSGA-II y estabilidad ZOH), \texttt{Test04} Redes Neuronales y Soft Sensor (17 pruebas: 6 casos, derivadas, baselines, FAR/FRR 200 OOD y DBP multi-trayectoria + observador) y \texttt{Test05} Entregables MATLAB/Simulink y Figuras (11 pruebas: MATLAB sin \texttt{dlmread}, \texttt{.slx}, 4 referencias, 0\% saturación 20/20 en \texttt{\#8}/\texttt{\#10}, cero fuga RBF y 10 figuras 300 DPI).
+\noindent\textbf{Evidencia reproducible de verificación automática (109/109 OK):} la ejecución íntegra de \texttt{python tests/test\_suite\_completa.py} se archiva sin edición en \path{results/test_log_completo.txt} (y resumen en \path{results/test_summary.json}), cubriendo 6 suites: \texttt{Test01} Dataset Balanceado (10 pruebas: balance $5\times 10$, 0 fuga \texttt{TIMEBURST}), \texttt{Test02} Cinemática y Dinámica Exacta (13 pruebas: DH, CI, Jacobiano, pasividad, Lyapunov y concordancia MuJoCo), \texttt{Test03} Diez Controladores y NSGA-II (43 pruebas: 10 controladores, 8 escenarios, 5 semillas NSGA-II y estabilidad ZOH), \texttt{Test04} Redes Neuronales y Soft Sensor (17 pruebas: 6 casos, derivadas, baselines, FAR/FRR 200 OOD y DBP multi-trayectoria + observador), \texttt{Test05} Entregables MATLAB/Simulink y Figuras (11 pruebas: MATLAB sin \texttt{dlmread}, \texttt{.slx}, 4 referencias, 0\% saturación 20/20 en \texttt{\#8}/\texttt{\#10}, cero fuga RBF y 10 figuras 300 DPI) y \texttt{Test06} Integración Simulink + Lógica Difusa Mamdani + DBP (15 pruebas: validez XML y topología de 55 bloques, 0 solapamientos, 0 lazos algebraicos, homogeneidad de tasas en 7/7 \texttt{Mux}, paridad con el constructor nativo, FAR difuso $\le 6.0\%$ y bloqueo de muestra \texttt{\#14}, PID Difuso Mamdani-Lyapunov 8/8 y 12/12, y Soft Sensor DBP a 100~Hz con \texttt{Unit Delay}).
 \end{sloppypar}
 
 % ======================== ANEXO B ========================

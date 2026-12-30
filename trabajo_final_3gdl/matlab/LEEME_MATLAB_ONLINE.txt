@@ -1,0 +1,42 @@
+GUIA RAPIDA DE EJECUCION EN MATLAB ONLINE (SIN TOOLBOXES PAGOS)
+==================================================================
+Grupo 2 — Robotica y Sistemas Autonomos (UNI · MIA-401)
+
+1. Subir la carpeta del proyecto (manteniendo juntas las subcarpetas `matlab/`
+   y `data/datos_matlab/`) a MATLAB Drive / MATLAB Online.
+
+2. Abrir la carpeta `matlab/` en el Current Folder de MATLAB Online.
+
+3. DEMOSTRACION INTEGRAL (1 CLIC):
+   Ejecutar en Command Window:
+       >> Ejecutar_Demo_Simulink_Integrado
+
+   Este script ejecuta automaticamente:
+     - MLP Facial (25-12-5, Sigmoidea 2 + Bias) sobre las 15 muestras no vistas
+     - Supervisor Difuso Mamdani (estilo fuzzycarz_modificado.m) -> Autorizacion y Velocidad
+     - Simulacion en Simulink (`Sistema_Integrado_3GDL_Simulink.slx`) a 150 g:
+         Modo 1: PID No Lineal Certificado por Lyapunov (Sesion 10)
+         Modo 2: PID Difuso Mamdani-Lyapunov (Sesion 14 + Sesion 10)
+         Modo 3: CTC-PID Robusto NSGA-II
+         + Modo Cautela (Yasmin #13) y Bloqueo Seguro (muestra #14)
+     - Red Neuronal Dinamica Soft Sensor DBP en vivo a 100 Hz dentro de Simulink
+     - Genera 4 figuras y deja abierto el diagrama Simulink listo para presionar RUN.
+
+4. CAMBIAR ESCENARIO EN VIVO DESDE COMMAND WINDOW Y CORRER EN SIMULINK:
+       >> sim_cargar_config_3gdl(1, 2, 0.150)   % Amit (#1), Modo 2 Fuzzy-PID, 150 g
+       >> sim_cargar_config_3gdl(10, 2, 0.150)  % Raquel (#10), Modo 2 Fuzzy-PID, 150 g
+       >> sim_cargar_config_3gdl(13, 2, 0.150)  % Yasmin (#13, CAUTELA v=75%), 150 g
+       >> sim_cargar_config_3gdl(14, 2, 0.150)  % Muestra ambigua (#14, BLOQUEADO)
+       >> sim_cargar_config_3gdl(1, 1, 0.150)   % Amit (#1), Modo 1 PID-Lyapunov (S10)
+       >> sim_cargar_config_3gdl(1, 3, 0.150)   % Amit (#1), Modo 3 CTC-PID NSGA-II
+   Luego presionar RUN en `Sistema_Integrado_3GDL_Simulink.slx` y abrir los 4 Scopes.
+
+5. OTROS SCRIPTS COMPLEMENTARIOS EN ESTA CARPETA:
+   - Modelo_Dinamico_Simbolico_DH_Lyapunov.m  (Derivacion simbolica DHL + Lyapunov 0/50/150 g)
+   - Control_PID_NO_LINEAL_3GDL.slx           (Respuesta al escalon 3 GDL estilo Sesion 10)
+   - Construir_Simulink_3GDL_Integrado.m      (Reconstruye nativamente el .slx si se requiere)
+   - Softsensor_3GDL_DBP.m                    (Entrenamiento DBP recurrente estilo Softsensor2.m)
+   - Neuronreconocecaras_Equipo10.m           (Entrenamiento MLP facial con 7 practicas)
+   - Neuroncarasvalida_Equipo10.m             (Validacion en 15 fotos no vistas)
+   - Ejecutar_6_Casos_Caras_Equipo.m          (6 combinaciones activacion x bias)
+   - principal_verificacion_10_controladores.m (Comparativa de los 10 controladores)

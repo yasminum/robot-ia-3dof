@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-test_suite_completa.py — Suite de 94 pruebas automáticas verificables (unittest)
+test_suite_completa.py — Suite de 109 pruebas automáticas verificables (unittest)
 para el Trabajo Final de Robótica y Sistemas Autónomos (Grupo 2 UNI · MIA-401).
 """
 from __future__ import annotations
@@ -422,6 +422,471 @@ class Test05EntregablesMatlabSimulinkYFiguras(unittest.TestCase):
     def test_lanzador_demo_existe(self):
         self.assertTrue((ROOT / "EJECUTAR_DEMO.bat").is_file())
         self.assertTrue((ROOT / "src" / "demo_gui.py").is_file())
+
+
+class Test06IntegracionSimulinkFuzzyDBP(unittest.TestCase):
+    """Verificación estructural, XML y numérica del sistema integrado Simulink + Fuzzy + DBP."""
+
+    @classmethod
+    def setUpClass(cls):
+        import zipfile
+        import xml.etree.ElementTree as ET
+        cls.zipfile = zipfile
+        cls.ET = ET
+        cls.mat_dir = ROOT / "matlab"
+        cls.dm_dir = ROOT / "data" / "datos_matlab"
+        cls.slx_int = cls.mat_dir / "Sistema_Integrado_3GDL_Simulink.slx"
+        cls.slx_pid = cls.mat_dir / "Control_PID_NO_LINEAL_3GDL.slx"
+
+    def test_archivos_simulink_integrados_existen(self):
+        req = [
+            "Sistema_Integrado_3GDL_Simulink.slx",
+            "Construir_Simulink_3GDL_Integrado.m",
+            "Ejecutar_Demo_Simulink_Integrado.m",
+            "sim_cargar_config_3gdl.m",
+            "f_reconocer_rostro_mlp.m",
+            "f_fuzzy_supervisor_facial.m",
+            "f_fuzzy_pid_mamdani_ganancias.m",
+            "f_trayectoria_3gdl.m",
+            "f_control_3gdl_simulink.m",
+            "f_planta_3gdl_simulink.m",
+            "f_error_cartesiano_dh.m",
+            "f_ruido_encoder_dbp.m",
+            "f_softsensor_dbp_paso.m",
+            "LEEME_MATLAB_ONLINE.txt",
+        ]
+        for fn in req:
+            self.assertTrue((self.mat_dir / fn).is_file(), f"Falta {fn}")
+
+    def test_slx_integrado_xml_valido_y_cero_dependencias_externas(self):
+        with self.zipfile.ZipFile(self.slx_int, "r") as z:
+            names = z.namelist()
+            self.assertIn("simulink/systems/system_root.xml", names)
+            self.assertIn("simulink/configSet0.xml", names)
+            for fn in names:
+                if fn.endswith(".xml") or fn.endswith(".rels"):
+                    self.ET.fromstring(z.read(fn))
+            gi = self.ET.fromstring(z.read("simulink/graphicalInterface.xml"))
+            ext_refs = [p.text for p in gi.findall("P") if p.attrib.get("Name") == "NumExternalFileReferences"]
+            self.assertEqual(ext_refs, ["0"])
+            cfg = z.read("simulink/configSet0.xml").decode("utf-8")
+            self.assertIn('<P Name="SolverName">ode4</P>', cfg)
+            self.assertIn('<P Name="FixedStep">0.001</P>', cfg)
+
+    def test_slx_integrado_topologia_cero_solapamiento_y_cero_lazo_algebraico(self):
+        with self.zipfile.ZipFile(self.slx_int, "r") as z:
+            root = self.ET.fromstring(z.read("simulink/systems/system_root.xml"))
+        blocks = root.findall("Block")
+        self.assertEqual(len(blocks), 55)
+        bmap = {}
+        rects = []
+        for b in blocks:
+            sid = int(b.attrib["SID"])
+            btype = b.attrib["BlockType"]
+            pc = b.find("PortCounts")
+            nin = int(pc.attrib.get("in", "0")) if pc is not None else 0
+            nout = int(pc.attrib.get("out", "0")) if pc is not None else 0
+            pos_txt = [p.text for p in b.findall("P") if p.attrib.get("Name") == "Position"][0]
+            pos = [int(x.strip()) for x in pos_txt.strip("[]").split(",")]
+            bmap[sid] = (b.attrib["Name"], btype, nin, nout)
+            rects.append((b.attrib["Name"], pos))
+        # Cero solapamiento entre bloques
+        for i in range(len(rects)):
+            x1a, y1a, x2a, y2a = rects[i][1]
+            for j in range(i + 1, len(rects)):
+                x1b, y1b, x2b, y2b = rects[j][1]
+                overlap = not (x2a <= x1b or x2b <= x1a or y2a <= y1b or y2b <= y1a)
+                self.assertFalse(overlap, f"Solapamiento: {rects[i][0]} y {rects[j][0]}")
+        # Verificar conexiones y grafo sin ciclos algebraicos (cortando Integrator/UnitDelay)
+        adj = {sid: [] for sid in bmap}
+        used_in, used_out = set(), set()
+        for ln in root.findall("Line"):
+            src = [p.text for p in ln.findall("P") if p.attrib.get("Name") == "Src"][0]
+            s_id, s_p = int(src.split("#")[0]), int(src.split(":")[1])
+            used_out.add((s_id, s_p))
+            dsts = [p.text for p in ln.findall("P") if p.attrib.get("Name") == "Dst"]
+            for br in ln.findall("Branch"):
+                dsts.extend([p.text for p in br.findall("P") if p.attrib.get("Name") == "Dst"])
+            for dst in dsts:
+                d_id, d_p = int(dst.split("#")[0]), int(dst.split(":")[1])
+                used_in.add((d_id, d_p))
+                if bmap[s_id][1] not in ("Integrator", "UnitDelay"):
+                    adj[s_id].append(d_id)
+        for sid, (nm, _, nin, nout) in bmap.items():
+            for p in range(1, nin + 1):
+                self.assertIn((sid, p), used_in, f"Entrada sin conectar: {nm}#{p}")
+            for p in range(1, nout + 1):
+                self.assertIn((sid, p), used_out, f"Salida sin conectar: {nm}#{p}")
+        vis = {}
+        def has_cycle(u):
+            vis[u] = 1
+            for nxt in adj[u]:
+                if vis.get(nxt, 0) == 1 or (vis.get(nxt, 0) == 0 and has_cycle(nxt)):
+                    return True
+            vis[u] = 2
+            return False
+        for sid in bmap:
+            if vis.get(sid, 0) == 0:
+                self.assertFalse(has_cycle(sid), "Lazo algebraico detectado en el modelo Simulink")
+
+    def test_slx_pid_3gdl_actualizado_con_ganancias_lyapunov(self):
+        with self.zipfile.ZipFile(self.slx_pid, "r") as z:
+            for fn in z.namelist():
+                if fn.endswith(".xml") or fn.endswith(".rels"):
+                    self.ET.fromstring(z.read(fn))
+            root = self.ET.fromstring(z.read("simulink/systems/system_root.xml"))
+        gains = {}
+        for b in root.findall(".//Block"):
+            if b.attrib.get("BlockType") == "Gain":
+                gval = [p.text for p in b.findall("P") if p.attrib.get("Name") == "Gain"][0]
+                gains[b.attrib["Name"]] = gval
+        for nm in ("Gain", "Gain2", "Gain6"):
+            self.assertEqual(gains[nm], "22")
+        for nm in ("Gain4", "Gain5", "Gain8"):
+            self.assertEqual(gains[nm], "1.8")
+        for nm in ("Gain1", "Gain3", "Gain7"):
+            self.assertEqual(gains[nm], "0.28")
+
+    def test_cero_toolboxes_pagos_ni_rotx_en_matlab(self):
+        for p in self.mat_dir.glob("*.m"):
+            txt = p.read_text(encoding="utf-8", errors="ignore")
+            for forbidden in ("dlmread", "rotx(", "readfis", "evalfis"):
+                self.assertNotIn(forbidden, txt, f"{p.name} usa función restringida {forbidden}")
+
+    def test_pesos_dbp_exportados_coinciden_con_npz(self):
+        ss = np.load(ROOT / "results" / "softsensor_dbp.npz")
+        v_csv = np.loadtxt(self.dm_dir / "softsensor_dbp_v.csv", delimiter=",")
+        w_csv = np.loadtxt(self.dm_dir / "softsensor_dbp_w.csv", delimiter=",").reshape(-1, 1)
+        c_csv = np.loadtxt(self.dm_dir / "softsensor_dbp_c.csv", delimiter=",")
+        a_csv = np.loadtxt(self.dm_dir / "softsensor_dbp_a.csv", delimiter=",")
+        self.assertTrue(np.allclose(ss["v"], v_csv, atol=1e-6))
+        self.assertTrue(np.allclose(ss["w"], w_csv, atol=1e-6))
+        self.assertTrue(np.allclose(ss["c"], c_csv, atol=1e-6))
+        self.assertTrue(np.allclose(ss["a"], a_csv, atol=1e-6))
+
+    def test_envolvente_fuzzy_mamdani_certificada_por_lyapunov_hasta_150g(self):
+        rows = lyapunov_certification(ArmParams(), Kp=22.0, Ki=2.4, Kv=0.28)
+        for r in rows:
+            self.assertTrue(r["cumple_Kp_gt_Kg"])
+            self.assertTrue(r["cumple_Kv_sin_fricción"])
+
+    def test_supervisor_difuso_facial_mejora_far_y_bloquea_muestra_14(self):
+        from PIL import Image
+        from red_neuronal_caras import _generate_200_ood_descriptors
+
+        def trap(x, a, b, c, d):
+            if x <= a or x >= d: return 0.0
+            if b <= x <= c: return 1.0
+            return (x - a)/(b - a) if x < b else (d - x)/(d - c)
+
+        u_grid = np.linspace(0.0, 1.0, 201)
+        mf_o = [
+            np.array([trap(u, -0.1, 0.0, 0.20, 0.42) for u in u_grid]),
+            np.array([trap(u, 0.40, 0.58, 0.68, 0.82) for u in u_grid]),
+            np.array([trap(u, 0.72, 0.86, 1.00, 1.10) for u in u_grid]),
+        ]
+        reg = [[1, 1, 1], [1, 2, 3], [1, 3, 3]]
+
+        def sup(c1, dp):
+            mc = [trap(c1, -0.1, 0.0, 0.46, 0.62), trap(c1, 0.54, 0.64, 0.72, 0.82), trap(c1, 0.74, 0.84, 1.00, 1.10)]
+            md = [trap(dp, -0.1, 0.0, 0.26, 0.42), trap(dp, 0.34, 0.46, 0.56, 0.68), trap(dp, 0.58, 0.72, 1.00, 1.10)]
+            agg = np.zeros_like(u_grid)
+            for ic in range(3):
+                for id_ in range(3):
+                    w_r = min(mc[ic], md[id_])
+                    if w_r > 0:
+                        agg = np.maximum(agg, np.minimum(w_r, mf_o[reg[ic][id_] - 1]))
+            uc = float(np.sum(u_grid * agg) / max(np.sum(agg), 1e-12))
+            return uc, uc >= 0.55
+
+        mod = np.load(ROOT / "results" / "modelo_facial_unificado.npz", allow_pickle=True)
+        Z_val = np.loadtxt(self.dm_dir / "Z_val_pca24.csv", delimiter=",")
+        Y_val = np.loadtxt(self.dm_dir / "Y_val_orig.csv", delimiter=",")
+
+        def probs(Z):
+            Xb = np.hstack([Z, np.ones((len(Z), 1))])
+            n = 2.0 / (1.0 + np.exp(-np.clip(Xb @ mod["v"], -30, 30))) - 1.0
+            out = n @ mod["w"]
+            z = 4.5 * (out - np.max(out, axis=1, keepdims=True))
+            e = np.exp(np.clip(z, -30, 30))
+            return e / np.sum(e, axis=1, keepdims=True)
+
+        Pv = probs(Z_val)
+        aut_ok, aut_tot = 0, 0
+        for i in range(len(Pv)):
+            ps = np.sort(Pv[i])[::-1]
+            _, aut = sup(ps[0], ps[0] - ps[1])
+            if i == 13:  # muestra #14 (único error de Val-15)
+                self.assertFalse(aut, "Muestra ambigua #14 debe ser bloqueada por el supervisor difuso")
+            if aut:
+                aut_tot += 1
+                aut_ok += int(np.argmax(Pv[i]) == np.argmax(Y_val[i]))
+        self.assertEqual(aut_tot, 10)
+        self.assertEqual(aut_ok, 10)
+
+        # Verificar mejora de FAR en los 200 patrones OOD oficiales
+        ds = np.load(ROOT / "data" / "dataset_caras_50.npz", allow_pickle=True)
+        pil_all = [Image.open(ROOT / "data" / "imagenes_seleccionadas" / str(rel)).convert("RGB") for rel in ds["files"]]
+        X_ood = _generate_200_ood_descriptors(pil_all, seed=777)
+        Z_ood = ((X_ood - mod["pca_mean"]) @ mod["pca_components"]) / mod["pca_scale"]
+        P_ood = probs(Z_ood)
+        ps_ood = np.sort(P_ood, axis=1)[:, ::-1]
+        far_hard = 100.0 * float(np.mean(ps_ood[:, 0] >= 0.60))
+        far_fuz = 100.0 * float(np.mean([sup(ps_ood[i, 0], ps_ood[i, 0] - ps_ood[i, 1])[1] for i in range(len(ps_ood))]))
+        self.assertLess(far_fuz, far_hard)
+        self.assertLessEqual(far_fuz, 6.5)
+
+    def test_fuzzy_pid_mamdani_supera_pid_lyapunov_en_150g_con_cero_saturacion(self):
+        from dinamica_3gdl import fast_rk4_substeps
+
+        def trap(x, a, b, c, d):
+            if x <= a or x >= d: return 0.0
+            if b <= x <= c: return 1.0
+            return (x - a)/(b - a) if x < b else (d - x)/(d - c)
+
+        sg = np.linspace(0.0, 1.0, 101)
+        mfs = [
+            np.array([trap(s, -0.1, 0.0, 0.10, 0.45) for s in sg]),
+            np.array([trap(s, 0.25, 0.50, 0.50, 0.75) for s in sg]),
+            np.array([trap(s, 0.55, 0.90, 1.00, 1.10) for s in sg]),
+        ]
+        rkp = [[1, 1, 2], [2, 2, 3], [3, 3, 3]]
+        rki = [[3, 2, 1], [3, 2, 1], [2, 1, 1]]
+        rkv = [[1, 2, 3], [1, 2, 3], [2, 2, 3]]
+
+        def gains(ea, eda, j):
+            en, dn = min(1.0, ea / 0.15), min(1.0, eda / 1.00)
+            me = [trap(en, -0.1, 0.0, 0.10, 0.45), trap(en, 0.20, 0.50, 0.50, 0.80), trap(en, 0.55, 0.85, 1.00, 1.10)]
+            md = [trap(dn, -0.1, 0.0, 0.10, 0.45), trap(dn, 0.20, 0.50, 0.50, 0.80), trap(dn, 0.55, 0.85, 1.00, 1.10)]
+            akp = np.zeros_like(sg); aki = np.zeros_like(sg); akv = np.zeros_like(sg)
+            for ie in range(3):
+                for id_ in range(3):
+                    wr = min(me[ie], md[id_])
+                    if wr > 0:
+                        akp = np.maximum(akp, np.minimum(wr, mfs[rkp[ie][id_] - 1]))
+                        aki = np.maximum(aki, np.minimum(wr, mfs[rki[ie][id_] - 1]))
+                        akv = np.maximum(akv, np.minimum(wr, mfs[rkv[ie][id_] - 1]))
+            skp = float(np.sum(sg * akp) / max(np.sum(akp), 1e-12))
+            ski = float(np.sum(sg * aki) / max(np.sum(aki), 1e-12))
+            skv = float(np.sum(sg * akv) / max(np.sum(akv), 1e-12))
+            if j < 2:
+                return 22.0 + 12.0 * skp, 1.80 + 0.60 * ski, 0.28 + 0.04 * skv
+            return 22.0 + 6.0 * skp, 1.80 + 0.60 * ski, 0.28
+
+        p_nom = ArmParams()
+        p_150 = p_nom.with_uncertainty(payload=0.150)
+        traj = make_pick_place_trajectory(p_nom, TEAM_STATIONS["Amit"], duration=1.60)
+        dt = 0.005; N = int(round(1.95 / dt))
+        q = Q_HOME.copy(); dq = np.zeros(3); ei = np.zeros(3)
+        sat = 0
+        for k in range(N + 1):
+            t = k * dt
+            qd, dqd, _ = traj(t)
+            e, ed = qd - q, dqd - dq
+            ei = np.clip(ei + (np.tanh(4.0 * e) / 4.0) * dt, -0.45, 0.45)
+            kp = np.zeros(3); ki = np.zeros(3); kv = np.zeros(3)
+            for j in range(3):
+                kp[j], ki[j], kv[j] = gains(abs(e[j]), abs(ed[j]), j)
+            u = kp * e + ki * ei + kv * ed + gravity_vector(p_nom, q)
+            if np.any(np.abs(u) > p_150.tau_max):
+                sat += 1
+            tau = np.clip(u, -p_150.tau_max, p_150.tau_max)
+            if k < N:
+                q, dq = fast_rk4_substeps(p_150, q, dq, tau, t, dt, n_sub=5)
+        err_mm = float(np.linalg.norm(fk(p_150, traj(1.95)[0]) - fk(p_150, q)) * 1000.0)
+        self.assertEqual(sat, 0)
+        self.assertLess(err_mm, 3.10)
+
+    def test_softsensor_dbp_en_vivo_con_unit_delay_supera_diferenciador(self):
+        from dinamica_3gdl import fast_rk4_substeps
+
+        p_nom = ArmParams()
+        p_150 = p_nom.with_uncertainty(payload=0.150)
+        v_dbp = np.loadtxt(self.dm_dir / "softsensor_dbp_v.csv", delimiter=",")
+        w_dbp = np.loadtxt(self.dm_dir / "softsensor_dbp_w.csv", delimiter=",").reshape(-1, 1)
+        c_dbp = np.loadtxt(self.dm_dir / "softsensor_dbp_c.csv", delimiter=",")
+        a_dbp = np.loadtxt(self.dm_dir / "softsensor_dbp_a.csv", delimiter=",")
+        kq, kdq, kt, kv = np.loadtxt(self.dm_dir / "softsensor_dbp_scales.csv", delimiter=",")
+        nv = np.loadtxt(self.dm_dir / "encoder_noise_ax12a.csv", delimiter=",")
+
+        traj = make_pick_place_trajectory(p_nom, TEAM_STATIONS["Amit"], duration=1.60)
+        q = Q_HOME.copy(); dq = np.zeros(3); ei = np.zeros(3)
+        x_rec = 0.0; q2_prev = float(Q_HOME[1]); tau2_prev = float(gravity_vector(p_150, Q_HOME)[1])
+        reals, hats, diffs = [], [], []
+        dt = 0.005; N = int(round(1.95 / dt))
+        for k in range(N + 1):
+            t = k * dt
+            qd, dqd, _ = traj(t)
+            e, ed = qd - q, dqd - dq
+            ei = np.clip(ei + (np.tanh(4.0 * e) / 4.0) * dt, -0.35, 0.35)
+            tau = np.clip(22.0 * e + 1.8 * ei + 0.28 * ed + gravity_vector(p_nom, q), -p_150.tau_max, p_150.tau_max)
+            if k % 2 == 0:
+                q2m = float(q[1] + nv[min(len(nv) - 1, int(round(t / 0.01)))])
+                dqi = q2m - q2_prev
+                inp = np.array([x_rec, dqi / kdq, q2_prev / kq, tau2_prev / kt, 1.0])
+                n = 2.0 / (1.0 + np.exp(np.clip(-(v_dbp.T @ inp - c_dbp) / np.maximum(a_dbp, 0.25), -20.0, 20.0))) - 1.0
+                out = float((w_dbp.T @ n)[0])
+                reals.append(float(dq[1])); hats.append(out * kv); diffs.append(dqi / 0.01)
+                x_rec = float(np.clip(out, -2.5, 2.5)); q2_prev = q2m; tau2_prev = float(tau[1])
+            if k < N:
+                q, dq = fast_rk4_substeps(p_150, q, dq, tau, t, dt, n_sub=5)
+        er_dbp = 100.0 * float(np.linalg.norm(np.asarray(hats) - np.asarray(reals)) / np.linalg.norm(reals))
+        er_dif = 100.0 * float(np.linalg.norm(np.asarray(diffs) - np.asarray(reals)) / np.linalg.norm(reals))
+        self.assertLess(er_dbp, er_dif - 3.5)
+        self.assertLess(er_dbp, 9.5)
+        self.assertLess(abs(hats[0]), 0.05)
+
+    def test_bloqueo_seguro_mantiene_q_home_sin_desplazamiento(self):
+        from dinamica_3gdl import fast_rk4_substeps
+        p_nom = ArmParams()
+        p_150 = p_nom.with_uncertainty(payload=0.150)
+        q = Q_HOME.copy(); dq = np.zeros(3); ei = np.zeros(3)
+        dt = 0.005
+        for k in range(390):
+            e, ed = Q_HOME - q, -dq
+            ei = np.clip(ei + (np.tanh(4.0 * e) / 4.0) * dt, -0.45, 0.45)
+            tau = np.clip(22.0 * e + 2.4 * ei + 0.28 * ed + gravity_vector(p_nom, q), -p_150.tau_max, p_150.tau_max)
+            q, dq = fast_rk4_substeps(p_150, q, dq, tau, k * dt, dt, n_sub=5)
+        desp_mm = float(np.linalg.norm(fk(p_150, q) - fk(p_150, Q_HOME)) * 1000.0)
+        self.assertLess(desp_mm, 5.0)
+
+    def test_cero_palabras_meta_en_scripts_matlab_nuevos(self):
+        nuevos = [
+            "Modelo_Dinamico_Simbolico_DH_Lyapunov.m", "Construir_Simulink_3GDL_Integrado.m",
+            "Ejecutar_Demo_Simulink_Integrado.m", "sim_cargar_config_3gdl.m",
+            "f_reconocer_rostro_mlp.m", "f_fuzzy_supervisor_facial.m",
+            "f_fuzzy_pid_mamdani_ganancias.m", "f_trayectoria_3gdl.m",
+            "f_control_3gdl_simulink.m", "f_planta_3gdl_simulink.m",
+            "f_error_cartesiano_dh.m", "f_ruido_encoder_dbp.m", "f_softsensor_dbp_paso.m",
+        ]
+        for fn in nuevos:
+            txt = (self.mat_dir / fn).read_text(encoding="utf-8").lower()
+            for w in ("adversarial", "auditor", "superior"):
+                self.assertNotIn(w, txt, f"{fn} contiene término interno '{w}'")
+
+    def test_slx_integrado_homogeneidad_tasas_todos_los_mux(self):
+        with self.zipfile.ZipFile(self.slx_int, "r") as z:
+            root = self.ET.fromstring(z.read("simulink/systems/system_root.xml"))
+            bd = z.read("simulink/blockdiagram.xml").decode("utf-8")
+        self.assertIn("addpath(p_m)", bd)
+        blocks = root.findall("Block")
+        binfo = {}
+        for b in blocks:
+            sid = int(b.attrib["SID"])
+            btype = b.attrib["BlockType"]
+            pc = b.find("PortCounts")
+            nin = int(pc.attrib.get("in", "0")) if pc is not None else 0
+            nout = int(pc.attrib.get("out", "0")) if pc is not None else 0
+            params = {p.attrib["Name"]: (p.text or "") for p in b.findall("P")}
+            binfo[sid] = (b.attrib["Name"], btype, nin, nout, params)
+            if btype == "ToWorkspace":
+                self.assertEqual(params.get("MaxDataPoints"), "inf", f"{b.attrib['Name']} sin MaxDataPoints=inf")
+        in_src = {}
+        for ln in root.findall("Line"):
+            src = [p.text for p in ln.findall("P") if p.attrib.get("Name") == "Src"][0]
+            s_id = int(src.split("#")[0])
+            dsts = [p.text for p in ln.findall("P") if p.attrib.get("Name") == "Dst"]
+            for br in ln.findall("Branch"):
+                dsts.extend([p.text for p in br.findall("P") if p.attrib.get("Name") == "Dst"])
+            for dst in dsts:
+                d_id, d_p = int(dst.split("#")[0]), int(dst.split(":")[1])
+                in_src[(d_id, d_p)] = s_id
+        out_rate = {}
+        for sid, (nm, btype, nin, nout, params) in binfo.items():
+            if btype in ("Clock", "Integrator"):
+                out_rate[sid] = "0"
+            elif btype == "Constant":
+                out_rate[sid] = "inf"
+            elif btype == "RateTransition":
+                out_rate[sid] = params["OutPortSampleTime"]
+            elif btype in ("ZeroOrderHold", "UnitDelay", "MATLABFcn") and params.get("SampleTime", "-1") != "-1":
+                out_rate[sid] = params["SampleTime"]
+        for _ in range(15):
+            for sid, (nm, btype, nin, nout, params) in binfo.items():
+                if sid in out_rate or nout == 0:
+                    continue
+                if all(in_src[(sid, p)] in out_rate for p in range(1, nin + 1)):
+                    sr = {out_rate[in_src[(sid, p)]] for p in range(1, nin + 1)}
+                    if len(sr) == 1:
+                        out_rate[sid] = next(iter(sr))
+        mux_cnt = 0
+        for sid, (nm, btype, nin, nout, params) in binfo.items():
+            if btype == "Mux":
+                mux_cnt += 1
+                rates = [out_rate.get(in_src[(sid, p)], "?") for p in range(1, nin + 1)]
+                self.assertEqual(len(set(rates)), 1, f"Mux {nm} tasas mixtas: {rates}")
+                self.assertNotIn("?", rates)
+        self.assertEqual(mux_cnt, 7)
+
+    def test_construir_simulink_sincronizado_con_slx(self):
+        import re
+        with self.zipfile.ZipFile(self.slx_int, "r") as z:
+            root = self.ET.fromstring(z.read("simulink/systems/system_root.xml"))
+        slx_names = {b.attrib["Name"] for b in root.findall("Block")}
+        m_txt = (self.mat_dir / "Construir_Simulink_3GDL_Integrado.m").read_text(encoding="utf-8")
+        m_names = set(re.findall(r"\[mdl\s*'/([^']+)'\]", m_txt))
+        self.assertEqual(slx_names, m_names)
+
+    def test_fuzzy_pid_mamdani_aprueba_8_de_8_y_12_de_12_con_cero_sat_en_7_de_8(self):
+        from controladores_10 import BaseController
+
+        def trap(x, a, b, c, d):
+            if x <= a or x >= d: return 0.0
+            if b <= x <= c: return 1.0
+            return (x - a)/(b - a) if x < b else (d - x)/(d - c)
+
+        sg = np.linspace(0.0, 1.0, 101)
+        mfs = [
+            np.array([trap(s, -0.1, 0.0, 0.10, 0.45) for s in sg]),
+            np.array([trap(s, 0.25, 0.50, 0.50, 0.75) for s in sg]),
+            np.array([trap(s, 0.55, 0.90, 1.00, 1.10) for s in sg]),
+        ]
+        rkp = [[1, 1, 2], [2, 2, 3], [3, 3, 3]]
+        rki = [[3, 2, 1], [3, 2, 1], [2, 1, 1]]
+        rkv = [[1, 2, 3], [1, 2, 3], [2, 2, 3]]
+
+        class FuzzyLyapCtrl(BaseController):
+            def __init__(self, p): super().__init__(p); self.ei = np.zeros(3)
+            def reset(self): self.ei = np.zeros(3)
+            def step(self, t, dt, q, dq, qd, dqd, ddqd):
+                e, ed = qd - q, dqd - dq
+                self.ei = np.clip(self.ei + (np.tanh(4.0 * e) / 4.0) * dt, -0.45, 0.45)
+                kp = np.zeros(3); ki = np.zeros(3); kv = np.zeros(3)
+                for j in range(3):
+                    en, dn = min(1.0, abs(e[j]) / 0.15), min(1.0, abs(ed[j]) / 1.00)
+                    me = [trap(en, -0.1, 0.0, 0.10, 0.45), trap(en, 0.20, 0.50, 0.50, 0.80), trap(en, 0.55, 0.85, 1.00, 1.10)]
+                    md = [trap(dn, -0.1, 0.0, 0.10, 0.45), trap(dn, 0.20, 0.50, 0.50, 0.80), trap(dn, 0.55, 0.85, 1.00, 1.10)]
+                    akp = np.zeros_like(sg); aki = np.zeros_like(sg); akv = np.zeros_like(sg)
+                    for ie in range(3):
+                        for id_ in range(3):
+                            wr = min(me[ie], md[id_])
+                            if wr > 0:
+                                akp = np.maximum(akp, np.minimum(wr, mfs[rkp[ie][id_] - 1]))
+                                aki = np.maximum(aki, np.minimum(wr, mfs[rki[ie][id_] - 1]))
+                                akv = np.maximum(akv, np.minimum(wr, mfs[rkv[ie][id_] - 1]))
+                    skp = float(np.sum(sg * akp) / max(np.sum(akp), 1e-12))
+                    ski = float(np.sum(sg * aki) / max(np.sum(aki), 1e-12))
+                    skv = float(np.sum(sg * akv) / max(np.sum(akv), 1e-12))
+                    kp[j] = 22.0 + (12.0 if j < 2 else 6.0) * skp
+                    ki[j] = 1.80 + 0.60 * ski
+                    kv[j] = 0.28 + (0.04 if j < 2 else 0.0) * skv
+                return kp * e + ki * self.ei + kv * ed + gravity_vector(self.p, q)
+
+        p_nom = ArmParams()
+        traj = make_pick_place_trajectory(p_nom)
+        ctrl = FuzzyLyapCtrl(p_nom)
+        zero_sat = 0
+        for sc in get_8_scenarios(p_nom):
+            s = simulate_closed_loop(sc["plant"], ctrl, traj, T_total=1.95, dt=0.005, noise_q=sc["noise_q"], noise_dq=sc["noise_dq"], dist_fn=sc["dist"])
+            self.assertTrue(s["cumple"], f"Modo 2 falló escenario {sc['id']}")
+            if s["pct_sat"] == 0.0:
+                zero_sat += 1
+        self.assertGreaterEqual(zero_sat, 7)
+        for mf in (0.80, 1.00, 1.25):
+            for pay in (0.0, 0.150):
+                for vf in (0.40, 1.40):
+                    s = simulate_closed_loop(p_nom.with_uncertainty(m2_factor=mf, m3_factor=mf, payload=pay, viscous_factor=vf), ctrl, traj, T_total=1.95, dt=0.005)
+                    self.assertTrue(s["cumple"], f"Modo 2 falló barrido mf={mf}, pay={pay}, vf={vf}")
 
 
 # Añadir pruebas individuales de las 6 combinaciones de activación/bias y 8 escenarios
