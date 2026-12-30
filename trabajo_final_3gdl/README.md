@@ -8,7 +8,7 @@
 ---
 
 ## Entregables Principales
-- **Informe Técnico Final Integral (carátula UNI, 10 figuras 300 DPI, 21 tablas, Anexos MATLAB y log de pruebas):**  
+- **Informe Técnico Final Integral (32 págs., carátula UNI, 10 figuras 300 DPI, 21 tablas, Anexos MATLAB y log 109/109):**  
   [`Informe_Final_Robotica_3GDL_Grupo2_UNI.pdf`](Informe_Final_Robotica_3GDL_Grupo2_UNI.pdf)  
 - **Fuente LaTeX:** [`Informe_Final_Robotica_3GDL_Grupo2_UNI.tex`](Informe_Final_Robotica_3GDL_Grupo2_UNI.tex)
 - **Demostración Integrada MATLAB Online / Simulink (sin toolboxes pagos):**  

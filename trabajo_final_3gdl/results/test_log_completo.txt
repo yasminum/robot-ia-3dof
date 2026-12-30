@@ -109,6 +109,6 @@ test_softsensor_dbp_en_vivo_con_unit_delay_supera_diferenciador (__main__.Test06
 test_supervisor_difuso_facial_mejora_far_y_bloquea_muestra_14 (__main__.Test06IntegracionSimulinkFuzzyDBP.test_supervisor_difuso_facial_mejora_far_y_bloquea_muestra_14) ... ok
 
 ----------------------------------------------------------------------
-Ran 109 tests in 47.125s
+Ran 109 tests in 31.133s
 
 OK
