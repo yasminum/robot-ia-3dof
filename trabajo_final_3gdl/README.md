@@ -11,8 +11,8 @@
 - **Informe Técnico Final Integral (carátula UNI, 12 figuras 300 DPI, 24 tablas, Anexos Evidencia/Seudocódigo/Código MATLAB-Mamdani y log 118/118):**  
   [`Informe_Final_Robotica_3GDL_Grupo2_UNI.pdf`](Informe_Final_Robotica_3GDL_Grupo2_UNI.pdf)  
 - **Fuente LaTeX:** [`Informe_Final_Robotica_3GDL_Grupo2_UNI.tex`](Informe_Final_Robotica_3GDL_Grupo2_UNI.tex)
-- **Presentación Ejecutiva 16:9 (16 diapositivas + Notas del Orador) y Guion 5 Integrantes:**  
-  [`Presentacion_Final_Robotica_3GDL_Grupo2_UNI.pptx`](Presentacion_Final_Robotica_3GDL_Grupo2_UNI.pptx) · [`Presentacion_Final_Robotica_3GDL_Grupo2_UNI.pdf`](Presentacion_Final_Robotica_3GDL_Grupo2_UNI.pdf) · [`Guion_Exposicion_5_Integrantes.pdf`](Guion_Exposicion_5_Integrantes.pdf)
+- **Presentación Ejecutiva 16:9 (16 diapositivas):**  
+  [`Presentacion_Final_Robotica_3GDL_Grupo2_UNI.pptx`](Presentacion_Final_Robotica_3GDL_Grupo2_UNI.pptx) · [`Presentacion_Final_Robotica_3GDL_Grupo2_UNI.pdf`](Presentacion_Final_Robotica_3GDL_Grupo2_UNI.pdf)
 - **Demostración Integrada MATLAB Online / Simulink (59 bloques, 0 toolboxes pagos) + Robot Móvil Difuso 7×7:**  
   [`matlab/Sistema_Integrado_3GDL_Simulink.slx`](matlab/Sistema_Integrado_3GDL_Simulink.slx) · [`matlab/Demo_Animacion_5_Rostros_Simulink.m`](matlab/Demo_Animacion_5_Rostros_Simulink.m) · [`matlab/Estacionamiento_Robot_Movil_Difuso.m`](matlab/Estacionamiento_Robot_Movil_Difuso.m) · [`matlab/Ejecutar_Demo_Simulink_Integrado.m`](matlab/Ejecutar_Demo_Simulink_Integrado.m)
 
