@@ -61,9 +61,15 @@ function cfg = sim_cargar_config_3gdl(idx_muestra, modo_ctrl, carga_kg)
     w_fac = readmatrix(fullfile(data_dir, 'pesos_w_unificado.csv'));
 
     if idx_muestra == 0
-        % Patrón fuera de distribución (desconocido sintético)
-        z_in = zeros(1, 24);
-        real_nombre = 'Desconocido_OOD';
+        % Rostro externo no registrado (desconocido real)
+        ext_csv = fullfile(data_dir, 'z_desconocido_externo.csv');
+        if isfile(ext_csv)
+            z_in = readmatrix(ext_csv);
+            z_in = z_in(1, 1:24);
+        else
+            z_in = zeros(1, 24);
+        end
+        real_nombre = 'Desconocido_Externo';
     else
         idx_c = max(1, min(size(Z_val, 1), round(idx_muestra)));
         z_in = Z_val(idx_c, :);

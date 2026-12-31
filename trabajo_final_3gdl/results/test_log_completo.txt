@@ -118,6 +118,6 @@ test_supervisor_difuso_facial_mejora_far_y_bloquea_muestra_14 (__main__.Test06In
 test_zoh_nsga2_estable_bajo_incertidumbre_inercia_mas_menos_40pct (__main__.Test06IntegracionSimulinkFuzzyDBP.test_zoh_nsga2_estable_bajo_incertidumbre_inercia_mas_menos_40pct) ... ok
 
 ----------------------------------------------------------------------
-Ran 118 tests in 4.589s
+Ran 118 tests in 9.596s
 
 OK

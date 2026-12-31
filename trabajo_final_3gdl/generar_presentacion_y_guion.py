@@ -656,16 +656,16 @@ add_card(s10, 8.24, 3.00, 4.67, 1.92,
 add_card(s10, 8.24, 5.04, 4.67, 1.86,
          "Rechazo OOD + Filtro Difuso Mamdani",
          [
-             ("Umbral Softmax 0.60 (200 OOD no-rostro): ", "rechazo 91.5% (FAR 8.5%)."),
-             ("Con Supervisor Difuso (c₁, Δp): ", "FAR baja a 6.0% (94.0% rechazo) y bloquea la muestra ambigua #14 sin error."),
+             ("200 OOD no-rostro (umbral 0.60): ", "rechazo 91.5% → 94.0% con Difuso (FAR 8.5% → 6.0%)."),
+             ("Prueba externa real + #14: ", "rostro no registrado rechazado (c₁=52.5%, u=0.178 → BLOQUEADO en Home) junto a #14."),
          ],
-         accent=EMERALD, fill=SOFT_GR, title_size=13, body_size=11.5)
+         accent=EMERALD, fill=SOFT_GR, title_size=13, body_size=11.3)
 
 add_notes(s10, """
 RAQUEL (Diapositiva 10 — 55 segundos):
 Probamos las 6 configuraciones de activación y Bias —tres activaciones con y sin Bias—. La ganadora fue Sigmoidea 2 con Bias, logrando 93.33% en validación no vista y el menor error J_val, mientras que la Gaussiana memorizó el entrenamiento y falló en validación.
 Comparamos nuestro MLP contra 4 métodos clásicos usando exactamente los mismos 5 folds: nuestro MLP obtiene 88.0%, supera con significancia estadística a 1-NN y 3-NN, y empata con LDA y Regresión Logística por el tamaño muestral de 50 fotos.
-Finalmente, sobre 200 patrones sintéticos no-rostro, el umbral de 0.60 logra 91.5% de rechazo, y al añadir el Supervisor Difuso Mamdani el error de falsa aceptación baja de 8.5% a 6.0%, bloqueando la única muestra ambigua #14 para evitar mover el robot a la estación incorrecta.
+Finalmente, sobre 200 patrones sintéticos no-rostro, el umbral de 0.60 logra 91.5% de rechazo, y el Supervisor Difuso Mamdani baja el error de falsa aceptación de 8.5% a 6.0%. Además, al probar una fotografía real de una persona externa no registrada, el MLP arroja solo 52.5% de confianza y el Supervisor Difuso la bloquea automáticamente en Home (u = 0.178), impidiendo cualquier movimiento no autorizado.
 """)
 
 
@@ -730,7 +730,7 @@ add_card(s12, 8.24, 1.00, 4.67, 1.88,
 add_card(s12, 8.24, 2.98, 4.67, 1.90,
          "Supervisor Difuso + PID Difuso-Lyapunov",
          [
-             ("Supervisor Facial (c₁, Δp): ", "10/10 autorizados sin error, bloquea #14 en Home y activa CAUTELA (v=75%, D_max=29.6%)."),
+             ("Supervisor Facial (c₁, Δp): ", "10/10 autorizados sin error, bloquea rostro externo real (u=0.178) y #14 en Home; CAUTELA v=75%."),
              ("PID Difuso Mamdani-Lyapunov: ", "ajusta Kp, Ki, Kv respetando Lyapunov → baja error a 3.04 mm (8/8 y 12/12)."),
          ],
          accent=TEAL, fill=SOFT_BL, title_size=12.5, body_size=11.3, space_after=3)
@@ -800,7 +800,7 @@ s13 = new_slide(14, "Demostración Funcional en Vivo: Simulink (A→B→C) + Mó
 
 # 3 pasos gigantes ultra claros para la demo en vivo
 demo_steps = [
-    ("PASO 1 · BRAZO 3 GDL (A→B→C EN SIMULINK)", "cd matlab/\nDemo_Animacion_5_Rostros_Simulink\nReconoce 5 rostros → recorre A(Home)→B→C + bloqueo", EMERALD),
+    ("PASO 1 · BRAZO 3 GDL (A→B→C EN SIMULINK)", "cd matlab/\nDemo_Animacion_5_Rostros_Simulink\n5 integrantes → A(Home)→B→C + externo real BLOQUEADO", EMERALD),
     ("PASO 2 · MODELO .SLX + CINEMÁTICA XYZ", "Ejecutar_Demo_Simulink_Integrado\nAbre Sistema_Integrado_3GDL_Simulink.slx (59 bloques)\nScope_Cartesiano_XYZ_mm · PID · DBP Unit Delay", TEAL),
     ("PASO 3 · MÓVIL DIFUSO 7×7 + MUJOCO 3D", "Estacionamiento_Robot_Movil_Difuso (8/8 peores)\nEJECUTAR_DEMO.bat (MuJoCo 3D: botón DEMO 5 ROSTROS)\nSuite verificada: 118/118 PASS", NAVY),
 ]
@@ -814,19 +814,20 @@ for i, (dt, db, col) in enumerate(demo_steps):
 # Tabla oficial de los 5 escenarios que salen en vivo en Simulink
 add_textbox(s13, 0.42, 2.94, 12.4, 0.32, "Resultados Reproducibles en Vivo dentro de Simulink (Planta 3 GDL con Carga Real de 150 g)",
             size=14, bold=True, color=NAVY)
-add_table(s13, 0.42, 3.30, 12.49, 2.68,
+add_table(s13, 0.42, 3.30, 12.49, 2.74,
           ["Escenario Ejecutado en Simulink (150 g)", "Error Final [mm]", "RMS [°]", "Sat. [%]", "D_max [%]", "DBP vs. Diff [%]"],
           [
               ["Modo 1: PID-Lyapunov  (Amit #1, NOMINAL v=100%)",           "3.36",  "0.68", "0.0", "27.7", "8.90 vs. 13.26"],
               ["Modo 2: PID-Difuso Mamdani  (Amit #1, NOMINAL v=100%)",     "3.04",  "0.63", "0.0", "27.7", "8.88 vs. 13.26"],
               ["Modo 3: CTC-PID NSGA-II  (Amit #1, NOMINAL v=100%)",        "0.62",  "0.48", "0.0", "27.9", "8.57 vs. 13.17"],
               ["Modo 2: PID-Difuso  (Yasmin #13, CAUTELA v=75%)",           "2.90",  "0.56", "0.0", "29.6", "10.91 vs. 16.03"],
-              ["Modo 2: Bloqueo Difuso  (Muestra ambigua #14, u=0.160)",    "Q_HOME","0.00", "0.0", "—",    "Estacionario"],
+              ["Modo 2: Bloqueo Externo Real  (No registrado, c₁=52.5%, u=0.178)", "Q_HOME","0.00", "0.0", "—",    "Estacionario"],
+              ["Modo 2: Bloqueo Ambiguo  (Muestra #14 Val-15, u=0.160)",    "Q_HOME","0.00", "0.0", "—",    "Estacionario"],
           ],
-          col_widths=[5.55, 1.50, 1.05, 1.05, 1.25, 2.09], font_size=11.5, highlight_rows=[1, 2, 4])
+          col_widths=[5.55, 1.50, 1.05, 1.05, 1.25, 2.09], font_size=11.0, highlight_rows=[1, 2, 4])
 
 # Franja de acción en vivo
-add_rect(s13, 0.42, 6.16, 12.49, 0.68, SOFT_GR, EMERALD, 1.2, rounded=True)
+add_rect(s13, 0.42, 6.18, 12.49, 0.66, SOFT_GR, EMERALD, 1.2, rounded=True)
 add_textbox(s13, 0.56, 6.26, 12.20, 0.48,
             "▶  PAUSA PARA DEMO EN VIVO: Compartimos pantalla en MATLAB Online (Simulink) y mostramos los Scopes y el modelo 3D.",
             size=13.5, bold=True, color=EMERALD, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
@@ -835,7 +836,7 @@ add_notes(s13, """
 YASMÍN (Diapositiva 14 — Demo en vivo, 2 minutos):
 [Aquí comparte pantalla en MATLAB Online].
 Mostramos en vivo los dos sistemas completos:
-1. En matlab/ corremos Demo_Animacion_5_Rostros_Simulink: al reconocer cada rostro no visto (Amit, Franklin, José Luis, Raquel, Yasmín), el brazo ejecuta el recorrido de 3 puntos Punto A (Home) → Punto B (Pick) → Punto C (Estación) a 150 g, y bloquea en Punto A ante #14.
+1. En matlab/ corremos Demo_Animacion_5_Rostros_Simulink: al reconocer cada rostro no visto de los 5 integrantes (Amit, Franklin, José Luis, Raquel y Yasmín), el brazo ejecuta el recorrido de 3 puntos Punto A (Home) → Punto B (Pick) → Punto C (Estación) con 150 g; al finalizar, cuando ingresa la foto real de una persona externa no registrada, el MLP arroja solo 52.5% de confianza (< 60%) y el Supervisor Difuso Mamdani la bloquea en Punto A (Home) con u = 0.178.
 2. Abrimos Sistema_Integrado_3GDL_Simulink.slx (59 bloques): mostramos el bloque Cinematica_Directa_DH_XYZ y su Scope_Cartesiano_XYZ_mm, el PID No Lineal/Difuso a 200 Hz y el Soft Sensor DBP con Unit Delay.
 3. Ejecutamos Estacionamiento_Robot_Movil_Difuso para ver en vivo los 8 peores casos del robot móvil estacionando al 100% con la matriz BaseReg 7x7 corregida.
 """)
@@ -876,7 +877,7 @@ add_card(s14, 0.42, 4.04, 6.08, 2.82,
 add_card(s14, 6.82, 4.04, 6.09, 2.82,
          "4. Muestra Facial, Ética y Sesgo Demográfico",
          [
-             ("Tamaño muestral acotado: ", "50 fotos deduplicadas (IC95% [76.2%, 94.4%]); Raquel sin hold-out; OOD sintético no-rostro (no impostores humanos)."),
+             ("Tamaño muestral acotado: ", "50 fotos deduplicadas (IC95% [76.2%, 94.4%]); Raquel sin hold-out; 200 OOD sintéticos + 1 prueba demostrativa externa real (FAR estadístico externo requiere muestra amplia)."),
              ("Consentimiento informado: ", "fotos voluntarias y revocables solo de los 5 coautores, para uso académico UNI y depuración al cerrar el curso."),
              ("Sesgo demográfico: ", "no generalizable a poblaciones abiertas sin captura multi-sesión."),
          ],
